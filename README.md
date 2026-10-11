@@ -3,6 +3,12 @@
 
 Amigo is a mod-first Rust monorepo for a 2D/3D runtime engine, launcher, and in-game tooling.
 
+## Status
+
+Work in progress and under active refactoring. The runtime, launcher, rendering backend, and in-game editor tooling are present; the in-game editor remains a development/mockup workflow, not a complete content-authoring pipeline. See [PROJECT.md](PROJECT.md) for the maintained project-state overview and architecture risks.
+
+The workspace uses Rust edition 2024 and declares a minimum Rust version of 1.85.
+
 ## Clone and initialize
 
 `crates/tools/amigo-codemap` is a Git submodule and a workspace member. Clone recursively:
@@ -50,8 +56,8 @@ mods/                    Runtime content (core, rotten-club, playground-2d-parti
 apps/app                 = thin host
 runtime/bundles          = runtime composition + backend bridges
 engine/devtools          = dev console, debug overlay, diagnostics
-engine/editor-api        = placeholder editor contracts
-engine/editor-session    = placeholder editor session state
+engine/editor-api        = editor contracts for inspection, commands and previews
+engine/editor-session    = editor session/document and undo-redo models
 engine/editor-authoring  = lazy authoring graph (dev/editor tooling)
 engine/editor-ingame     = runtime in-game editor mockup
 ui/layout                = shared layout kernel (amigo-ui-layout)
@@ -134,5 +140,5 @@ Keep large animations and captures out of the Git working tree. Publish large de
 ## Notes
 
 - There is no standalone desktop editor app in this repository at the moment.
-- `editor-api` / `editor-session` stay placeholder-only by design.
+- `editor-api` and `editor-session` provide contracts and session models; they do not implement a complete standalone editor.
 - In-game editor is runtime/mock oriented (no YAML save pipeline yet).
