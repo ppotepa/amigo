@@ -6,8 +6,12 @@ rust-version.workspace = true
 license.workspace = true
 authors.workspace = true
 
+[features]
+default = []
+playground = ["dep:amigo-playground-native", "dep:windows"]
+
 [dependencies]
-amigo-playground-native.workspace = true
+amigo-playground-native = { workspace = true, optional = true }
 
 amigo-2d-spatial.workspace = true
 amigo-assets.workspace = true
@@ -29,4 +33,4 @@ bytemuck.workspace = true
 fontdue.workspace = true
 
 [target.'cfg(windows)'.dependencies]
-windows = { version = "0.62", features = ["Win32_Graphics_Direct3D12", "Win32_Graphics_Dxgi_Common", "Win32_Security"] }
+windows = { version = "0.62", features = ["Win32_Graphics_Direct3D12", "Win32_Graphics_Dxgi_Common", "Win32_Security"], optional = true }

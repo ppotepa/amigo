@@ -18,7 +18,7 @@ mod world_pass_extension;
 pub use amigo_render_api::{RenderSpace2d, Renderable2dItem};
 pub use backend::WgpuRenderBackend;
 pub use backend::WgpuRenderPlugin;
-#[cfg(windows)]
+#[cfg(all(windows, feature = "playground"))]
 pub use backend::WgpuSharedTextures;
 pub use backend::{WgpuHeadlessContext, WgpuOffscreenTarget, WgpuSurfaceState};
 pub use backend::{WgpuReadbackFrame, WgpuReadbackPool};
