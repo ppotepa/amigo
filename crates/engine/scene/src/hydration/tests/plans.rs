@@ -171,13 +171,6 @@ fn layered_image_command(command: &SceneCommand) -> Option<&crate::PluginSceneCo
     }
 }
 
-fn ui_command(command: &SceneCommand) -> Option<&crate::UiSceneCommand> {
-    match command {
-        SceneCommand::Plugin { command } => command.payload_as::<crate::UiSceneCommand>(),
-        _ => None,
-    }
-}
-
 #[test]
 fn builds_hydration_plan_for_2d_scene_document() {
     let document = load_scene_document_from_str(
@@ -565,33 +558,6 @@ fn builds_hydration_plan_for_playground_2d_main_scene() {
             sprite_command(command).is_none() && text_command(command).is_none()
         })
     );
-}
-
-#[test]
-fn builds_hydration_plan_for_playground_2d_screen_space_preview() {
-    let workspace_root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .parent()
-        .and_then(|path| path.parent())
-        .and_then(|path| path.parent())
-        .expect("workspace root should exist")
-        .to_path_buf();
-
-    let document = load_scene_document_from_path(
-        workspace_root.join("mods/playground-2d/scenes/screen-space-preview/scene.yml"),
-    )
-    .expect("screen-space preview scene should parse");
-
-    let plan = build_scene_hydration_plan("playground-2d", &document)
-        .expect("screen-space preview plan should build");
-
-    assert!(
-        plan.commands
-            .iter()
-            .all(|command| sprite_command(command).is_none())
-    );
-    assert!(plan.commands.iter().any(|command| {
-        ui_command(command).is_some_and(|command| command.entity_name == "playground-2d-ui-preview")
-    }));
 }
 
 struct TestDocumentHydrator {

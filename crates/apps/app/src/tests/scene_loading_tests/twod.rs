@@ -853,7 +853,7 @@ fn playground_2d_screen_space_preview_bootstraps() {
             .expect("loaded scene document should exist")
             .component_kinds
             .iter()
-            .any(|kind| kind == "UiDocument x1")
+            .any(|kind| kind == "amigo.ui.UiDocument x1")
     );
     assert!(
         summary

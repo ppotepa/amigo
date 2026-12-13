@@ -20,3 +20,6 @@ amigo-scene = { path = "../../engine/scene" }
 amigo-session.workspace = true
 amigo-scripting-api.workspace = true
 amigo-state = { path = "../../engine/state" }
+amigo-plugin-api.workspace = true
+serde.workspace = true
+serde_yaml.workspace = true

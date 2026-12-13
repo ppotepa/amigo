@@ -1,7 +1,6 @@
 use serde::{Deserialize, Serialize};
 use serde_yaml::Value;
 
-use super::behavior::*;
 use super::core::*;
 use super::defaults::*;
 use super::render_values::{SceneVec2Document, SceneVec3Document};
@@ -75,11 +74,6 @@ pub enum SceneComponentDocumentModel {
         #[serde(default)]
         pool: Option<String>,
     },
-    #[serde(rename = "UiModelBindings")]
-    UiModelBindings {
-        #[serde(default)]
-        bindings: Vec<SceneUiModelBindingDocument>,
-    },
     #[serde(rename = "TileMapMarker2D")]
     TileMapMarker2d {
         symbol: String,
@@ -89,17 +83,6 @@ pub enum SceneComponentDocumentModel {
         index: usize,
         #[serde(default = "default_vec2_zero")]
         offset: SceneVec2Document,
-    },
-    #[serde(rename = "UiDocument")]
-    UiDocument {
-        target: SceneUiTargetComponentDocument,
-        root: SceneUiNodeComponentDocument,
-    },
-    #[serde(rename = "UiThemeSet")]
-    UiThemeSet {
-        #[serde(default)]
-        active: Option<String>,
-        themes: Vec<SceneUiThemeComponentDocument>,
     },
     Plugin {
         component_type: String,
@@ -112,14 +95,7 @@ pub type SceneComponentDocument = SceneComponentDocumentModel;
 pub fn is_builtin_component_type(kind: &str) -> bool {
     matches!(
         kind,
-        "Camera3D"
-            | "Light3D"
-            | "EntityPool"
-            | "Lifetime"
-            | "UiModelBindings"
-            | "TileMapMarker2D"
-            | "UiDocument"
-            | "UiThemeSet"
+        "Camera3D" | "Light3D" | "EntityPool" | "Lifetime" | "TileMapMarker2D"
     )
 }
 
@@ -143,10 +119,7 @@ impl SceneComponentDocument {
             Self::Light3d { .. } => "Light3D",
             Self::EntityPool { .. } => "EntityPool",
             Self::Lifetime { .. } => "Lifetime",
-            Self::UiModelBindings { .. } => "UiModelBindings",
             Self::TileMapMarker2d { .. } => "TileMapMarker2D",
-            Self::UiDocument { .. } => "UiDocument",
-            Self::UiThemeSet { .. } => "UiThemeSet",
             Self::Plugin { component_type, .. } => component_type.as_str(),
         }
     }

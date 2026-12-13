@@ -49,18 +49,6 @@ fn hydrate_component_core(
                 )),
             });
         }
-        ComponentDocument::UiModelBindings { bindings } => {
-            commands.push(SceneCommand::Plugin {
-                command: ui_model_bindings_plugin_scene_command(UiModelBindingsSceneCommand {
-                    source_mod: source_mod.to_owned(),
-                    entity_name: entity_name.clone(),
-                    bindings: bindings
-                        .iter()
-                        .map(ui_model_binding_from_document)
-                        .collect(),
-                }),
-            });
-        }
         _ => return Ok(false),
     }
     Ok(true)

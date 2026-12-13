@@ -3,8 +3,6 @@
 
 /// Shared hydration helpers used across domain-specific builders.
 mod common;
-/// Event expansion generated while hydrating authored content.
-mod events;
 /// Planning logic that turns documents into scene command batches.
 mod plan;
 mod post_fx;
@@ -19,10 +17,10 @@ pub use plan::{
     build_scene_hydration_plan_with_registries,
 };
 pub use post_fx::component_post_fx_host_id;
+pub use style::ui_theme_from_component;
+pub use ui::ui_document_from_component;
 
 use common::*;
-use events::*;
-use ui::*;
 
 #[cfg(test)]
 mod tests;

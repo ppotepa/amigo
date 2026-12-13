@@ -1,4 +1,3 @@
-use super::style::ui_theme_from_component;
 use super::*;
 use amigo_assets::AssetKey;
 use amigo_render_api::PostFxScope2d;
@@ -13,11 +12,9 @@ use crate::{
     ActivationEntrySceneCommand, ActivationSetSceneCommand, AudioCueSceneCommand,
     EntityPoolSceneCommand, LifetimeSceneCommand, PostFx2dDocument, SceneCommand,
     SceneComponentDocument, SceneDocument, SceneDocumentResult, SceneEntityLifecycleOverride,
-    ScenePropertyValue, TileMapMarker2dSceneCommand, UiModelBindingsSceneCommand, UiSceneCommand,
-    UiThemeSetSceneCommand, audio_cue_plugin_scene_command, entity_pool_plugin_scene_command,
-    lifetime_plugin_scene_command, tilemap_marker_2d_plugin_scene_command,
-    ui_document_plugin_scene_command, ui_model_bindings_plugin_scene_command,
-    ui_theme_set_plugin_scene_command,
+    ScenePropertyValue, TileMapMarker2dSceneCommand, audio_cue_plugin_scene_command,
+    entity_pool_plugin_scene_command, lifetime_plugin_scene_command,
+    tilemap_marker_2d_plugin_scene_command,
 };
 
 #[derive(Debug, Clone, PartialEq)]

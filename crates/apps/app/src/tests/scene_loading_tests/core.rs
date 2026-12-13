@@ -100,7 +100,7 @@ fn playground_2d_asteroids_main_menu_bootstraps() {
             .map(|document| document
                 .component_kinds
                 .iter()
-                .any(|kind| kind.starts_with("UiDocument x")))
+                .any(|kind| kind.starts_with("amigo.ui.UiDocument x")))
             .unwrap_or(false)
     );
     assert!(summary.failed_assets.is_empty());

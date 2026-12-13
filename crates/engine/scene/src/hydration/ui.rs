@@ -7,7 +7,7 @@ use super::style::{
 };
 use crate::*;
 
-pub(super) fn ui_document_from_component(
+pub fn ui_document_from_component(
     target: &SceneUiTargetComponentDocument,
     root: &SceneUiNodeComponentDocument,
     scene_id: &str,
