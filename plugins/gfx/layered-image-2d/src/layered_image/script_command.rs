@@ -2,7 +2,7 @@ use amigo_core::AmigoResult;
 use amigo_runtime::Runtime;
 use amigo_scripting_api::{RuntimeScriptCommandHandler, ScriptCommand};
 
-use super::{LayeredImageBlendMode2d, LayeredImageSceneService};
+use super::{parse_blend_mode_strict, LayeredImageSceneService};
 
 pub struct LayeredImageScriptCommandContext<'a> {
     pub layered_image_scene_service: &'a LayeredImageSceneService,
@@ -80,27 +80,25 @@ pub fn handle_layered_image_script_command(
                 "invalid layered image enabled `{enabled}`: {error}"
             )),
         },
-        ("set_blend", [entity_name, layer_id, blend]) => {
-            match LayeredImageBlendMode2d::parse_strict(blend) {
-                Some(blend_mode) => {
-                    if !ctx.layered_image_scene_service.set_layer_blend_mode(
-                        entity_name,
-                        layer_id,
-                        blend_mode,
-                    ) {
-                        return LayeredImageScriptCommandOutcome::Updated(format!(
-                            "layered image `{entity_name}` layer `{layer_id}` not found"
-                        ));
-                    }
-                    LayeredImageScriptCommandOutcome::Updated(format!(
-                        "updated layered image `{entity_name}` layer `{layer_id}` blend mode"
-                    ))
+        ("set_blend", [entity_name, layer_id, blend]) => match parse_blend_mode_strict(blend) {
+            Some(blend_mode) => {
+                if !ctx.layered_image_scene_service.set_layer_blend_mode(
+                    entity_name,
+                    layer_id,
+                    blend_mode,
+                ) {
+                    return LayeredImageScriptCommandOutcome::Updated(format!(
+                        "layered image `{entity_name}` layer `{layer_id}` not found"
+                    ));
                 }
-                None => LayeredImageScriptCommandOutcome::ParseError(format!(
-                    "invalid layered image blend mode `{blend}`"
-                )),
+                LayeredImageScriptCommandOutcome::Updated(format!(
+                    "updated layered image `{entity_name}` layer `{layer_id}` blend mode"
+                ))
             }
-        }
+            None => LayeredImageScriptCommandOutcome::ParseError(format!(
+                "invalid layered image blend mode `{blend}`"
+            )),
+        },
         _ => LayeredImageScriptCommandOutcome::Unhandled,
     }
 }

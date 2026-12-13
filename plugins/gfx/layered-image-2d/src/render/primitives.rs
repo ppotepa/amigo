@@ -1,12 +1,10 @@
 use amigo_render_api::{
-    LayeredImage2dPrimitive, LayeredImageBlendMode2dPrimitive,
+    LayeredImage2dPrimitive, LayeredImageBlendMode2d, LayeredImageBlendMode2dPrimitive,
     LayeredImageLayerOverride2dPrimitive, LayeredImageViewportFit2dPrimitive, RenderPrimitive2d,
     Renderable2dCommon, Renderable2dItem, Renderable2dKind, VisualMaps2dPrimitive,
 };
 
-use crate::layered_image::{
-    LayeredImageBlendMode2d, LayeredImageDrawCommand, LayeredImageViewportFit2d,
-};
+use crate::layered_image::{LayeredImageDrawCommand, LayeredImageViewportFit2d};
 
 fn blend_mode(mode: LayeredImageBlendMode2d) -> LayeredImageBlendMode2dPrimitive {
     match mode {
