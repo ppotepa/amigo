@@ -15,8 +15,7 @@ use amigo_particles_2d_plugin::{
 };
 use amigo_runtime::{PluginBundle, Runtime, RuntimeBuilder, RuntimePlugin, ServiceRegistry};
 use amigo_scene::{
-    ComponentHydratorRegistry, ComponentSchemaRegistry, SceneCommand, SceneDocument,
-    SceneEntityDocument, SceneMetadataDocument,
+    SceneCommand, SceneDocument, SceneEntityDocument, SceneMetadataDocument,
     build_scene_hydration_plan_with_component_hydrators, plugin_component_document,
 };
 use amigo_session::RuntimeSession;
@@ -78,14 +77,8 @@ pub fn load_particle_preset_file(source_mod: &str, path: &Path) -> AmigoResult<P
         .remove(serde_yaml::Value::String("type".to_owned()))
         .and_then(|value| value.as_str().map(str::to_owned))
         .unwrap_or_else(|| "ParticleEmitter2D".to_owned());
-    let component_schemas = ComponentSchemaRegistry::default();
-    component_schemas.register_schema_provider(
-        amigo_particles_2d_plugin::scene::ParticleEmitter2dSceneSchemaProvider,
-    );
-    let hydrators = ComponentHydratorRegistry::default();
-    hydrators.register_plugin(
-        amigo_particles_2d_plugin::scene::ParticleEmitter2dPluginComponentHydrator,
-    );
+    let (component_schemas, hydrators) =
+        amigo_particles_2d_plugin::scene::emitter_component_registries();
     let Some((component_type, payload)) = component_schemas
         .parse_plugin_payload_with_canonical_type(&emitter_type, emitter_mapping)
         .transpose()
