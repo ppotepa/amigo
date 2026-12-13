@@ -8,6 +8,26 @@ use crate::WgpuOffscreenTarget;
 use crate::renderer::TextureVertex;
 use crate::renderer::service::WgpuSceneRenderer;
 
+use super::executor::effect_executor;
+
+pub(super) struct ColorQuantizeExecutor;
+
+pub(super) struct ColorRampExecutor;
+
+effect_executor!(
+    ColorQuantizeExecutor,
+    crate::renderer::service::POST_FX_EXECUTOR_COLOR_QUANTIZE,
+    into_color_quantize,
+    |renderer, ctx, effect| execute_color_quantize(renderer, effect, ctx.input_view, ctx.output)
+);
+
+effect_executor!(
+    ColorRampExecutor,
+    crate::renderer::service::POST_FX_EXECUTOR_COLOR_RAMP,
+    into_color_ramp,
+    |renderer, ctx, effect| execute_color_ramp(renderer, effect, ctx.input_view, ctx.output)
+);
+
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ColorQuantizeUniform {

@@ -9,6 +9,17 @@ use crate::WgpuOffscreenTarget;
 use crate::renderer::TextureVertex;
 use crate::renderer::service::WgpuSceneRenderer;
 
+use super::executor::effect_executor;
+
+pub(super) struct ScanOutputExecutor;
+
+effect_executor!(
+    ScanOutputExecutor,
+    crate::renderer::service::POST_FX_EXECUTOR_SCAN_OUTPUT,
+    into_scan_output,
+    |renderer, ctx, effect| execute_scan_output(renderer, effect, ctx.input_view, ctx.output)
+);
+
 static SCAN_OUTPUT_FRAME_COUNTER: AtomicU32 = AtomicU32::new(0);
 
 #[repr(C)]

@@ -19,6 +19,7 @@ pub(crate) mod runtime_key;
 mod scan_output;
 pub(crate) mod shaders;
 pub(crate) mod shutter_blur;
+mod visual_source;
 pub(crate) mod wet_reflections;
 
 use amigo_render_api::{PostFx2d, PostFxEmbossMode2d};

@@ -8,6 +8,24 @@ use crate::WgpuOffscreenTarget;
 use crate::renderer::TextureVertex;
 use crate::renderer::service::WgpuSceneRenderer;
 
+use super::executor::effect_executor;
+
+pub(super) struct ShutterBlurExecutor;
+
+effect_executor!(
+    ShutterBlurExecutor,
+    crate::renderer::service::POST_FX_EXECUTOR_SHUTTER_BLUR,
+    into_shutter_blur,
+    |renderer, ctx, effect| execute_shutter_blur(
+        renderer,
+        ctx.host_id,
+        ctx.effect_id,
+        effect,
+        ctx.input_view,
+        ctx.output,
+    )
+);
+
 #[derive(Default)]
 pub(crate) struct ShutterBlurRuntime {
     history_a: Option<ShutterBlurHistory>,

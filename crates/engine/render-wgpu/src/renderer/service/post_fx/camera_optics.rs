@@ -7,6 +7,36 @@ use crate::WgpuOffscreenTarget;
 use crate::renderer::TextureVertex;
 use crate::renderer::service::WgpuSceneRenderer;
 
+use super::executor::effect_executor;
+use super::visual_source::{
+    composite_descriptor_visual_source_response, descriptor_visual_source_views,
+};
+
+pub(super) struct CameraOpticsExecutor;
+
+effect_executor!(
+    CameraOpticsExecutor,
+    crate::renderer::service::POST_FX_EXECUTOR_CAMERA_OPTICS,
+    into_camera_optics,
+    |renderer, ctx, effect| {
+        let visual_sources = descriptor_visual_source_views(renderer, ctx.descriptor);
+        let response = (effect.glare_strength + effect.lens_bloom + effect.halation_bias)
+            .clamp(0.0, 3.0)
+            / 3.0;
+        execute_camera_optics(
+            renderer,
+            effect,
+            ctx.input_view,
+            visual_sources.normal.as_ref(),
+            visual_sources.wetness.as_ref(),
+            visual_sources.highlight.as_ref(),
+            visual_sources.emissive.as_ref(),
+            ctx.output,
+        )?;
+        composite_descriptor_visual_source_response(renderer, ctx.descriptor, ctx.output, response)
+    }
+);
+
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct CameraOpticsUniform {

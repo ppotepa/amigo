@@ -18,6 +18,30 @@ use self::resources::{RainGlassRenderTarget, RainGlassResources};
 use self::simulation::RainGlassSimulation;
 use self::types::{RainGlassInstance, RainGlassUniform, bytes_of};
 
+use super::executor::effect_executor;
+use super::visual_source::composite_descriptor_visual_source_response;
+
+pub(super) struct RainGlassExecutor;
+
+effect_executor!(
+    RainGlassExecutor,
+    crate::renderer::service::POST_FX_EXECUTOR_RAIN_GLASS,
+    into_rain_glass,
+    |renderer, ctx, effect| {
+        let response = (effect.scene_light_response + effect.opacity).clamp(0.0, 2.0) / 5.0;
+        execute_rain_glass(
+            renderer,
+            ctx.request,
+            ctx.host_id,
+            ctx.effect_id,
+            effect,
+            ctx.input_view,
+            ctx.output,
+        )?;
+        composite_descriptor_visual_source_response(renderer, ctx.descriptor, ctx.output, response)
+    }
+);
+
 pub(crate) struct RainGlassRenderRuntime {
     simulation: RainGlassSimulation,
     resources: RainGlassResources,

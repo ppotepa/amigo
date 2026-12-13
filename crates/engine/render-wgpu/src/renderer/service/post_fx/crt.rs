@@ -8,6 +8,17 @@ use crate::WgpuOffscreenTarget;
 use crate::renderer::TextureVertex;
 use crate::renderer::service::WgpuSceneRenderer;
 
+use super::executor::effect_executor;
+
+pub(super) struct CrtExecutor;
+
+effect_executor!(
+    CrtExecutor,
+    crate::renderer::service::POST_FX_EXECUTOR_CRT,
+    into_crt,
+    |renderer, ctx, effect| execute_crt(renderer, effect, ctx.input_view, ctx.output)
+);
+
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct CrtUniform {
