@@ -15,6 +15,8 @@ pub struct KinematicBody2dSceneComponentSpec;
 impl amigo_scene::SceneComponentPluginSpec for KinematicBody2dSceneComponentSpec {
     const PLUGIN_ID: &'static str = "amigo.2d.physics";
     const COMPONENT_TYPE: &'static str = KINEMATIC_BODY_2D_COMPONENT_TYPE;
+    const SEMANTIC_CLASS: amigo_scene::SceneComponentSemanticClass =
+        amigo_scene::SceneComponentSemanticClass::Physics2d;
 
     type Payload = KinematicBody2dDocument;
     type DescriptorProvider = KinematicBody2dSceneDescriptorProvider;
@@ -29,6 +31,8 @@ pub struct AabbCollider2dSceneComponentSpec;
 impl amigo_scene::SceneComponentPluginSpec for AabbCollider2dSceneComponentSpec {
     const PLUGIN_ID: &'static str = "amigo.2d.physics";
     const COMPONENT_TYPE: &'static str = AABB_COLLIDER_2D_COMPONENT_TYPE;
+    const SEMANTIC_CLASS: amigo_scene::SceneComponentSemanticClass =
+        amigo_scene::SceneComponentSemanticClass::Physics2d;
 
     type Payload = AabbCollider2dDocument;
     type DescriptorProvider = AabbCollider2dSceneDescriptorProvider;
@@ -43,6 +47,8 @@ pub struct StaticCollider2dSceneComponentSpec;
 impl amigo_scene::SceneComponentPluginSpec for StaticCollider2dSceneComponentSpec {
     const PLUGIN_ID: &'static str = "amigo.2d.physics";
     const COMPONENT_TYPE: &'static str = STATIC_COLLIDER_2D_COMPONENT_TYPE;
+    const SEMANTIC_CLASS: amigo_scene::SceneComponentSemanticClass =
+        amigo_scene::SceneComponentSemanticClass::Physics2d;
 
     type Payload = StaticCollider2dDocument;
     type DescriptorProvider = StaticCollider2dSceneDescriptorProvider;
@@ -57,6 +63,8 @@ pub struct CircleCollider2dSceneComponentSpec;
 impl amigo_scene::SceneComponentPluginSpec for CircleCollider2dSceneComponentSpec {
     const PLUGIN_ID: &'static str = "amigo.2d.physics";
     const COMPONENT_TYPE: &'static str = CIRCLE_COLLIDER_2D_COMPONENT_TYPE;
+    const SEMANTIC_CLASS: amigo_scene::SceneComponentSemanticClass =
+        amigo_scene::SceneComponentSemanticClass::Physics2d;
 
     type Payload = CircleCollider2dDocument;
     type DescriptorProvider = CircleCollider2dSceneDescriptorProvider;
@@ -71,6 +79,8 @@ pub struct Trigger2dSceneComponentSpec;
 impl amigo_scene::SceneComponentPluginSpec for Trigger2dSceneComponentSpec {
     const PLUGIN_ID: &'static str = "amigo.2d.physics";
     const COMPONENT_TYPE: &'static str = TRIGGER_2D_COMPONENT_TYPE;
+    const SEMANTIC_CLASS: amigo_scene::SceneComponentSemanticClass =
+        amigo_scene::SceneComponentSemanticClass::Physics2d;
 
     type Payload = Trigger2dDocument;
     type DescriptorProvider = Trigger2dSceneDescriptorProvider;

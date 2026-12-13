@@ -49,6 +49,23 @@ fn hydrate_component_core(
                 )),
             });
         }
+        ComponentDocument::TileMapMarker2d {
+            symbol,
+            tilemap_entity,
+            index,
+            offset,
+        } => {
+            commands.push(SceneCommand::Plugin {
+                command: tilemap_marker_2d_plugin_scene_command(TileMapMarker2dSceneCommand::new(
+                    source_mod.to_owned(),
+                    entity_name.to_string(),
+                    tilemap_entity.clone(),
+                    symbol.clone(),
+                    *index,
+                    vec2_from_document(*offset),
+                )),
+            });
+        }
         _ => return Ok(false),
     }
     Ok(true)

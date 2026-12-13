@@ -17,6 +17,8 @@ pub struct Text2dSceneComponentSpec;
 impl amigo_scene::SceneComponentPluginSpec for Text2dSceneComponentSpec {
     const PLUGIN_ID: &'static str = "amigo.gfx.text-2d";
     const COMPONENT_TYPE: &'static str = "amigo.gfx.text-2d.Text2D";
+    const SEMANTIC_CLASS: amigo_scene::SceneComponentSemanticClass =
+        amigo_scene::SceneComponentSemanticClass::Text2d;
 
     type Payload = Text2dDocument;
     type DescriptorProvider = Text2dSceneDescriptorProvider;

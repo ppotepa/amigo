@@ -12,6 +12,8 @@ pub struct PhysicsWorld3dSceneComponentSpec;
 impl amigo_scene::SceneComponentPluginSpec for PhysicsWorld3dSceneComponentSpec {
     const PLUGIN_ID: &'static str = "amigo.3d.physics";
     const COMPONENT_TYPE: &'static str = PHYSICS_WORLD_3D_COMPONENT_TYPE;
+    const SEMANTIC_CLASS: amigo_scene::SceneComponentSemanticClass =
+        amigo_scene::SceneComponentSemanticClass::Physics3d;
 
     type Payload = PhysicsWorld3dDocument;
     type DescriptorProvider = PhysicsWorld3dSceneDescriptorProvider;
@@ -25,6 +27,8 @@ pub struct RigidBody3dSceneComponentSpec;
 impl amigo_scene::SceneComponentPluginSpec for RigidBody3dSceneComponentSpec {
     const PLUGIN_ID: &'static str = "amigo.3d.physics";
     const COMPONENT_TYPE: &'static str = RIGID_BODY_3D_COMPONENT_TYPE;
+    const SEMANTIC_CLASS: amigo_scene::SceneComponentSemanticClass =
+        amigo_scene::SceneComponentSemanticClass::Physics3d;
 
     type Payload = RigidBody3dDocument;
     type DescriptorProvider = RigidBody3dSceneDescriptorProvider;
@@ -38,6 +42,8 @@ pub struct BoxCollider3dSceneComponentSpec;
 impl amigo_scene::SceneComponentPluginSpec for BoxCollider3dSceneComponentSpec {
     const PLUGIN_ID: &'static str = "amigo.3d.physics";
     const COMPONENT_TYPE: &'static str = BOX_COLLIDER_3D_COMPONENT_TYPE;
+    const SEMANTIC_CLASS: amigo_scene::SceneComponentSemanticClass =
+        amigo_scene::SceneComponentSemanticClass::Physics3d;
 
     type Payload = BoxCollider3dDocument;
     type DescriptorProvider = BoxCollider3dSceneDescriptorProvider;
@@ -51,6 +57,8 @@ pub struct StaticBoxCollider3dSceneComponentSpec;
 impl amigo_scene::SceneComponentPluginSpec for StaticBoxCollider3dSceneComponentSpec {
     const PLUGIN_ID: &'static str = "amigo.3d.physics";
     const COMPONENT_TYPE: &'static str = STATIC_BOX_COLLIDER_3D_COMPONENT_TYPE;
+    const SEMANTIC_CLASS: amigo_scene::SceneComponentSemanticClass =
+        amigo_scene::SceneComponentSemanticClass::Physics3d;
 
     type Payload = StaticBoxCollider3dDocument;
     type DescriptorProvider = StaticBoxCollider3dSceneDescriptorProvider;
@@ -64,6 +72,8 @@ pub struct PhysicsSpawner3dSceneComponentSpec;
 impl amigo_scene::SceneComponentPluginSpec for PhysicsSpawner3dSceneComponentSpec {
     const PLUGIN_ID: &'static str = "amigo.3d.physics";
     const COMPONENT_TYPE: &'static str = PHYSICS_SPAWNER_3D_COMPONENT_TYPE;
+    const SEMANTIC_CLASS: amigo_scene::SceneComponentSemanticClass =
+        amigo_scene::SceneComponentSemanticClass::Physics3d;
 
     type Payload = PhysicsSpawner3dDocument;
     type DescriptorProvider = PhysicsSpawner3dSceneDescriptorProvider;

@@ -292,7 +292,7 @@ fn build_semantic_scene_graph_with_services(
         );
 
         for (component_index, component) in entity.components.iter().enumerate() {
-            let component_traits = component_2d_traits(component);
+            let component_traits = component_2d_traits(component, graph_providers);
             let component_node = graph.add_child(
                 &components_parent,
                 SceneGraphNode::new(
@@ -378,9 +378,6 @@ fn primary_render_layer(
         .components
         .iter()
         .find_map(|component| match component {
-            _ if component.primary_render_layer().is_some() => {
-                component.primary_render_layer().map(str::to_owned)
-            }
             _ if component.plugin_payload().is_some() => {
                 let (component_type, payload) = component.plugin_payload()?;
                 let (Some(schemas), Some(graph_providers)) = (schemas, graph_providers) else {

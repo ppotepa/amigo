@@ -17,6 +17,8 @@ pub struct TileMap2dSceneComponentSpec;
 impl amigo_scene::SceneComponentPluginSpec for TileMap2dSceneComponentSpec {
     const PLUGIN_ID: &'static str = "amigo.gfx.tilemap-2d";
     const COMPONENT_TYPE: &'static str = "amigo.gfx.tilemap-2d.TileMap2D";
+    const SEMANTIC_CLASS: amigo_scene::SceneComponentSemanticClass =
+        amigo_scene::SceneComponentSemanticClass::TileMap2d;
 
     type Payload = Tilemap2dDocument;
     type DescriptorProvider = TileMap2dSceneDescriptorProvider;
