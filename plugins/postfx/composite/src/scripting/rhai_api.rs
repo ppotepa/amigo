@@ -1,8 +1,10 @@
 use std::sync::Arc;
 
-use crate::{
-    ColorQuantize2d, ColorRamp2d, PostFx2dService, RainGlass2d, RainGlassPatch, ScopedPostFx2dStack,
+use amigo_render_api::{
+    ColorQuantize2d, ColorRamp2d, RainGlass2d, RainGlassPatch, ScopedPostFx2dStack,
 };
+
+use crate::PostFx2dService;
 use amigo_render_api::{PostFx2d, post_fx_color_quantize, post_fx_color_ramp, post_fx_rain_glass};
 
 #[derive(Clone)]

@@ -1,7 +1,5 @@
 use amigo_assets::{AssetCatalog, AssetKey, PreparedAsset, PreparedAssetKind};
-use amigo_composite_plugin::{
-    ColorRamp2d, RainGlass2d, RainGlassDebugView, RainGlassRaindropCompose,
-};
+use amigo_render_api::{ColorRamp2d, RainGlass2d, RainGlassDebugView, RainGlassRaindropCompose};
 
 pub use amigo_film_look_plugin::runtime::FilmGrainProfile2d;
 

@@ -1,7 +1,7 @@
 use crate::api::CameraDepthMotion2d;
 use amigo_2d_spatial::{distance_to_z_depth, DepthSpace2d};
 use amigo_assets::AssetCatalog;
-use amigo_composite_plugin::{ColorRamp2d, RainGlass2d};
+use amigo_render_api::{ColorRamp2d, RainGlass2d};
 
 use crate::CameraId;
 use amigo_camera_optics_plugin::runtime::{

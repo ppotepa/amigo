@@ -5,15 +5,15 @@ mod focus_transition;
 
 use crate::api::CameraDepthMotion2d;
 use amigo_assets::AssetCatalog;
-use amigo_composite_plugin::{
-    CameraExposure2d, CameraExposureMode2d as PostFxExposureMode2d, FocusBlur2d,
-    FocusBlurDebugView2d, FocusTarget2d, PostFx2dInstance, PostFxHost2dId, PostFxPipelineKind,
-    PostFxScope2d, RainGlass2d, ScopedPostFx2dStack, ShutterBlur2d,
-};
 use amigo_render_api::{
     post_fx_camera_exposure, post_fx_camera_optics, post_fx_color_ramp, post_fx_film_emulsion,
     post_fx_focus_blur, post_fx_rain_glass, post_fx_scan_output, post_fx_shutter_blur,
     render_contribution_roles as roles,
+};
+use amigo_render_api::{
+    CameraExposure2d, CameraExposureMode2d as PostFxExposureMode2d, FocusBlur2d,
+    FocusBlurDebugView2d, FocusTarget2d, PostFx2dInstance, PostFxHost2dId, PostFxPipelineKind,
+    PostFxScope2d, RainGlass2d, ScopedPostFx2dStack, ShutterBlur2d,
 };
 
 use self::focus_transition::{
@@ -681,7 +681,7 @@ impl CameraService {
             effects.push(PostFx2dInstance {
                 id: format!("camera:{camera_id}:2:camera_optics").into(),
                 effect: post_fx_camera_optics(
-                    amigo_composite_plugin::CameraOptics2d {
+                    amigo_render_api::CameraOptics2d {
                         focal_length_mm: lens.focal_length_mm,
                         aberration_px: lens.aberration_px,
                         distortion: lens.distortion,
@@ -806,7 +806,7 @@ impl CameraService {
             effects.push(PostFx2dInstance {
                 id: format!("camera:{camera_id}:5:film_emulsion").into(),
                 effect: post_fx_film_emulsion(
-                    amigo_composite_plugin::FilmEmulsion2d {
+                    amigo_render_api::FilmEmulsion2d {
                         color_shift: film.color_shift,
                         contrast: film.contrast,
                         saturation: film.saturation,
@@ -835,7 +835,7 @@ impl CameraService {
             effects.push(PostFx2dInstance {
                 id: format!("camera:{camera_id}:7:scan_output").into(),
                 effect: post_fx_scan_output(
-                    amigo_composite_plugin::ScanOutput2d {
+                    amigo_render_api::ScanOutput2d {
                         iso: rig.exposure.iso,
                         flicker: film.flicker,
                         vignette: film.vignette,

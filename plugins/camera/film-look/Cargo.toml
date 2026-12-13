@@ -5,4 +5,3 @@ edition = "2021"
 
 [dependencies]
 amigo-plugin-api = { path = "../../../crates/core/plugin-api" }
-amigo-composite-plugin.workspace = true

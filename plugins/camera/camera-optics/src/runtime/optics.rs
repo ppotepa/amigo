@@ -1,6 +1,6 @@
 use amigo_assets::AssetCatalog;
-use amigo_composite_plugin::{ColorRamp2d, RainGlass2d};
 use amigo_plugin_api::{roles, RenderContributionSet};
+use amigo_render_api::{ColorRamp2d, RainGlass2d};
 
 use amigo_camera_profiles_plugin::runtime::{
     film_stock_2d, film_stock_2d_from_catalog, lens_profile_2d, lens_profile_2d_from_catalog,

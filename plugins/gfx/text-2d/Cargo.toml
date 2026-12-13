@@ -8,7 +8,6 @@ amigo-plugin-api = { path = "../../../crates/core/plugin-api" }
 amigo-assets.workspace = true
 amigo-capabilities.workspace = true
 amigo-camera.workspace = true
-amigo-composite-plugin.workspace = true
 amigo-2d-composition.workspace = true
 amigo-core.workspace = true
 amigo-editor-api.workspace = true

@@ -13,7 +13,6 @@ mod reset;
 mod runtime_capabilities;
 pub mod scene;
 mod scene_command;
-mod scope;
 pub mod scripting;
 mod service;
 
@@ -27,7 +26,6 @@ pub use render_extraction::*;
 pub use reset::*;
 pub use runtime_capabilities::*;
 pub use scene_command::*;
-pub use scope::*;
 pub use service::*;
 
 #[cfg(test)]
