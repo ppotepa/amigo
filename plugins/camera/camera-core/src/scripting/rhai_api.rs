@@ -5,7 +5,7 @@ use crate::{
     CameraQualityProfile2d, CameraService,
 };
 use amigo_assets::AssetCatalog;
-use amigo_composite_plugin::RainGlassPatch;
+use amigo_render_api::RainGlassPatch;
 
 #[derive(Clone)]
 pub struct CameraApi {

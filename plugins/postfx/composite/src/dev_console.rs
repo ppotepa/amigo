@@ -1,6 +1,7 @@
-use crate::{
-    Crt2d, DirtyBloom2d, PostFx2d, PostFx2dService, PostFx2dStack, PostFxBlur2d, PostFxScope2d,
-    RainGlass2d, RainGlassDebugView, RainGlassRaindropCompose, ShutterBlur2d,
+use crate::PostFx2dService;
+use amigo_render_api::{
+    Crt2d, DirtyBloom2d, PostFx2d, PostFx2dStack, PostFxBlur2d, PostFxScope2d, RainGlass2d,
+    RainGlassDebugView, RainGlassRaindropCompose, ShutterBlur2d,
 };
 use amigo_render_api::{
     post_fx_blur, post_fx_crt, post_fx_dirty_bloom, post_fx_rain_glass, post_fx_shutter_blur,
@@ -95,11 +96,11 @@ pub fn handle_post_fx_dev_console_command(
                 }
                 for instance in &scoped.effects {
                     match instance.effect.default_role() {
-                        crate::PostFxRole2d::CameraCapture => camera_capture_count += 1,
-                        crate::PostFxRole2d::SceneLocal => scene_local_count += 1,
-                        crate::PostFxRole2d::Presentation => presentation_count += 1,
-                        crate::PostFxRole2d::Debug => debug_count += 1,
-                        crate::PostFxRole2d::Legacy => previous_count += 1,
+                        amigo_render_api::PostFxRole2d::CameraCapture => camera_capture_count += 1,
+                        amigo_render_api::PostFxRole2d::SceneLocal => scene_local_count += 1,
+                        amigo_render_api::PostFxRole2d::Presentation => presentation_count += 1,
+                        amigo_render_api::PostFxRole2d::Debug => debug_count += 1,
+                        amigo_render_api::PostFxRole2d::Legacy => previous_count += 1,
                     }
                 }
             }
@@ -296,9 +297,9 @@ fn handle_dirty_bloom(
 
     bloom = bloom.normalized();
     stack.effects[index] = post_fx_dirty_bloom(bloom);
-    service.set_scoped_stacks(vec![crate::ScopedPostFx2dStack::from_frame_stack(
-        stack.normalized(),
-    )]);
+    service.set_scoped_stacks(vec![
+        amigo_render_api::ScopedPostFx2dStack::from_frame_stack(stack.normalized()),
+    ]);
 
     PostFxDevConsoleCommandOutcome::Handled(format!(
         "dirty_bloom threshold={:.2} strength={:.2} small={:.1} medium={:.1} large={:.1} dirty_noise={:.2} halation={:.2} smear_x={:.1} smear_y={:.1} seed={}",
@@ -347,9 +348,9 @@ fn handle_crt(service: &PostFx2dService, args: &[String]) -> PostFxDevConsoleCom
 
     crt = crt.normalized();
     stack.effects[index] = post_fx_crt(crt);
-    service.set_scoped_stacks(vec![crate::ScopedPostFx2dStack::from_frame_stack(
-        stack.normalized(),
-    )]);
+    service.set_scoped_stacks(vec![
+        amigo_render_api::ScopedPostFx2dStack::from_frame_stack(stack.normalized()),
+    ]);
 
     PostFxDevConsoleCommandOutcome::Handled(format!(
         "crt scanline_opacity={:.2} frequency={:.1} rgb_split={:.1} curvature={:.3} vignette={:.2} phosphor={:.2} brightness={:.2}",
@@ -580,9 +581,9 @@ fn handle_rain_glass(service: &PostFx2dService, args: &[String]) -> PostFxDevCon
         rain.seed
     );
     stack.effects[index] = post_fx_rain_glass(rain);
-    service.set_scoped_stacks(vec![crate::ScopedPostFx2dStack::from_frame_stack(
-        stack.normalized(),
-    )]);
+    service.set_scoped_stacks(vec![
+        amigo_render_api::ScopedPostFx2dStack::from_frame_stack(stack.normalized()),
+    ]);
 
     PostFxDevConsoleCommandOutcome::Handled(summary)
 }
@@ -638,9 +639,9 @@ fn handle_shutter_blur(
 
     effect = effect.normalized();
     stack.effects[index] = post_fx_shutter_blur(effect);
-    service.set_scoped_stacks(vec![crate::ScopedPostFx2dStack::from_frame_stack(
-        stack.normalized(),
-    )]);
+    service.set_scoped_stacks(vec![
+        amigo_render_api::ScopedPostFx2dStack::from_frame_stack(stack.normalized()),
+    ]);
 
     PostFxDevConsoleCommandOutcome::Handled(format!(
         "shutter_blur speed_s={:.3} exposure_frames_60fps={:.1} fps={:.1} angle={:.1} opacity={:.2} history_mix={:.2} history_mix_2={:.2} edge_rejection={:.2} luma_threshold={:.3} frame_hold={}",

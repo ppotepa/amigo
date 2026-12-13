@@ -419,7 +419,6 @@ dependencies = [
  "amigo-camera",
  "amigo-camera-optics-plugin",
  "amigo-camera-profiles-plugin",
- "amigo-composite-plugin",
  "amigo-core",
  "amigo-editor-api",
  "amigo-math",
@@ -441,7 +440,6 @@ dependencies = [
  "amigo-assets",
  "amigo-camera",
  "amigo-camera-profiles-plugin",
- "amigo-composite-plugin",
  "amigo-plugin-api",
  "amigo-render-api",
  "serde",
@@ -452,9 +450,9 @@ name = "amigo-camera-profiles-plugin"
 version = "0.1.0"
 dependencies = [
  "amigo-assets",
- "amigo-composite-plugin",
  "amigo-film-look-plugin",
  "amigo-plugin-api",
+ "amigo-render-api",
 ]
 
 [[package]]
@@ -649,7 +647,6 @@ dependencies = [
 name = "amigo-film-look-plugin"
 version = "0.1.0"
 dependencies = [
- "amigo-composite-plugin",
  "amigo-plugin-api",
 ]
 
@@ -745,7 +742,6 @@ dependencies = [
  "amigo-2d-spatial",
  "amigo-assets",
  "amigo-capabilities",
- "amigo-composite-plugin",
  "amigo-console-api",
  "amigo-core",
  "amigo-editor-api",
@@ -1351,7 +1347,6 @@ dependencies = [
  "amigo-assets",
  "amigo-camera",
  "amigo-capabilities",
- "amigo-composite-plugin",
  "amigo-core",
  "amigo-editor-api",
  "amigo-material-2d-plugin",

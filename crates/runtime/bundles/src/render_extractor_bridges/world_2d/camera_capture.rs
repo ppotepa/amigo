@@ -293,7 +293,7 @@ fn visual_map_for_kind(
     }
 }
 
-fn wetness_normal_source(stacks: &[amigo_composite_plugin::ScopedPostFx2dStack]) -> Option<&str> {
+fn wetness_normal_source(stacks: &[amigo_render_api::ScopedPostFx2dStack]) -> Option<&str> {
     stacks
         .iter()
         .flat_map(|stack| stack.effects.iter())
@@ -309,7 +309,7 @@ fn wetness_normal_source(stacks: &[amigo_composite_plugin::ScopedPostFx2dStack])
         })
 }
 
-fn wetness_mask_source(stacks: &[amigo_composite_plugin::ScopedPostFx2dStack]) -> Option<&str> {
+fn wetness_mask_source(stacks: &[amigo_render_api::ScopedPostFx2dStack]) -> Option<&str> {
     stacks
         .iter()
         .flat_map(|stack| stack.effects.iter())
@@ -320,7 +320,7 @@ fn wetness_mask_source(stacks: &[amigo_composite_plugin::ScopedPostFx2dStack]) -
         })
 }
 
-fn motion_source(stacks: &[amigo_composite_plugin::ScopedPostFx2dStack]) -> Option<&'static str> {
+fn motion_source(stacks: &[amigo_render_api::ScopedPostFx2dStack]) -> Option<&'static str> {
     stacks
         .iter()
         .flat_map(|stack| stack.effects.iter())

@@ -1,10 +1,12 @@
 use std::collections::BTreeSet;
 use std::sync::RwLock;
 
-use crate::{
-    LensDroplets2dCertificationReport, PostFx2dStack, PostFxBlur2d, PostFxDiagnostic2d,
-    PostFxScope2d, ScopedPostFx2dStack, diagnose_post_fx_stacks,
+use amigo_render_api::{
+    LensDroplets2dCertificationReport, PostFx2dStack, PostFxBlur2d, PostFxScope2d,
+    ScopedPostFx2dStack,
 };
+
+use crate::{PostFxDiagnostic2d, diagnose_post_fx_stacks};
 use amigo_render_api::{PostFx2d, post_fx_blur};
 
 #[derive(Debug, Default)]
