@@ -1,4 +1,6 @@
 //! Local companion transport and platform presentation, without domain policy.
+#![deny(unsafe_op_in_unsafe_fn)]
+#![warn(clippy::undocumented_unsafe_blocks)]
 use amigo_playground_api::{PlaygroundFrameAck, PlaygroundFrameHeader};
 use serde::{Deserialize, Serialize};
 

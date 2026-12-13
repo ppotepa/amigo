@@ -74,6 +74,9 @@ pub fn native_server() -> Result<(NativeBootstrap, Arc<NativeLink>), String> {
         server_pid: std::process::id(),
     };
     let wide: Vec<u16> = bootstrap.pipe.encode_utf16().chain(Some(0)).collect();
+    // SAFETY: `wide` is a NUL-terminated UTF-16 buffer that outlives the call and PCWSTR only
+    // borrows it; null security attributes select the defaults; the returned handle is checked
+    // against INVALID_HANDLE_VALUE below.
     let handle = unsafe {
         CreateNamedPipeW(
             PCWSTR(wide.as_ptr()),
@@ -89,6 +92,8 @@ pub fn native_server() -> Result<(NativeBootstrap, Arc<NativeLink>), String> {
     if handle == INVALID_HANDLE_VALUE {
         return Err(windows::core::Error::from_thread().to_string());
     }
+    // SAFETY: `handle` is a freshly created pipe handle, verified != INVALID_HANDLE_VALUE and
+    // owned by nobody else, so the File takes sole ownership and closes it on drop.
     let file = unsafe { File::from_raw_handle(handle.0) };
     let (link, outgoing, incoming) = channels();
     let stop = link.stop.clone();
@@ -106,6 +111,9 @@ pub fn native_server() -> Result<(NativeBootstrap, Arc<NativeLink>), String> {
                     return Err("native handshake timeout".into());
                 }
                 let connected =
+                    // SAFETY: the handle comes from `stream.file`, which is alive for the
+                    // loop; overlapped None is valid because the pipe was not opened with
+                    // FILE_FLAG_OVERLAPPED, and PIPE_NOWAIT means the call does not block.
                     unsafe { ConnectNamedPipe(HANDLE(stream.file.as_raw_handle()), None) };
                 if connected.is_ok()
                     || connected.as_ref().err().is_some_and(|e| {
@@ -117,6 +125,8 @@ pub fn native_server() -> Result<(NativeBootstrap, Arc<NativeLink>), String> {
                 std::thread::sleep(Duration::from_millis(5));
             }
             let mut pid = 0;
+            // SAFETY: the handle belongs to `stream.file`, which is alive, and `&mut pid` is a
+            // valid out pointer to a u32.
             unsafe { GetNamedPipeClientProcessId(HANDLE(stream.file.as_raw_handle()), &mut pid) }
                 .map_err(|e| e.to_string())?;
             while peer.load(Ordering::Acquire) == 0
@@ -155,6 +165,9 @@ pub fn native_server() -> Result<(NativeBootstrap, Arc<NativeLink>), String> {
 
 pub fn native_client(bootstrap: NativeBootstrap) -> Result<Arc<NativeLink>, String> {
     let wide: Vec<u16> = bootstrap.pipe.encode_utf16().chain(Some(0)).collect();
+    // SAFETY: `wide` is a NUL-terminated UTF-16 buffer alive for the call; the sharing mode,
+    // security attributes and template handle are plain values/None, all valid for
+    // CreateFileW.
     let handle = unsafe {
         CreateFileW(
             PCWSTR(wide.as_ptr()),
@@ -167,13 +180,19 @@ pub fn native_client(bootstrap: NativeBootstrap) -> Result<Arc<NativeLink>, Stri
         )
     }
     .map_err(|e| e.to_string())?;
+    // SAFETY: `handle` was just opened by CreateFileW (errors were returned above) and no one
+    // else owns it, so the File takes sole ownership and closes it on drop.
     let file = unsafe { File::from_raw_handle(handle.0) };
     let mut pid = 0;
+    // SAFETY: `handle` is the raw handle owned by `file`, which is still alive in this
+    // function, and `&mut pid` is a valid out pointer to a u32.
     unsafe { GetNamedPipeServerProcessId(handle, &mut pid) }.map_err(|e| e.to_string())?;
     if pid != bootstrap.server_pid {
         return Err("native server PID mismatch".into());
     }
     let mode = PIPE_READMODE_BYTE | PIPE_NOWAIT;
+    // SAFETY: `handle` is still owned by `file`; `&mode` is a valid pointer to a DWORD for the
+    // duration of the call, and the remaining optional parameters are None.
     unsafe { SetNamedPipeHandleState(handle, Some(&mode), None, None) }
         .map_err(|e| e.to_string())?;
     let mut stream = Pipe {

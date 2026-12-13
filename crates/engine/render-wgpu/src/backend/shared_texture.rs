@@ -32,21 +32,40 @@ impl WgpuSharedTextures {
         generation: u64,
         peer_pid: u32,
     ) -> Result<Self, String> {
+        // SAFETY: `create` has no precondition beyond live references: `target` is borrowed
+        // for the whole call, and a non-DX12 wgpu device makes `as_hal` return None, which is
+        // turned into an error instead of being used.
         unsafe { Self::create(target, generation, peer_pid).map_err(|e| e.to_string()) }
     }
+    /// # Safety
+    ///
+    /// `target` must be a live offscreen target; its device is only touched through `as_hal`,
+    /// which yields None (an error here) unless the device is DX12.
     unsafe fn create(
         target: &WgpuOffscreenTarget,
         generation: u64,
         peer_pid: u32,
     ) -> windows::core::Result<Self> {
+        // SAFETY: the hal guard borrows `target.device`, which outlives `hal` (it lives until
+        // the end of `create`). The Dx12 type parameter matches the backend checked by
+        // `as_hal`, and no wgpu call that could destroy the device is made while the guard is
+        // held.
         let hal = unsafe { target.device.as_hal::<wgpu::hal::api::Dx12>() }
             .ok_or_else(windows::core::Error::empty)?;
         let device = hal.raw_device();
         let queue = hal.raw_queue().clone();
+        // SAFETY: `device` is the live ID3D12Device kept alive by `hal`; CreateFence takes
+        // plain values (initial value 0, SHARED flag) and returns an owned COM interface.
         let ready: ID3D12Fence = unsafe { device.CreateFence(0, D3D12_FENCE_FLAG_SHARED)? };
+        // SAFETY: same device and arguments as `ready`; the fence is owned by the returned
+        // interface and released on drop.
         let done: ID3D12Fence = unsafe { device.CreateFence(0, D3D12_FENCE_FLAG_SHARED)? };
         let mut pending = PendingHandles::new(peer_pid);
         let mut share = |object: &ID3D12DeviceChild| -> windows::core::Result<u64> {
+            // SAFETY: `object` is a live D3D12 resource/fence created on `device` with the
+            // SHARED heap/fence flag, as CreateSharedHandle requires. Null security attributes
+            // and name are allowed; the returned HANDLE is owned by `NativeHandle`, which
+            // closes it on drop.
             let handle = NativeHandle(unsafe {
                 device.CreateSharedHandle(object, None, GENERIC_ALL.0, None)?
             });
@@ -58,6 +77,10 @@ impl WgpuSharedTextures {
         let mut textures = [0u64; 3];
         for handle in &mut textures {
             let mut texture: Option<ID3D12Resource> = None;
+            // SAFETY: the heap properties and resource description are stack temporaries valid
+            // for the call, `&mut texture` is a valid out slot for the COM pointer, and no
+            // optimized clear value (None) is correct for a non-render-target texture. The
+            // device is alive via `hal`.
             unsafe {
                 device.CreateCommittedResource(
                     &D3D12_HEAP_PROPERTIES {
@@ -86,11 +109,17 @@ impl WgpuSharedTextures {
             }
             let texture = texture.unwrap();
             *handle = share(&texture.cast()?)?;
+            // SAFETY: `device` is alive via `hal`; CreateCommandAllocator takes a plain list
+            // type and returns an owned interface.
             let allocator =
                 unsafe { device.CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT)? };
+            // SAFETY: `allocator` was created above on the same device with the same DIRECT
+            // list type, so it is compatible; no initial pipeline state (None) is valid.
             let commands: ID3D12GraphicsCommandList = unsafe {
                 device.CreateCommandList(0, D3D12_COMMAND_LIST_TYPE_DIRECT, &allocator, None)?
             };
+            // SAFETY: `commands` was just created in the recording state and nothing else has
+            // recorded into it, so closing it exactly once is valid.
             unsafe {
                 commands.Close()?;
             }
@@ -102,6 +131,8 @@ impl WgpuSharedTextures {
                 source: None,
             });
         }
+        // SAFETY: GetAdapterLuid only reads a value from the live device and has no pointer
+        // arguments.
         let luid = unsafe { device.GetAdapterLuid() };
         let descriptor = NativeGpuResources {
             generation,
@@ -133,6 +164,8 @@ impl WgpuSharedTextures {
     }
 
     pub fn idle(&self) -> bool {
+        // SAFETY: `self.ready` and `self.done` are live fences owned by `self`;
+        // GetCompletedValue is a read-only query.
         self.slots.iter().all(|slot| unsafe {
             self.ready.GetCompletedValue() >= slot.value
                 && self.done.GetCompletedValue() >= slot.value
@@ -144,13 +177,22 @@ impl WgpuSharedTextures {
         target: &WgpuOffscreenTarget,
         value: u64,
     ) -> Result<Option<usize>, String> {
+        // SAFETY: `copy_inner` has no precondition beyond live references: `target` is
+        // borrowed for the call, and a non-DX12 device makes `as_hal` return None, which
+        // becomes an error.
         unsafe { self.copy_inner(target, value).map_err(|e| e.to_string()) }
     }
+    /// # Safety
+    ///
+    /// `target` must be the offscreen target this object was created for, on a DX12 wgpu
+    /// device; otherwise `as_hal` yields None and an error is returned.
     unsafe fn copy_inner(
         &mut self,
         target: &WgpuOffscreenTarget,
         value: u64,
     ) -> windows::core::Result<Option<usize>> {
+        // SAFETY: `self.ready` and `self.done` are live fences owned by `self`;
+        // GetCompletedValue is a read-only query.
         let Some(index) = self.slots.iter().position(|slot| unsafe {
             self.ready.GetCompletedValue() >= slot.value
                 && self.done.GetCompletedValue() >= slot.value
@@ -169,9 +211,21 @@ impl WgpuSharedTextures {
             }),
         );
         target.queue.submit([encoder.finish()]);
+        // SAFETY: the guard borrows `target.texture`, which is kept alive by the
+        // `&WgpuOffscreenTarget` for the whole function; the Dx12 type matches the backend
+        // (None is returned otherwise). `source` is dropped only after the commands that
+        // reference its raw resource were submitted.
         let source = unsafe { target.texture.as_hal::<wgpu::hal::api::Dx12>() }
             .ok_or_else(windows::core::Error::empty)?;
         let slot = &mut self.slots[index];
+        // SAFETY: `position` above selected a slot whose fences report both producer and
+        // consumer finished, so its allocator and command list are idle and may be Reset.
+        // `slot.texture` and `source.raw_resource()` are live resources on the same device and
+        // queue family; `slot.texture` is in COMMON on entry (every copy ends with a
+        // transition back to COMMON) and `source` was moved to COPY_SOURCE by the wgpu
+        // transition submitted above. The list is closed before ExecuteCommandLists and
+        // signalled on `self.queue`, which is the wgpu queue cloned from the same device. All
+        // calls happen on the thread holding `&mut self`.
         unsafe {
             slot.allocator.Reset()?;
             slot.commands.Reset(&slot.allocator, None)?;
@@ -204,12 +258,18 @@ impl Drop for WgpuSharedTextures {
     fn drop(&mut self) {
         // Retirement may wait on our own queue, never on a terminated peer.
         let maximum = self.slots.iter().map(|slot| slot.value).max().unwrap_or(0);
+        // SAFETY: `self.ready` is a live fence owned by `self`; GetCompletedValue is a read-
+        // only query.
         while unsafe { self.ready.GetCompletedValue() } < maximum {
             std::thread::sleep(std::time::Duration::from_millis(1));
         }
     }
 }
 
+/// # Safety
+///
+/// `list` must be in the recording state and `resource` must be a live resource of the same
+/// device as `list`.
 unsafe fn barrier(
     list: &ID3D12GraphicsCommandList,
     resource: &ID3D12Resource,
@@ -228,6 +288,10 @@ unsafe fn barrier(
             }),
         },
     };
+    // SAFETY: `list` is in the recording state (caller contract) and `resource` is live. The
+    // barrier array is copied by ResourceBarrier during the call; the extra reference taken by
+    // `resource.clone()` into the ManuallyDrop field is released exactly once by
+    // `ManuallyDrop::drop`, and `Anonymous.Transition` is the union field initialised above.
     unsafe {
         list.ResourceBarrier(&[barrier.clone()]);
         ManuallyDrop::drop(&mut (*barrier.Anonymous.Transition).pResource);
@@ -243,6 +307,9 @@ mod tests {
     #[ignore = "requires Windows DX12 adapter and desktop session"]
     fn shared_texture_roundtrip_resize_and_retirement() {
         eprintln!("DX12 roundtrip: creating window");
+        // SAFETY: test only: the STATIC window class is built in, every string comes from a
+        // `w!` literal, and parent/menu/instance are None, so all arguments are valid for
+        // CreateWindowExW.
         let parent = unsafe {
             CreateWindowExW(
                 WINDOW_EX_STYLE(0),
@@ -320,6 +387,9 @@ mod tests {
             assert!(shared.idle());
         }
         drop(surface);
+        // SAFETY: test only: `parent` was created above on this thread and is still alive (the
+        // child surface was dropped first), so it is destroyed exactly once on its owning
+        // thread.
         unsafe {
             DestroyWindow(parent).unwrap();
         }
