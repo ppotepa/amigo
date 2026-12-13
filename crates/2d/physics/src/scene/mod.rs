@@ -1,8 +1,12 @@
+mod collision_event_command;
+mod collision_event_hydrator;
 mod command;
 mod document;
 mod hydration;
 mod support;
 
+pub use collision_event_command::*;
+pub use collision_event_hydrator::*;
 pub use command::*;
 pub use document::*;
 pub use hydration::*;

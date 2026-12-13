@@ -38,7 +38,5 @@ pub use service::*;
 pub use simulation::*;
 pub use systems::*;
 
-pub use amigo_scene::CollisionEventRule2dSceneCommand;
-
 #[cfg(test)]
 mod tests;

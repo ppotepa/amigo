@@ -1,8 +1,9 @@
-use amigo_scene::{CollisionEventRule2dSceneCommand, EntitySelector, SceneService};
+use amigo_scene::{EntitySelector, SceneService};
 
 use super::common::queue_circle;
 use crate::{
-    Physics2dSceneService, evaluate_collision_event_rules, queue_collision_event_rule_scene_command,
+    CollisionEventRule2dDocumentHydrator, CollisionEventRule2dSceneCommand, Physics2dSceneService,
+    evaluate_collision_event_rules, queue_collision_event_rule_scene_command,
 };
 
 #[test]
@@ -89,4 +90,55 @@ fn collision_event_rule_publishes_once_and_reenters_after_separation() {
         },
     ));
     assert_eq!(evaluate_collision_event_rules(&scene, &service).len(), 1);
+}
+
+#[test]
+fn collision_event_document_hydrates_into_plugin_command() {
+    let document = amigo_scene::load_scene_document_from_str(
+        r#"
+version: 1
+scene:
+  id: collision-preview
+collision_events:
+  - id: projectile-hits-target
+    source:
+      kind: tag
+      value: projectile
+    target:
+      kind: group
+      value: targets
+    event: collision.hit
+    once_per_overlap: true
+entities: []
+"#,
+    )
+    .expect("scene document should parse");
+
+    let registry = amigo_scene::SceneDocumentHydratorRegistry::default();
+    registry
+        .register(CollisionEventRule2dDocumentHydrator)
+        .expect("register collision event hydrator");
+    let plan = amigo_scene::build_scene_hydration_plan_with_registries(
+        "collision-preview",
+        &document,
+        None,
+        None,
+        Some(&registry),
+    )
+    .expect("plan should build");
+
+    assert!(plan.commands.iter().any(|command| {
+        match command {
+            amigo_scene::SceneCommand::Plugin { command } => command
+                .payload_as::<CollisionEventRule2dSceneCommand>()
+                .is_some_and(|command| {
+                    command.id == "projectile-hits-target"
+                        && command.source == EntitySelector::Tag("projectile".to_owned())
+                        && command.target == EntitySelector::Group("targets".to_owned())
+                        && command.event == "collision.hit"
+                        && command.once_per_overlap
+                }),
+            _ => false,
+        }
+    }));
 }

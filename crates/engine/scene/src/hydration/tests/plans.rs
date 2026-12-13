@@ -171,17 +171,6 @@ fn layered_image_command(command: &SceneCommand) -> Option<&crate::PluginSceneCo
     }
 }
 
-fn collision_event_rule_command(
-    command: &SceneCommand,
-) -> Option<&crate::CollisionEventRule2dSceneCommand> {
-    match command {
-        SceneCommand::Plugin { command } => {
-            command.payload_as::<crate::CollisionEventRule2dSceneCommand>()
-        }
-        _ => None,
-    }
-}
-
 fn mesh_command(command: &SceneCommand) -> Option<&crate::Mesh3dSceneCommand> {
     match command {
         SceneCommand::Plugin { command } => command.payload_as::<crate::Mesh3dSceneCommand>(),
@@ -574,42 +563,6 @@ fn converts_selector_documents_to_runtime_selectors() {
         assert_eq!(entity_selector_from_document(&document), expected);
         assert_eq!(EntitySelector::from(document), expected);
     }
-}
-
-#[test]
-fn builds_hydration_plan_for_collision_event_rules() {
-    let document = load_scene_document_from_str(
-        r#"
-version: 1
-scene:
-  id: collision-preview
-collision_events:
-  - id: projectile-hits-target
-    source:
-      kind: tag
-      value: projectile
-    target:
-      kind: group
-      value: targets
-    event: collision.hit
-    once_per_overlap: true
-entities: []
-"#,
-    )
-    .expect("scene document should parse");
-
-    let plan =
-        build_scene_hydration_plan("collision-preview", &document).expect("plan should build");
-
-    assert!(plan.commands.iter().any(|command| {
-        collision_event_rule_command(command).is_some_and(|command| {
-            command.id == "projectile-hits-target"
-                && command.source == EntitySelector::Tag("projectile".to_owned())
-                && command.target == EntitySelector::Group("targets".to_owned())
-                && command.event == "collision.hit"
-                && command.once_per_overlap
-        })
-    }));
 }
 
 #[test]

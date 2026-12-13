@@ -56,7 +56,7 @@ pub fn can_handle_physics_scene_command(command: &SceneCommand) -> bool {
                     | crate::STATIC_COLLIDER_2D_PLUGIN_SCENE_COMMAND_TYPE
                     | crate::CIRCLE_COLLIDER_2D_PLUGIN_SCENE_COMMAND_TYPE
                     | crate::TRIGGER_2D_PLUGIN_SCENE_COMMAND_TYPE
-                    | amigo_scene::COLLISION_EVENT_RULE_2D_PLUGIN_SCENE_COMMAND_TYPE
+                    | crate::COLLISION_EVENT_RULE_2D_PLUGIN_SCENE_COMMAND_TYPE
             )
     )
 }
@@ -195,11 +195,10 @@ pub fn handle_physics_scene_command(
             })
         }
         SceneCommand::Plugin { command }
-            if command.command_type
-                == amigo_scene::COLLISION_EVENT_RULE_2D_PLUGIN_SCENE_COMMAND_TYPE =>
+            if command.command_type == crate::COLLISION_EVENT_RULE_2D_PLUGIN_SCENE_COMMAND_TYPE =>
         {
             let Some(command) = command
-                .payload_as::<amigo_scene::CollisionEventRule2dSceneCommand>()
+                .payload_as::<crate::CollisionEventRule2dSceneCommand>()
                 .cloned()
             else {
                 return Err(AmigoError::Message(
