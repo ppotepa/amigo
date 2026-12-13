@@ -479,15 +479,23 @@ impl HostHandler for SummaryHostHandler {
 
 impl HostHandler for InteractiveRuntimeHostHandler {
     fn primary_window_enabled(&self) -> bool {
-        !self
-            .runtime()
-            .resolve::<amigo_runtime_bundles::PlaygroundCompanionService>()
-            .is_some_and(|service| service.owns_primary_window())
+        #[cfg(feature = "playground")]
+        {
+            !self
+                .runtime()
+                .resolve::<amigo_runtime_bundles::PlaygroundCompanionService>()
+                .is_some_and(|service| service.owns_primary_window())
+        }
+        #[cfg(not(feature = "playground"))]
+        {
+            true
+        }
     }
 
     fn on_background_tick(&mut self) -> AmigoResult<HostControl> {
         self.tick_host_frame(std::time::Instant::now())?;
         self.clear_host_frame_transients();
+        #[cfg(feature = "playground")]
         if let Some(service) = self
             .runtime()
             .resolve::<amigo_runtime_bundles::PlaygroundCompanionService>()

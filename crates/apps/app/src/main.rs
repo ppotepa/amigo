@@ -15,6 +15,7 @@ struct AppArgs {
 }
 
 fn main() -> AmigoResult<()> {
+    #[cfg(feature = "playground")]
     if let Some(result) = amigo_runtime_bundles::dispatch_playground_client() {
         return result;
     }

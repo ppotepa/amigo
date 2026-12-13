@@ -15,6 +15,9 @@ python3 scripts/architecture-lint.py
 echo '==> workspace check'
 cargo check --workspace --all-targets
 
+echo '==> game launcher without NPR/Tauri/playground'
+cargo check -p amigo-launcher --no-default-features --features game
+
 echo '==> clippy critical crates'
 cargo clippy \
   -p amigo-runtime \
