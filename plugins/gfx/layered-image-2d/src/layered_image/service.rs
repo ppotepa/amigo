@@ -1,6 +1,8 @@
 use std::sync::Mutex;
 
-use super::{LayeredImageBlendMode2d, LayeredImageDrawCommand, LayeredImageLayerOverride};
+use amigo_render_api::LayeredImageBlendMode2d;
+
+use super::{LayeredImageDrawCommand, LayeredImageLayerOverride};
 
 #[derive(Debug, Default)]
 pub struct LayeredImageSceneService {

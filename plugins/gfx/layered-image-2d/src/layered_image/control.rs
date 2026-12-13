@@ -1,14 +1,14 @@
 use std::sync::Arc;
 
 use amigo_assets::AssetCatalog;
+use amigo_render_api::LayeredImageAssetSource;
 use amigo_runtime_control::{
     ControlRange, ControlValue, ControlValueType, RuntimeControlError, RuntimeControlProperty,
     RuntimeControlProvider, RuntimeControlRegistry, RuntimeControlTarget,
 };
 
 use super::{
-    apply_layer_overrides, LayeredImageAssetSource, LayeredImageBlendMode2d,
-    LayeredImageSceneService,
+    apply_layer_overrides, blend_mode_name, parse_blend_mode_strict, LayeredImageSceneService,
 };
 
 pub struct LayeredImage2dControlProvider {
@@ -131,7 +131,9 @@ impl RuntimeControlProvider for LayeredImage2dControlProvider {
         match parts[2] {
             "opacity" => Ok(ControlValue::F64(layer.opacity as f64)),
             "enabled" => Ok(ControlValue::Bool(layer.enabled)),
-            "blend" => Ok(ControlValue::String(layer.blend_mode.as_str().to_owned())),
+            "blend" => Ok(ControlValue::String(
+                blend_mode_name(layer.blend_mode).to_owned(),
+            )),
             _ => Err(RuntimeControlError::UnknownProperty {
                 path: path.console_path.clone(),
             }),
@@ -191,12 +193,13 @@ impl RuntimeControlProvider for LayeredImage2dControlProvider {
                     "blend" => self.service.set_layer_blend_mode(
                         &command.entity_name,
                         parts[1],
-                        LayeredImageBlendMode2d::parse_strict(value.as_string().unwrap_or(""))
-                            .ok_or_else(|| RuntimeControlError::TypeMismatch {
+                        parse_blend_mode_strict(value.as_string().unwrap_or("")).ok_or_else(
+                            || RuntimeControlError::TypeMismatch {
                                 path: path.console_path.clone(),
                                 expected: "blend string".to_owned(),
                                 actual: "invalid".to_owned(),
-                            })?,
+                            },
+                        )?,
                     ),
                     _ => false,
                 }
