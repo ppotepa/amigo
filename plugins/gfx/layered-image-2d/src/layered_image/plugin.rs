@@ -15,6 +15,10 @@ impl RuntimePlugin for LayeredImagePlugin {
 
     fn register(&self, registry: &mut ServiceRegistry) -> AmigoResult<()> {
         registry.register(LayeredImageSceneService::default())?;
+        amigo_2d_composition::register_render_layer_participant_provider_2d(
+            registry,
+            crate::render_layer_participants::LayeredImageRenderLayerParticipants,
+        )?;
         if !registry.has::<amigo_editor_api::EditorRuntimeApplyProviderRegistry>() {
             registry.register(amigo_editor_api::EditorRuntimeApplyProviderRegistry::default())?;
         }

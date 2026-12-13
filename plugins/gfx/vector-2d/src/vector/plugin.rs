@@ -16,6 +16,10 @@ impl RuntimePlugin for Vector2dPlugin {
 
     fn register(&self, registry: &mut ServiceRegistry) -> amigo_core::AmigoResult<()> {
         registry.register(super::service::VectorSceneService::default())?;
+        amigo_2d_composition::register_render_layer_participant_provider_2d(
+            registry,
+            crate::render_layer_participants::VectorRenderLayerParticipants,
+        )?;
         amigo_scene::register_scene_reset_handler(
             registry,
             super::reset::Vector2dSceneResetHandler,

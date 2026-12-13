@@ -9,6 +9,7 @@ amigo-2d-spatial.workspace = true
 amigo-capabilities.workspace = true
 amigo-camera.workspace = true
 amigo-camera-optics-plugin.workspace = true
+amigo-2d-composition.workspace = true
 amigo-core.workspace = true
 amigo-math.workspace = true
 amigo-render-api.workspace = true

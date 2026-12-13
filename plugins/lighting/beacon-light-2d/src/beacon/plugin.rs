@@ -12,6 +12,10 @@ impl RuntimePlugin for Beacon2dPlugin {
 
     fn register(&self, registry: &mut ServiceRegistry) -> amigo_core::AmigoResult<()> {
         registry.register(crate::BeaconLight2dSceneService::default())?;
+        amigo_2d_composition::register_render_layer_participant_provider_2d(
+            registry,
+            crate::render_layer_participants::BeaconRenderLayerParticipants,
+        )?;
         amigo_scene::register_scene_reset_handler(registry, crate::BeaconLight2dSceneResetHandler)?;
         amigo_scene::register_scene_component_plugin_spec::<
             crate::scene::BeaconLight2dSceneComponentSpec,
