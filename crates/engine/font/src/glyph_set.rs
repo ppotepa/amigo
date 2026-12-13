@@ -135,3 +135,12 @@ const CONSOLE_LATIN_EXT: &str = concat!(
     "✓✗×•·…",
     "█▓▒░",
 );
+
+/// Characters of `text` that the glyph set cannot render (whitespace is ignored).
+pub fn missing_characters(glyphs: &FontGlyphSet, text: &str) -> BTreeSet<char> {
+    let available: BTreeSet<char> = glyphs.characters(' ').into_iter().collect();
+    text.chars()
+        .filter(|ch| !matches!(ch, ' ' | '\t' | '\n'))
+        .filter(|ch| !available.contains(ch))
+        .collect()
+}
