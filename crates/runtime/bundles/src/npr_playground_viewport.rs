@@ -6,9 +6,8 @@ use amigo_npr_playground_plugin::{
     state::Settings,
 };
 use amigo_playground_api::*;
-use amigo_render_wgpu::{
-    WgpuNprRenderer, WgpuOffscreenTarget, WgpuReadbackPool, WgpuRenderBackend,
-};
+use amigo_render_wgpu::{WgpuOffscreenTarget, WgpuReadbackPool, WgpuRenderBackend};
+use amigo_render_wgpu_npr::WgpuNprRenderer;
 use std::{
     path::PathBuf,
     sync::{Arc, Mutex, mpsc},

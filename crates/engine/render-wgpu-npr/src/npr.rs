@@ -94,11 +94,6 @@ impl NprBufferPool {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub struct NprPipelineKey {
-    pub color_format: wgpu::TextureFormat,
-}
-
 pub const NPR_FILL_SHADER: &str = concat!(
     include_str!("npr/mask.wgsl"),
     r#"

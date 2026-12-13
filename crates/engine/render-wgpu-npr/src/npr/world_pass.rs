@@ -1,5 +1,6 @@
 use super::{NprGpuVertex, NprIndexedBuffer, NprPipelines, NprVertexBuffer};
-use crate::renderer::*;
+use crate::prelude::*;
+use crate::strokes::{ProjectedInkEdge, ProjectedTriangleHatch};
 use amigo_render_npr::{NprBackgroundCommand, NprDrawCommand};
 pub(crate) struct ProjectedHatchSegment {
     points: [Vec2; 2],
@@ -510,7 +511,7 @@ fn ordered_npr_layer_ids<'a>(
     ids
 }
 
-impl crate::renderer::npr::WgpuNprRenderer {
+impl crate::npr::WgpuNprRenderer {
     pub fn render(
         &self,
         target: &mut WgpuOffscreenTarget,

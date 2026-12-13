@@ -11,6 +11,7 @@ mod renderable_adapters;
 mod renderer;
 /// Immediate overlay model, layout, and drawing primitives for tools.
 mod ui_overlay;
+mod world_pass_extension;
 
 pub use amigo_render_api::{RenderSpace2d, Renderable2dItem};
 pub use backend::WgpuRenderBackend;
@@ -23,7 +24,11 @@ pub use frame_packet::{WgpuRenderFramePacket, WgpuVisualSourceFlags2d};
 pub use plugin_pass::*;
 pub(crate) use renderable_adapter::*;
 pub(crate) use renderable_adapters::*;
-pub use renderer::npr::WgpuNprRenderer;
+pub use renderer::{
+    ColorBatch, ColorVertex, ProjectedPoint, ProjectedTriangle, Viewport, WgpuTriangleDecoration,
+    append_mesh_triangles, cross, dot, force_opaque, normalize, project_point_with_camera,
+    projected_triangle_is_sane, sub, transform_point_3d, triangle_center,
+};
 pub use renderer::{
     WgpuEmergencyOverlayLevel, WgpuEmergencyOverlayLine, WgpuFrameRenderRequest,
     WgpuFrameRenderTarget, WgpuGameViewportPlacement, WgpuSceneRenderer, WgpuSurfaceRect,
@@ -35,4 +40,8 @@ pub use ui_overlay::{
     UiOverlayTextOutline, UiOverlayTextShadow, UiOverlayViewport, UiOverlayViewportScaling, UiRect,
     UiTextAnchor, UiViewportSize, build_ui_layout_tree, build_ui_overlay_primitives,
     tab_view_tab_from_mouse,
+};
+pub use world_pass_extension::{
+    WgpuWorldOverlayContext, WgpuWorldPassExtension, WgpuWorldStrokeContext,
+    WgpuWorldTriangleContext,
 };

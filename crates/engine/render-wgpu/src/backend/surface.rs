@@ -160,6 +160,10 @@ fn preferred_present_mode(available: &[wgpu::PresentMode]) -> Option<wgpu::Prese
 }
 
 impl WgpuSurfaceState {
+    pub fn format(&self) -> wgpu::TextureFormat {
+        self.config.format
+    }
+
     pub fn size(&self) -> WindowSize {
         WindowSize {
             width: self.config.width,

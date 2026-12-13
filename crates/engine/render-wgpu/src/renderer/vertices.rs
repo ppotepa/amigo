@@ -4,15 +4,15 @@ use amigo_math::{ColorRgba, Vec2};
 
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Default)]
-pub(crate) struct ColorVertex {
-    pub(crate) position: [f32; 2],
-    pub(crate) color: [f32; 4],
+pub struct ColorVertex {
+    pub position: [f32; 2],
+    pub color: [f32; 4],
     /// Gesture-local longitudinal/lateral coordinates, pressure and seed.
     /// Ordinary color primitives leave both material attributes zero.
-    pub(crate) stroke: [f32; 4],
+    pub stroke: [f32; 4],
     /// Grain, hardness, dryness and full width in pixels.
-    pub(crate) graphite: [f32; 4],
-    pub(crate) depth: f32,
+    pub graphite: [f32; 4],
+    pub depth: f32,
 }
 
 impl ColorVertex {
@@ -24,7 +24,7 @@ impl ColorVertex {
         4 => Float32
     ];
 
-    pub(crate) fn new(position: Vec2, color: ColorRgba) -> Self {
+    pub fn new(position: Vec2, color: ColorRgba) -> Self {
         Self {
             position: [position.x, position.y],
             color: [color.r, color.g, color.b, color.a],

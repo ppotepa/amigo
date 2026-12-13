@@ -35,8 +35,7 @@ pub struct WgpuSceneRenderer {
     pub(crate) wet_reflections_texture_bind_group_layout: wgpu::BindGroupLayout,
     pub(crate) wet_reflections_uniform_bind_group_layout: wgpu::BindGroupLayout,
     pub(crate) pipelines: WgpuPipelineRegistry,
-    pub(crate) npr: crate::renderer::npr::WgpuNprRenderer,
-    pub(crate) npr_stroke_history: crate::renderer::NprStrokeHistory,
+    pub(crate) world_pass_extensions: Vec<Box<dyn crate::WgpuWorldPassExtension>>,
     pub(crate) post_fx_executors: crate::renderer::service::post_fx::WgpuPostFxExecutorRegistry,
     pub(crate) shutter_blur_runtimes: BTreeMap<
         crate::renderer::service::post_fx::runtime_key::PostFxRuntimeKey,
@@ -60,6 +59,26 @@ pub struct WgpuSceneRenderer {
 }
 
 impl WgpuSceneRenderer {
+    /// Adds an extension to the 3D world pass. Extensions run in registration
+    /// order; each id may be registered once.
+    pub fn register_world_pass_extension(
+        &mut self,
+        extension: Box<dyn crate::WgpuWorldPassExtension>,
+    ) -> amigo_core::AmigoResult<()> {
+        if self
+            .world_pass_extensions
+            .iter()
+            .any(|registered| registered.id() == extension.id())
+        {
+            return Err(amigo_core::AmigoError::Message(format!(
+                "world pass extension `{}` is already registered",
+                extension.id()
+            )));
+        }
+        self.world_pass_extensions.push(extension);
+        Ok(())
+    }
+
     pub(crate) fn pipeline(&self, id: &str) -> &wgpu::RenderPipeline {
         self.pipelines.required(id)
     }

@@ -8,7 +8,7 @@ pub(crate) fn project_point(
     project_point_with_camera(point, camera, viewport, 60.0, 0.05, 1000.0)
 }
 
-pub(crate) fn project_point_with_camera(
+pub fn project_point_with_camera(
     point: Vec3,
     camera: Transform3,
     viewport: Viewport,
@@ -141,7 +141,7 @@ pub(crate) fn transform_point_2d(point: Vec2, transform: Transform2) -> Vec2 {
     )
 }
 
-pub(crate) fn transform_point_3d(point: Vec3, transform: Transform3) -> Vec3 {
+pub fn transform_point_3d(point: Vec3, transform: Transform3) -> Vec3 {
     let scaled = Vec3::new(
         point.x * transform.scale.x,
         point.y * transform.scale.y,
@@ -249,11 +249,11 @@ pub(crate) fn spritesheet_frame_color(frame: u32) -> ColorRgba {
     }
 }
 
-pub(crate) fn sub(left: Vec3, right: Vec3) -> Vec3 {
+pub fn sub(left: Vec3, right: Vec3) -> Vec3 {
     Vec3::new(left.x - right.x, left.y - right.y, left.z - right.z)
 }
 
-pub(crate) fn cross(left: Vec3, right: Vec3) -> Vec3 {
+pub fn cross(left: Vec3, right: Vec3) -> Vec3 {
     Vec3::new(
         left.y * right.z - left.z * right.y,
         left.z * right.x - left.x * right.z,
@@ -261,11 +261,11 @@ pub(crate) fn cross(left: Vec3, right: Vec3) -> Vec3 {
     )
 }
 
-pub(crate) fn dot(left: Vec3, right: Vec3) -> f32 {
+pub fn dot(left: Vec3, right: Vec3) -> f32 {
     left.x * right.x + left.y * right.y + left.z * right.z
 }
 
-pub(crate) fn normalize(value: Vec3) -> Vec3 {
+pub fn normalize(value: Vec3) -> Vec3 {
     let length = dot(value, value).sqrt();
     if length <= f32::EPSILON {
         Vec3::ZERO

@@ -66,8 +66,6 @@ mod glyphs;
 mod graph;
 mod lightmap2d;
 mod math;
-#[allow(dead_code)]
-pub(crate) mod npr;
 mod particles;
 mod pipelines;
 mod render_types;
@@ -94,20 +92,29 @@ use world_3d::*;
 pub(crate) use cached_resources::*;
 pub(crate) use lightmap2d::lit_particle_color;
 pub(crate) use math::sprite_color;
+pub use math::{cross, dot, normalize, project_point_with_camera, sub, transform_point_3d};
 pub(crate) use particles::append_particle_light_primitive_vertices;
 pub(crate) use particles::append_particle_primitive_vertices;
 pub(crate) use particles::color_batch_vertices;
 pub(crate) use particles::particle_blend_mode;
 pub(crate) use particles::particle_render_lights_from_renderables;
 pub(crate) use render_types::*;
+pub use render_types::{
+    ColorBatch, ParticleBlendMode2d, ProjectedPoint, ProjectedTriangle, WgpuTriangleDecoration,
+};
 pub(crate) use service::{WgpuMaterialCandidate2d, collect_material_candidate_2d};
-pub(crate) use viewport::*;
+pub use vertices::ColorVertex;
+pub use viewport::Viewport;
 pub(crate) use world_2d::append_beacon_vfx_primitive_vertices;
 pub(crate) use world_2d::append_text_2d_vertices;
 pub(crate) use world_2d::append_textured_quad_debug_vertices;
 pub(crate) use world_2d::append_tilemap_primitive_color_vertices;
 pub(crate) use world_2d::{
     append_vector_primitive_vertices, vector_primitive_viewport_fit_transform,
+};
+pub use world_3d::{
+    append_mesh_triangles, force_opaque, projected_triangle_is_sane, triangle_center,
+    world_depth_vertices,
 };
 
 pub use service::{
