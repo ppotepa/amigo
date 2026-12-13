@@ -76,9 +76,7 @@ fn apply_postfx_frame_field(
     let service = runtime.required::<PostFx2dService>()?;
     let applied = service.update_frame_effect(index, |effect| {
         if effect.kind() == "rain_glass" {
-            let Some(mut rain) = effect.into_rain_glass() else {
-                return None;
-            };
+            let mut rain = effect.into_rain_glass()?;
             if !apply_rain_glass_field(&mut rain, field, &value) {
                 return None;
             }

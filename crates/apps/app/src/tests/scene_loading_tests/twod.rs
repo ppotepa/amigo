@@ -759,7 +759,9 @@ fn rotten_club_main_menu_preview_is_not_black_after_warmup() {
         .expect("rotten club preview should render");
     let non_black_pixels = frame
         .pixels_rgba8
-        .chunks_exact(4)
+        .as_chunks::<4>()
+        .0
+        .iter()
         .filter(|pixel| pixel[0] > 8 || pixel[1] > 8 || pixel[2] > 8)
         .count();
 

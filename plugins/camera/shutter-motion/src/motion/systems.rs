@@ -51,14 +51,15 @@ pub fn tick_motion_2d_world(runtime: &Runtime, delta_seconds: f32) -> AmigoResul
             .body_state(&entity_name)
             .unwrap_or_default();
         let controller_command = motion_scene_service.motion_controller(&entity_name);
-        let previous_controller_state = motion_scene_service
-            .motion_state(&entity_name)
-            .unwrap_or_else(|| MotionState2d {
-                grounded: body_state.grounded.grounded,
-                facing: Facing2d::Right,
-                animation: MotionAnimationState::Idle,
-                velocity: body_state.velocity,
-            });
+        let previous_controller_state =
+            motion_scene_service
+                .motion_state(&entity_name)
+                .unwrap_or(MotionState2d {
+                    grounded: body_state.grounded.grounded,
+                    facing: Facing2d::Right,
+                    animation: MotionAnimationState::Idle,
+                    velocity: body_state.velocity,
+                });
 
         let mut facing = previous_controller_state.facing;
         if let Some(controller_command) = controller_command.as_ref() {
@@ -240,7 +241,7 @@ pub fn tick_motion_2d_world(runtime: &Runtime, delta_seconds: f32) -> AmigoResul
                 let _ = scene_service.set_collision_enabled(&entity_name, false);
             }
             BoundsOutcome2d::Despawned { .. } => {
-                let _ = scene_service.remove_entities_by_name(&[entity_name.clone()]);
+                let _ = scene_service.remove_entities_by_name(std::slice::from_ref(&entity_name));
             }
             BoundsOutcome2d::Bounced { .. }
             | BoundsOutcome2d::Wrapped { .. }

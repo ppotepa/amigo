@@ -4,17 +4,12 @@ use crate::{
 };
 use glam::Vec3;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Default)]
 pub enum FeatureClass {
+    #[default]
     Boundary,
     Silhouette,
     Crease,
-}
-
-impl Default for FeatureClass {
-    fn default() -> Self {
-        Self::Boundary
-    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]

@@ -136,6 +136,7 @@ pub(crate) fn ensure_editor_icon_font_asset(runtime: &Runtime) {
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn build_editor_document(
     runtime: &Runtime,
     viewport: UiViewportSize,
@@ -216,10 +217,8 @@ pub(crate) fn sync_hit_targets_from_layout(
         if let Some(layout_node) = find_layout_node_by_overlay_id(&layout, &target.id) {
             target.rect = editor_rect_from_ui_rect(layout_node.rect);
             true
-        } else if matches!(target.action, EditorHitAction::ToggleTreeNode { .. }) {
-            true
         } else {
-            false
+            matches!(target.action, EditorHitAction::ToggleTreeNode { .. })
         }
     });
 }

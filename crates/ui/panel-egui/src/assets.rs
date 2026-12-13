@@ -166,21 +166,19 @@ impl PanelApp {
                 .and_then(|document| document.asset_browser.clone());
             if let Some(actions) = actions {
                 ui.horizontal(|ui| {
-                    if let Some(usage) = actions.add_usage {
-                        if ui
+                    if let Some(usage) = actions.add_usage
+                        && ui
                             .add_enabled(selected_ready, egui::Button::new("Add to scene"))
                             .clicked()
-                        {
-                            self.send_asset_intent(usage);
-                        }
+                    {
+                        self.send_asset_intent(usage);
                     }
-                    if let Some(usage) = actions.replace_usage {
-                        if ui
+                    if let Some(usage) = actions.replace_usage
+                        && ui
                             .add_enabled(selected_ready, egui::Button::new("Replace selected"))
                             .clicked()
-                        {
-                            self.send_asset_intent(usage);
-                        }
+                    {
+                        self.send_asset_intent(usage);
                     }
                 });
             }

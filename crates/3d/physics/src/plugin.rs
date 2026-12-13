@@ -68,7 +68,7 @@ impl RuntimePlugin for Physics3dPlugin {
         registry.required::<SystemRegistry>()?.register_fn(
             SystemPhase::Update,
             "physics_3d_step",
-            move |runtime| crate::tick_physics_3d(runtime),
+            crate::tick_physics_3d,
         );
         Ok(())
     }

@@ -37,6 +37,7 @@ pub fn handle_physics3d_script_command(
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn submit_dynamic_box(
     source_mod: &str,
     entity_name: &str,

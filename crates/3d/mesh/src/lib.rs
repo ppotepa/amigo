@@ -305,7 +305,7 @@ fn prepare_render_topology(geometry: &mut MeshGeometry3d) {
     geometry.topology_edges.clear();
     geometry.triangle_edges.clear();
     geometry.triangle_edges.reserve(geometry.indices.len() / 3);
-    for (face, triangle) in geometry.indices.chunks_exact(3).enumerate() {
+    for (face, triangle) in geometry.indices.as_chunks::<3>().0.iter().enumerate() {
         let mut face_edges = [0; 3];
         for (slot, (left, right)) in [
             (triangle[0], triangle[1]),

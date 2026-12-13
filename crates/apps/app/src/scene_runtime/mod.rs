@@ -463,10 +463,11 @@ fn apply_frame_clock_into_resolved(
     if let Some(max) = document.max_catch_up_ticks {
         resolved.max_catch_up_ticks = max.clamp(1, 30);
     }
-    if let Some(clamp) = document.clamp_frame_delta_seconds {
-        if clamp.is_finite() && clamp > 0.0 {
-            resolved.clamp_frame_delta_seconds = clamp.clamp(0.016, 1.0);
-        }
+    if let Some(clamp) = document.clamp_frame_delta_seconds
+        && clamp.is_finite()
+        && clamp > 0.0
+    {
+        resolved.clamp_frame_delta_seconds = clamp.clamp(0.016, 1.0);
     }
     if let Some(presentation) = document.presentation {
         apply_presentation_into_resolved(&mut resolved.presentation, presentation);
@@ -734,18 +735,17 @@ pub(crate) fn apply_scene_command(runtime: &Runtime, command: SceneCommand) -> A
         SceneCommand::SelectScene { scene } => Some(scene.as_str().to_owned()),
         _ => None,
     };
-    if matches!(&command, SceneCommand::ReloadActiveScene) {
-        if let (Ok(scene_service), Ok(dev_console_state)) = (
+    if matches!(&command, SceneCommand::ReloadActiveScene)
+        && let (Ok(scene_service), Ok(dev_console_state)) = (
             required::<SceneService>(runtime),
             required::<DevConsoleState>(runtime),
-        ) {
-            if let Some(active_scene) = scene_service.selected_scene() {
-                dev_console_state.write_line(format!(
-                    "reloading active scene `{}`",
-                    active_scene.as_str()
-                ));
-            }
-        }
+        )
+        && let Some(active_scene) = scene_service.selected_scene()
+    {
+        dev_console_state.write_line(format!(
+            "reloading active scene `{}`",
+            active_scene.as_str()
+        ));
     }
     let command_label = amigo_scene::format_scene_command(&command);
     if matches!(&command, SceneCommand::Plugin { .. }) {

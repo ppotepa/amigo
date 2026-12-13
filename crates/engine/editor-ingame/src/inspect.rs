@@ -393,16 +393,16 @@ pub(crate) fn resolve_text_inspect_selector(
             Some(selector.to_owned()),
         );
     }
-    if let Some(raw) = selector.strip_prefix("postfx:") {
-        if let Ok(index) = raw.parse::<usize>() {
-            return resolve_subject(
-                runtime,
-                &graph,
-                state,
-                &InspectSubject::PostFxFrameItem { index, label: None },
-                Some(selector.to_owned()),
-            );
-        }
+    if let Some(raw) = selector.strip_prefix("postfx:")
+        && let Ok(index) = raw.parse::<usize>()
+    {
+        return resolve_subject(
+            runtime,
+            &graph,
+            state,
+            &InspectSubject::PostFxFrameItem { index, label: None },
+            Some(selector.to_owned()),
+        );
     }
     Err(InspectResolveError::UnknownTarget(selector.to_owned()))
 }

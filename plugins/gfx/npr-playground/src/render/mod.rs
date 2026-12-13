@@ -39,6 +39,7 @@ struct ObjectPacketKey {
 /// compositor-only layer state. Changing opacity, colour, blend, masks,
 /// targets or group presentation can therefore reuse the expensive packet.
 #[derive(Clone, PartialEq)]
+#[allow(clippy::type_complexity)]
 struct LayerGeometryKey(
     Vec<(
         String,
@@ -599,10 +600,9 @@ impl NprPlaygroundRenderService {
                             layer.source,
                             NprGeometrySource::Wash | NprGeometrySource::FlatFill
                         )
+                        && let Some(instance) = &layer.brush
                     {
-                        if let Some(instance) = &layer.brush {
-                            layer.paint = settings.brushes.resolve(&instance.brush)?.paint;
-                        }
+                        layer.paint = settings.brushes.resolve(&instance.brush)?.paint;
                     }
                 }
                 let highlighted = false;
@@ -619,37 +619,37 @@ impl NprPlaygroundRenderService {
                     debug,
                     highlighted,
                 };
-                if packet_keys.get(id) == Some(&key) {
-                    if let Some(mut entry) = old_source.remove(id) {
-                        // Refresh compositor semantics while retaining the
-                        // extracted packet and its tessellated paths.
-                        entry.command.layers = layers;
-                        let mut diagnostics = self.layer_diagnostics.lock().unwrap();
-                        let refreshed = entry.command.layers.diagnostics(
-                            &entry.command.packet,
-                            &entry.command.packet,
-                            0,
-                            0,
-                        );
-                        for (layer_id, mut current) in refreshed {
-                            if let Some(previous) = diagnostics.get(&layer_id) {
-                                current.source_geometry = previous.source_geometry;
-                            }
-                            if entry
-                                .command
-                                .layers
-                                .layer(&layer_id)
-                                .is_some_and(|layer| !layer.target.includes(id, layer.source))
-                            {
-                                current.no_effect_reason =
-                                    Some(NprLayerNoEffectReason::TargetExcludesGeometry);
-                                current.mask_coverage = 0.0;
-                            }
-                            diagnostics.insert(layer_id, current);
+                if packet_keys.get(id) == Some(&key)
+                    && let Some(mut entry) = old_source.remove(id)
+                {
+                    // Refresh compositor semantics while retaining the
+                    // extracted packet and its tessellated paths.
+                    entry.command.layers = layers;
+                    let mut diagnostics = self.layer_diagnostics.lock().unwrap();
+                    let refreshed = entry.command.layers.diagnostics(
+                        &entry.command.packet,
+                        &entry.command.packet,
+                        0,
+                        0,
+                    );
+                    for (layer_id, mut current) in refreshed {
+                        if let Some(previous) = diagnostics.get(&layer_id) {
+                            current.source_geometry = previous.source_geometry;
                         }
-                        source.push(entry);
-                        continue;
+                        if entry
+                            .command
+                            .layers
+                            .layer(&layer_id)
+                            .is_some_and(|layer| !layer.target.includes(id, layer.source))
+                        {
+                            current.no_effect_reason =
+                                Some(NprLayerNoEffectReason::TargetExcludesGeometry);
+                            current.mask_coverage = 0.0;
+                        }
+                        diagnostics.insert(layer_id, current);
                     }
+                    source.push(entry);
+                    continue;
                 }
                 let construction_marks = object
                     .construction_marks
@@ -687,12 +687,12 @@ impl NprPlaygroundRenderService {
                     );
                 }
                 for layer in &layers.layers {
-                    if !layer.target.includes(id, layer.source) {
-                        if let Some(diagnostic) = diagnostics.get_mut(&layer.id) {
-                            diagnostic.no_effect_reason =
-                                Some(NprLayerNoEffectReason::TargetExcludesGeometry);
-                            diagnostic.mask_coverage = 0.0;
-                        }
+                    if !layer.target.includes(id, layer.source)
+                        && let Some(diagnostic) = diagnostics.get_mut(&layer.id)
+                    {
+                        diagnostic.no_effect_reason =
+                            Some(NprLayerNoEffectReason::TargetExcludesGeometry);
+                        diagnostic.mask_coverage = 0.0;
                     }
                 }
                 *self.layer_diagnostics.lock().unwrap() = diagnostics;
@@ -1204,9 +1204,11 @@ fn projected_extent(geometry: &NprGeometry, camera: PerspectiveCamera, viewport:
         max = max.max(point.screen);
         count += 1;
     }
-    (count >= 2 && min.is_finite() && max.is_finite())
-        .then_some((max - min).length())
-        .unwrap_or(0.0)
+    if count >= 2 && min.is_finite() && max.is_finite() {
+        (max - min).length()
+    } else {
+        0.0
+    }
 }
 
 /// A small, deterministic subset of real surface vertices is enough to measure

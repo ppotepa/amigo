@@ -733,7 +733,7 @@ impl Settings {
     pub fn needs_temporal_frames(&self) -> bool {
         let visible =
             |(id, object): (&String, &ObjectSettings)| object.visible && id == &self.selected;
-        self.objects.iter().any(|entry| visible(entry))
+        self.objects.iter().any(&visible)
             && ((!self.paused
                 && self.speed != 0.0
                 && self
@@ -753,8 +753,7 @@ impl Settings {
         let objects = MODELS
             .iter()
             .take(1)
-            .enumerate()
-            .map(|(_i, id)| {
+            .map(|id| {
                 (
                     (*id).into(),
                     ObjectSettings {
@@ -1323,10 +1322,10 @@ impl NprPlaygroundState {
         if let Some(mut playback) = s.playback.take() {
             playback.advance(dt);
             let selected = s.selected.clone();
-            if playback.source == crate::playback::PlaybackSource::Turntable {
-                if let Some(object) = s.objects.get_mut(&selected) {
-                    object.rotation = playback.rotation(object.angular_speed);
-                }
+            if playback.source == crate::playback::PlaybackSource::Turntable
+                && let Some(object) = s.objects.get_mut(&selected)
+            {
+                object.rotation = playback.rotation(object.angular_speed);
             }
             s.playback = Some(playback);
             s.step = false;
@@ -1415,7 +1414,7 @@ impl NprPlaygroundState {
             // Every NPR subject receives a new realization at the authored
             // drawing cadence. Pose changes still update the cached source,
             // but they are no longer required to permit a new sketch frame.
-            if candidate_epoch < entry.1 || candidate_epoch > entry.1 {
+            if candidate_epoch != entry.1 {
                 *entry = (mesh.clone(), candidate_epoch);
             }
             style.artistic_frame = entry.1;

@@ -58,7 +58,7 @@ impl Motion2dSceneService {
         state
             .freeflight_intents
             .entry(command.entity_name.clone())
-            .or_insert_with(FreeflightMotionIntent2d::default);
+            .or_default();
         state
             .freeflight_commands
             .insert(command.entity_name.clone(), command);
@@ -69,14 +69,8 @@ impl Motion2dSceneService {
             .state
             .lock()
             .expect("motion scene service mutex should not be poisoned");
-        state
-            .states
-            .entry(command.entity_name.clone())
-            .or_insert_with(MotionState2d::default);
-        state
-            .motors
-            .entry(command.entity_name.clone())
-            .or_insert_with(MotionIntent2d::default);
+        state.states.entry(command.entity_name.clone()).or_default();
+        state.motors.entry(command.entity_name.clone()).or_default();
         state.commands.insert(command.entity_name.clone(), command);
     }
 

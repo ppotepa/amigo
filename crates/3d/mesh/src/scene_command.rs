@@ -89,18 +89,18 @@ impl amigo_scene::RuntimeSceneCommandHandler for Mesh3dSceneCommandHandler {
                     .map_err(AmigoError::Message)?;
                 return Ok(());
             }
-            if let Some(mesh_command) = plugin_command.payload_as::<crate::Mesh3dSceneCommand>() {
-                if let Some(asset_catalog) = runtime.resolve::<AssetCatalog>() {
-                    asset_catalog.register_manifest(AssetManifest {
-                        key: mesh_command.mesh_asset.clone(),
-                        source: AssetSourceKind::Mod(mesh_command.source_mod.clone()),
-                        tags: vec!["mesh-3d".to_owned(), "gltf".to_owned()],
-                    });
-                    asset_catalog.request_load(AssetLoadRequest::new(
-                        mesh_command.mesh_asset.clone(),
-                        AssetLoadPriority::Interactive,
-                    ));
-                }
+            if let Some(mesh_command) = plugin_command.payload_as::<crate::Mesh3dSceneCommand>()
+                && let Some(asset_catalog) = runtime.resolve::<AssetCatalog>()
+            {
+                asset_catalog.register_manifest(AssetManifest {
+                    key: mesh_command.mesh_asset.clone(),
+                    source: AssetSourceKind::Mod(mesh_command.source_mod.clone()),
+                    tags: vec!["mesh-3d".to_owned(), "gltf".to_owned()],
+                });
+                asset_catalog.request_load(AssetLoadRequest::new(
+                    mesh_command.mesh_asset.clone(),
+                    AssetLoadPriority::Interactive,
+                ));
             }
         }
         let scene_service = runtime.required::<SceneService>()?;

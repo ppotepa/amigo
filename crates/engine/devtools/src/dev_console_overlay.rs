@@ -312,17 +312,17 @@ fn input_line_nodes(
         .max(left);
 
     let mut nodes = Vec::new();
-    if let Some((selection_start, selection_end)) = view.selection_visible_chars {
-        if selection_end > selection_start {
-            nodes.push(panel_node(
-                "dev-console-input-selection",
-                left + prompt_width + char_width * selection_start as f32,
-                top + 2.0,
-                char_width * (selection_end - selection_start) as f32,
-                (height - 4.0).max(1.0),
-                ColorRgba::new(0.15, 0.28, 0.42, 0.65),
-            ));
-        }
+    if let Some((selection_start, selection_end)) = view.selection_visible_chars
+        && selection_end > selection_start
+    {
+        nodes.push(panel_node(
+            "dev-console-input-selection",
+            left + prompt_width + char_width * selection_start as f32,
+            top + 2.0,
+            char_width * (selection_end - selection_start) as f32,
+            (height - 4.0).max(1.0),
+            ColorRgba::new(0.15, 0.28, 0.42, 0.65),
+        ));
     }
 
     nodes.push(input_text_node(
@@ -424,6 +424,7 @@ fn clamp_to_char_boundary_local(text: &str, mut index: usize) -> usize {
     index
 }
 
+#[allow(clippy::too_many_arguments)]
 fn text_node(
     id: impl Into<String>,
     content: String,
@@ -453,6 +454,7 @@ fn text_node(
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn input_text_node(
     id: impl Into<String>,
     content: String,
@@ -483,7 +485,7 @@ fn input_text_node(
 }
 
 fn completion_popup_height(completion: &ConsoleCompletionSnapshot, line_height: f32) -> f32 {
-    let rows = completion.suggestions.len().min(8).max(1) as f32;
+    let rows = completion.suggestions.len().clamp(1, 8) as f32;
     rows * line_height + 8.0
 }
 
@@ -551,6 +553,7 @@ fn completion_popup_node(
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn scrollbar_nodes(
     left: f32,
     top: f32,

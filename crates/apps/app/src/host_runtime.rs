@@ -213,10 +213,9 @@ impl InteractiveRuntimeHostHandler {
             #[cfg(feature = "devtools")]
             if let Ok(debug_overlay_service) =
                 required::<crate::debug_overlay::DebugOverlayService>(self.runtime())
+                && debug_overlay_service.is_enabled()
             {
-                if debug_overlay_service.is_enabled() {
-                    debug_overlay_service.record_frame_clock_snapshot(clock.snapshot());
-                }
+                debug_overlay_service.record_frame_clock_snapshot(clock.snapshot());
             }
 
             self.session.complete_render_present();
@@ -227,49 +226,45 @@ impl InteractiveRuntimeHostHandler {
             cache.width != surface_size.width || cache.height != surface_size.height
         });
 
-        if cache_invalid {
-            if let Some(surface) = &self.surface {
-                self.game_frame_cache = Some(CachedGameFrame {
-                    target: surface.create_compatible_offscreen_target(
-                        surface_size.width,
-                        surface_size.height,
-                        "amigo-cached-game-frame",
-                    ),
-                    width: surface_size.width,
-                    height: surface_size.height,
-                    frame_index: 0,
-                });
-                clock.mark_game_frame_cache_invalid();
-            }
+        if cache_invalid && let Some(surface) = &self.surface {
+            self.game_frame_cache = Some(CachedGameFrame {
+                target: surface.create_compatible_offscreen_target(
+                    surface_size.width,
+                    surface_size.height,
+                    "amigo-cached-game-frame",
+                ),
+                width: surface_size.width,
+                height: surface_size.height,
+                frame_index: 0,
+            });
+            clock.mark_game_frame_cache_invalid();
         }
 
         let should_render_game =
             !config.presentation.cache_game_frame || clock.should_render_game_frame();
 
-        if should_render_game {
-            if let (Some(cache), Some(renderer)) = (&mut self.game_frame_cache, &mut self.renderer)
-            {
-                crate::render_runtime::render_game_frame_to_cache(
-                    &self.session,
-                    &mut cache.target,
-                    renderer,
-                    matches!(
-                        config.presentation.game_ui,
-                        amigo_session::ResolvedPresentationLayerMode::Cached
-                    ),
-                )?;
-                cache.frame_index += 1;
-                clock.mark_game_frame_rendered();
-            }
+        if should_render_game
+            && let (Some(cache), Some(renderer)) = (&mut self.game_frame_cache, &mut self.renderer)
+        {
+            crate::render_runtime::render_game_frame_to_cache(
+                &self.session,
+                &mut cache.target,
+                renderer,
+                matches!(
+                    config.presentation.game_ui,
+                    amigo_session::ResolvedPresentationLayerMode::Cached
+                ),
+            )?;
+            cache.frame_index += 1;
+            clock.mark_game_frame_rendered();
         }
 
         #[cfg(feature = "devtools")]
         if let Ok(debug_overlay_service) =
             required::<crate::debug_overlay::DebugOverlayService>(self.runtime())
+            && debug_overlay_service.is_enabled()
         {
-            if debug_overlay_service.is_enabled() {
-                debug_overlay_service.record_frame_clock_snapshot(clock.snapshot());
-            }
+            debug_overlay_service.record_frame_clock_snapshot(clock.snapshot());
         }
 
         let overlay_packet = if self.needs_live_host_overlay(&config) {
@@ -443,10 +438,10 @@ impl HostHandler for SummaryHostHandler {
     }
 
     fn on_window_event(&mut self, event: WindowEvent) -> AmigoResult<HostControl> {
-        if let WindowEvent::Resized(size) = event {
-            if let Some(surface) = &mut self.surface {
-                surface.resize(size);
-            }
+        if let WindowEvent::Resized(size) = event
+            && let Some(surface) = &mut self.surface
+        {
+            surface.resize(size);
         }
 
         if matches!(event, WindowEvent::CloseRequested) {
@@ -505,13 +500,12 @@ impl HostHandler for InteractiveRuntimeHostHandler {
         if let Some(service) = self
             .runtime()
             .resolve::<amigo_runtime_bundles::PlaygroundCompanionService>()
+            && service.primary_window_closed()
         {
-            if service.primary_window_closed() {
-                if let Some(error) = service.error() {
-                    return Err(amigo_core::AmigoError::Message(error));
-                }
-                return Ok(HostControl::Exit);
+            if let Some(error) = service.error() {
+                return Err(amigo_core::AmigoError::Message(error));
             }
+            return Ok(HostControl::Exit);
         }
         Ok(HostControl::Continue)
     }

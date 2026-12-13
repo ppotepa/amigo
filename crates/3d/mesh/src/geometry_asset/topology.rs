@@ -50,7 +50,7 @@ pub(super) fn weld(primitive: &mut Primitive) -> Result<usize, String> {
         .collect::<Vec<_>>();
     let mut indices = Vec::new();
     let mut dropped = 0;
-    for tri in primitive.indices.chunks_exact(3) {
+    for tri in primitive.indices.as_chunks::<3>().0 {
         let t = [
             remap[tri[0] as usize],
             remap[tri[1] as usize],

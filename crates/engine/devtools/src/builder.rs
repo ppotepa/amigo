@@ -565,6 +565,7 @@ fn body_line(content: impl Into<String>, color: ColorRgba) -> OverlayLine {
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn text_node(
     id: impl Into<String>,
     content: String,

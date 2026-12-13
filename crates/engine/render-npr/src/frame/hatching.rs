@@ -45,6 +45,7 @@ struct SurfaceHatchCandidate {
 /// Collect raw hatch segments before tessellation. This makes the shared edge
 /// between coplanar triangles an internal path sample rather than a pair of
 /// caps and a reset gesture.
+#[allow(clippy::too_many_arguments)]
 pub(super) fn collect_hatching_segments(
     output: &mut Vec<HatchSegment>,
     positions: [Vec2; 3],
@@ -135,6 +136,7 @@ fn hatching_density(shade: f32, style: ComicInk) -> f32 {
 /// Produces a plane family in surface space and projects completed paths only
 /// after they have crossed all eligible smooth edges. It is deliberately a
 /// separate representation from the screen-space ThreeBand hatch fallback.
+#[allow(clippy::too_many_arguments)]
 pub(super) fn emit_surface_hatching(
     geometry: &NprGeometry,
     topology: &[crate::TopologyEdge],
@@ -184,7 +186,7 @@ pub(super) fn emit_surface_hatching(
         geometry,
         topology,
         surface,
-        &direction_field,
+        direction_field,
         camera,
         viewport,
         style,
@@ -220,7 +222,7 @@ pub(super) fn emit_surface_hatching(
                 geometry,
                 topology,
                 surface,
-                &direction_field,
+                direction_field,
                 camera,
                 viewport,
                 style,

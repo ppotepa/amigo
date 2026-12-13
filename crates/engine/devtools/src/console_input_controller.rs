@@ -263,17 +263,17 @@ impl DevConsoleInputController {
                 pressed: true,
             } => {
                 let snapshot = console.input_snapshot();
-                if completion.snapshot().is_some() {
-                    if let Some(edit) = completion.accept_tab(&snapshot.text, snapshot.cursor) {
-                        console.set_input_with_cursor(edit.input, edit.cursor_index);
-                        refresh_after_console_edit(
-                            runtime,
-                            console.as_ref(),
-                            completion.as_ref(),
-                            registry.as_ref(),
-                        );
-                        return Ok(DevConsoleInputOutcome::Consumed);
-                    }
+                if completion.snapshot().is_some()
+                    && let Some(edit) = completion.accept_tab(&snapshot.text, snapshot.cursor)
+                {
+                    console.set_input_with_cursor(edit.input, edit.cursor_index);
+                    refresh_after_console_edit(
+                        runtime,
+                        console.as_ref(),
+                        completion.as_ref(),
+                        registry.as_ref(),
+                    );
+                    return Ok(DevConsoleInputOutcome::Consumed);
                 }
 
                 let line = console.input();

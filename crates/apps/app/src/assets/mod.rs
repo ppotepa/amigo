@@ -150,12 +150,11 @@ pub(super) fn queue_hot_reload_changes(runtime: &Runtime) -> AmigoResult<usize> 
     let native_paths = ctx
         .optional::<FileWatchService>()
         .map(|file_watch_service| {
-            let changed_paths = file_watch_service
+            file_watch_service
                 .drain_events()
                 .into_iter()
                 .map(|event| event.path)
-                .collect::<Vec<_>>();
-            changed_paths
+                .collect::<Vec<_>>()
         })
         .unwrap_or_default();
     let changes = if native_paths.is_empty() {
@@ -347,53 +346,53 @@ fn resolve_descriptor_first_asset_path(mod_root: &Path, relative_key: &str) -> O
             return Some(direct_yaml);
         }
     }
-    if let Some(asset_id) = normalized.strip_prefix("layered-images/") {
-        if !asset_id.contains('/') {
-            let candidate = mod_root
-                .join("layered-images")
-                .join(asset_id)
-                .join("layered-image.yml");
-            if candidate.is_file() {
-                return Some(candidate);
-            }
-            let candidate = mod_root
-                .join("layered-images")
-                .join(asset_id)
-                .join("layered-image.yaml");
-            if candidate.is_file() {
-                return Some(candidate);
-            }
+    if let Some(asset_id) = normalized.strip_prefix("layered-images/")
+        && !asset_id.contains('/')
+    {
+        let candidate = mod_root
+            .join("layered-images")
+            .join(asset_id)
+            .join("layered-image.yml");
+        if candidate.is_file() {
+            return Some(candidate);
+        }
+        let candidate = mod_root
+            .join("layered-images")
+            .join(asset_id)
+            .join("layered-image.yaml");
+        if candidate.is_file() {
+            return Some(candidate);
         }
     }
-    if let Some(asset_id) = normalized.strip_prefix("depth-maps/") {
-        if !asset_id.contains('/') {
-            let candidate = mod_root
-                .join("depth-maps")
-                .join(asset_id)
-                .join("depth-map.yml");
-            if candidate.is_file() {
-                return Some(candidate);
-            }
-            let candidate = mod_root
-                .join("depth-maps")
-                .join(asset_id)
-                .join("depth-map.yaml");
-            if candidate.is_file() {
-                return Some(candidate);
-            }
+    if let Some(asset_id) = normalized.strip_prefix("depth-maps/")
+        && !asset_id.contains('/')
+    {
+        let candidate = mod_root
+            .join("depth-maps")
+            .join(asset_id)
+            .join("depth-map.yml");
+        if candidate.is_file() {
+            return Some(candidate);
+        }
+        let candidate = mod_root
+            .join("depth-maps")
+            .join(asset_id)
+            .join("depth-map.yaml");
+        if candidate.is_file() {
+            return Some(candidate);
         }
     }
     for top_level_manifest in [("fonts", "font"), ("audio", "audio")] {
         let (area, manifest) = top_level_manifest;
-        if let Some(asset_id) = normalized.strip_prefix(&format!("{area}/")) {
-            if !asset_id.contains('/') {
-                let candidate = mod_root
-                    .join(area)
-                    .join(asset_id)
-                    .join(format!("{manifest}.yml"));
-                if candidate.is_file() {
-                    return Some(candidate);
-                }
+        if let Some(asset_id) = normalized.strip_prefix(&format!("{area}/"))
+            && !asset_id.contains('/')
+        {
+            let candidate = mod_root
+                .join(area)
+                .join(asset_id)
+                .join(format!("{manifest}.yml"));
+            if candidate.is_file() {
+                return Some(candidate);
             }
         }
     }

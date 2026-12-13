@@ -201,12 +201,7 @@ impl CameraService {
         }
 
         if contributions.enabled_or(roles::CAMERA_LENS_SURFACE, false) {
-            if let Some(mut rain) = rig
-                .lens_surface
-                .rain
-                .clone()
-                .filter(|rain| rain.is_active())
-            {
+            if let Some(mut rain) = rig.lens_surface.rain.filter(|rain| rain.is_active()) {
                 apply_camera_focus_to_rain_glass(&mut rain, &rig);
                 apply_camera_quality_to_rain_glass(&mut rain, rig.quality_settings);
                 effects.push(PostFx2dInstance {
@@ -237,7 +232,7 @@ impl CameraService {
         }
 
         if contributions.enabled_or(roles::CAMERA_LOOK, false) {
-            if let Some(mut look) = rig.look.profile.clone().filter(|look| look.is_active()) {
+            if let Some(mut look) = rig.look.profile.filter(|look| look.is_active()) {
                 look.opacity *= rig.look.intensity;
                 effects.push(PostFx2dInstance {
                     id: format!("camera:{camera_id}:6:look").into(),

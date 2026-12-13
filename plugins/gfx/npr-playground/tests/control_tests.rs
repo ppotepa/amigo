@@ -1,5 +1,5 @@
 use amigo_assets::{AssetBrowserEntryState, AssetCatalog, AssetSourceId};
-use amigo_npr_playground_plugin::{NprPlaygroundRenderService, NprPlaygroundState, state::MODELS};
+use amigo_npr_playground_plugin::{NprPlaygroundRenderService, NprPlaygroundState};
 use amigo_npr_playground_plugin::{
     asset_browser::register_models,
     scene::NprPlaygroundSceneDocument,

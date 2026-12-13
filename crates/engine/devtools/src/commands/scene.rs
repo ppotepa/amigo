@@ -213,7 +213,7 @@ fn scene_entities(ctx: &ConsoleCommandContext<'_>, args: &[String]) -> ConsoleCo
             let Some(entity_name) = args.get(1) else {
                 return ConsoleCommandResult::error("usage: scene.entities remove <entity-name>");
             };
-            let removed = scene.remove_entities_by_name(&[entity_name.clone()]);
+            let removed = scene.remove_entities_by_name(std::slice::from_ref(entity_name));
             ConsoleCommandResult::ok(format!("scene.entities removed={removed}"))
         }
         "inspect" => {

@@ -286,10 +286,11 @@ fn submit_spawned_cube(
     index: u32,
 ) {
     let entity_name = format!("{}-{}", command.spawner.entity_prefix, index);
-    let mut transform = Transform3::default();
-    transform.translation = spawn_translation(command, index);
-    transform.rotation_euler = spawn_rotation(command, index);
-    transform.scale = command.spawner.spawn_scale;
+    let transform = Transform3 {
+        translation: spawn_translation(command, index),
+        rotation_euler: spawn_rotation(command, index),
+        scale: command.spawner.spawn_scale,
+    };
 
     scene_command_queue.submit(SceneCommand::SpawnNamedEntity {
         name: entity_name.clone(),
@@ -356,8 +357,10 @@ fn submit_spawn_counter(
         return;
     }
 
-    let mut transform = Transform3::default();
-    transform.translation = command.spawner.counter_position;
+    let transform = Transform3 {
+        translation: command.spawner.counter_position,
+        ..Transform3::default()
+    };
     scene_command_queue.submit(SceneCommand::Plugin {
         command: text_3d_plugin_scene_command(Text3dSceneCommand {
             source_mod: command.source_mod.clone(),

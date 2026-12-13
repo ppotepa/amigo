@@ -857,12 +857,11 @@ fn rotten_club_main_menu_camera_reports_profile_refs_without_scene_postfx_mock_d
     );
 
     let node = first_component_by_type(&graph, "Camera2D");
-    assert_eq!(
+    assert!(
         node.source_file
             .to_string_lossy()
             .replace('\\', "/")
-            .ends_with("camera/main.yml"),
-        true
+            .ends_with("camera/main.yml")
     );
     assert!(node.value.get("lens_surface").is_none());
     let panel = build_property_panel_for_node(node);

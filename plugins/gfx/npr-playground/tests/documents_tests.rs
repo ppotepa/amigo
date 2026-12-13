@@ -587,7 +587,7 @@ fn explicit_profile_migration_requires_a_source_model_and_keeps_a_durable_backup
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path().join("legacy.npr-scene.yml");
     let backup = directory.path().join("legacy.backup.yml");
-    let mut settings = Settings::for_scene();
+    let settings = Settings::for_scene();
     let mut sphere = settings.objects["cube"].clone();
     sphere.model = "sphere".into();
     let mut profile = NprSceneProfileDocument::from_settings(&settings, None).unwrap();

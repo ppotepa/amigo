@@ -128,16 +128,16 @@ pub fn handle_editor_input(
                             snapshot.viewport_zoom,
                         )
                     {
-                        if let Some(service) = runtime.resolve::<AuthoringSceneGraphService>() {
-                            if let Ok(graph) = service.graph_for_current_scene(runtime) {
-                                select_viewport_target(
-                                    runtime,
-                                    state.as_ref(),
-                                    &graph,
-                                    logical_x,
-                                    logical_y,
-                                );
-                            }
+                        if let Some(service) = runtime.resolve::<AuthoringSceneGraphService>()
+                            && let Ok(graph) = service.graph_for_current_scene(runtime)
+                        {
+                            select_viewport_target(
+                                runtime,
+                                state.as_ref(),
+                                &graph,
+                                logical_x,
+                                logical_y,
+                            );
                         }
                     } else {
                         state.clear_selection();

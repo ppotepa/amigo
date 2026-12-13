@@ -231,6 +231,7 @@ pub struct MotionController2dSceneCommand {
 }
 
 impl MotionController2dSceneCommand {
+    #[allow(clippy::too_many_arguments)]
     pub fn new(
         source_mod: impl Into<String>,
         entity_name: impl Into<String>,

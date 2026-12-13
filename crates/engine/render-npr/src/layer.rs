@@ -53,8 +53,10 @@ pub enum NprBlendMode {
 
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case", tag = "kind", content = "color")]
+#[derive(Default)]
 pub enum NprLayerColorSource {
     /// The layer uses the named palette color resolved from its parent style.
+    #[default]
     StylePalette,
     /// Use the explicitly declared material base colour. Texture-backed
     /// material sampling requires a future asset adapter contribution.
@@ -108,12 +110,6 @@ impl Default for NprPaintMedium {
             wash: 1.0,
             granulation: 0.0,
         }
-    }
-}
-
-impl Default for NprLayerColorSource {
-    fn default() -> Self {
-        Self::StylePalette
     }
 }
 
@@ -1008,7 +1004,7 @@ impl NprStyleLayer {
             .iter()
             .filter(|s| s.layer_id.as_deref() == Some(self.id.as_str()))
             .flat_map(|s| {
-                s.indices.chunks_exact(3).map(|indices| {
+                s.indices.as_chunks::<3>().0.iter().map(|indices| {
                     (
                         std::array::from_fn(|i| {
                             s.vertices.get(indices[i] as usize).and_then(|v| v.surface)
@@ -1109,7 +1105,7 @@ fn scale_stroke_width(stroke: &mut TessellatedStroke, factor: f32) {
     // Body vertices are emitted as left/right pairs around a shared centre.
     // Rescale those pairs and round-cap rings around their local centres so a
     // brush width override changes the visible strip, not just its metadata.
-    for pair in stroke.vertices.chunks_exact_mut(2) {
+    for pair in stroke.vertices.as_chunks_mut::<2>().0 {
         if pair[0].edge.abs() > 0.5 && pair[1].edge.abs() > 0.5 {
             let centre = (pair[0].position + pair[1].position) * 0.5;
             pair[0].position = centre + (pair[0].position - centre) * factor;
