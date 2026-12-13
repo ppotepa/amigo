@@ -15,6 +15,7 @@ amigo-input-api.workspace = true
 amigo-editor-authoring.workspace = true
 amigo-assets.workspace = true
 amigo-scene.workspace = true
+amigo-console-api.workspace = true
 amigo-devtools.workspace = true
 amigo-scripting-api.workspace = true
 amigo-2d-composition.workspace = true

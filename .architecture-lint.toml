@@ -32,3 +32,13 @@ reason = "plugins cannot depend on concrete app hosts"
 from_prefix = "plugins/"
 to_prefix = "crates/engine/render-wgpu"
 reason = "plugins declare render intent through render-api rather than calling WGPU directly"
+
+[[forbid]]
+from_prefix = "plugins/"
+to_prefix = "crates/engine/editor-ingame"
+reason = "plugins register editor providers through editor-api contracts, not the in-game editor implementation"
+
+[[forbid]]
+from_prefix = "plugins/"
+to_prefix = "crates/engine/devtools"
+reason = "plugins register console commands through console-api contracts, not the devtools implementation"

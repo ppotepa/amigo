@@ -75,12 +75,12 @@ impl RuntimePlugin for LayeredImagePlugin {
             script_handlers.as_ref(),
             super::script_command::LayeredImage2dScriptCommandHandler,
         );
-        if !registry.has::<amigo_devtools::RuntimeConsoleCommandRegistry>() {
-            registry.register(amigo_devtools::RuntimeConsoleCommandRegistry::default())?;
+        if !registry.has::<amigo_console_api::RuntimeConsoleCommandRegistry>() {
+            registry.register(amigo_console_api::RuntimeConsoleCommandRegistry::default())?;
         }
-        amigo_devtools::register_runtime_console_command_handler(
+        amigo_console_api::register_runtime_console_command_handler(
             registry
-                .required::<amigo_devtools::RuntimeConsoleCommandRegistry>()?
+                .required::<amigo_console_api::RuntimeConsoleCommandRegistry>()?
                 .as_ref(),
             super::dev_console::LayeredImageConsoleCommandHandler,
         );

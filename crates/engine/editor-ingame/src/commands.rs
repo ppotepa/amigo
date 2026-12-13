@@ -1,4 +1,4 @@
-use amigo_devtools::{
+use amigo_console_api::{
     ConsoleArgKind, ConsoleArgSpec, ConsoleCommandDescriptor, ConsoleCommandForm,
     ConsoleCommandResult, ConsoleCommandSchema, DevConsoleCommandContext, ParsedConsoleCommand,
     RuntimeConsoleCommandHandler,
@@ -861,7 +861,7 @@ fn editor_runtime_command(
 mod tests {
     #[test]
     fn inspect_tail_preserves_quotes() {
-        let cmd = amigo_devtools::parse_console_command("inspect entity(\"weather.rain.front\")")
+        let cmd = amigo_console_api::parse_console_command("inspect entity(\"weather.rain.front\")")
             .expect("command");
         assert_eq!(super::inspect_tail(&cmd), "entity(\"weather.rain.front\")");
     }

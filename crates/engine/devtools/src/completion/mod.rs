@@ -1,18 +1,14 @@
-use crate::{ConsoleCommandDescriptor, ConsoleCommandSchema};
+pub(super) use crate::{
+    ConsoleCommandDescriptor, ConsoleCommandSchema, ConsoleCompletionContext, ConsoleCompletionEdit,
+    ConsoleCompletionKind, ConsoleCompletionSnapshot, ConsoleCompletionSuggestion,
+    ConsoleRhaiSymbol, ConsoleRhaiValueKind,
+};
 
 mod commands;
-mod model;
-mod provider;
 mod resources;
 mod rhai;
 mod state;
 
-pub use model::{
-    ConsoleCompletionContext, ConsoleCompletionEdit, ConsoleCompletionKind,
-    ConsoleCompletionSnapshot, ConsoleCompletionSuggestion, ConsoleRhaiSymbol,
-    ConsoleRhaiValueKind,
-};
-pub use provider::{ConsoleCompletionProvider, ConsoleCompletionProviderRegistry};
 pub use rhai::collect_console_rhai_symbols_from_source;
 pub use state::ConsoleCompletionState;
 

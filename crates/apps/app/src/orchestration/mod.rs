@@ -19,14 +19,14 @@ pub(crate) fn request_asset_reload(
     dev_console_state: &DevConsoleState,
 ) {
     match amigo_devtools::commands::request_asset_reload(asset_catalog, asset_key, priority) {
-        amigo_devtools::ConsoleCommandResult::Ok(message)
-        | amigo_devtools::ConsoleCommandResult::Error(message) => {
+        amigo_console_api::ConsoleCommandResult::Ok(message)
+        | amigo_console_api::ConsoleCommandResult::Error(message) => {
             dev_console_state.write_line(message);
         }
-        amigo_devtools::ConsoleCommandResult::Unknown(raw) => {
+        amigo_console_api::ConsoleCommandResult::Unknown(raw) => {
             dev_console_state.write_line(format!("unknown command: {raw}"));
         }
-        amigo_devtools::ConsoleCommandResult::Silent => {}
+        amigo_console_api::ConsoleCommandResult::Silent => {}
     }
 }
 

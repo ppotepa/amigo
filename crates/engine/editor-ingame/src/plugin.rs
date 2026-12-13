@@ -30,15 +30,15 @@ impl RuntimePlugin for IngameEditorPlugin {
         }
 
         if let Some(console_registry) =
-            registry.resolve::<amigo_devtools::RuntimeConsoleCommandRegistry>()
+            registry.resolve::<amigo_console_api::RuntimeConsoleCommandRegistry>()
         {
-            amigo_devtools::register_runtime_console_command_handler(
+            amigo_console_api::register_runtime_console_command_handler(
                 console_registry.as_ref(),
                 IngameEditorConsoleCommandHandler,
             );
         } else {
-            let console_registry = amigo_devtools::RuntimeConsoleCommandRegistry::default();
-            amigo_devtools::register_runtime_console_command_handler(
+            let console_registry = amigo_console_api::RuntimeConsoleCommandRegistry::default();
+            amigo_console_api::register_runtime_console_command_handler(
                 &console_registry,
                 IngameEditorConsoleCommandHandler,
             );

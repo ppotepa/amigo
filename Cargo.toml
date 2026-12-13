@@ -23,6 +23,7 @@ members = [
     "crates/engine/event-pipeline",
     "crates/engine/modding",
     "crates/engine/devtools",
+    "crates/engine/console-api",
     "crates/engine/runtime-control",
     "crates/engine/editor-api",
     "crates/engine/editor-session",
@@ -134,6 +135,7 @@ amigo-behavior = { path = "plugins/gameplay/behavior" }
 amigo-event-pipeline = { path = "crates/engine/event-pipeline" }
 amigo-modding = { path = "crates/engine/modding" }
 amigo-devtools = { path = "crates/engine/devtools" }
+amigo-console-api = { path = "crates/engine/console-api" }
 amigo-camera-core-plugin = { path = "plugins/camera/camera-core" }
 amigo-codemap-plugin = { path = "plugins/devtools/codemap" }
 amigo-camera-optics-plugin = { path = "plugins/camera/camera-optics" }

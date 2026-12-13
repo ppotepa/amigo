@@ -10,7 +10,7 @@ authors.workspace = true
 amigo-plugin-api = { path = "../../../crates/core/plugin-api" }
 amigo-capabilities.workspace = true
 amigo-core.workspace = true
-amigo-devtools.workspace = true
+amigo-console-api.workspace = true
 amigo-editor-api.workspace = true
 amigo-render-api.workspace = true
 amigo-runtime.workspace = true
