@@ -1,6 +1,7 @@
 //! Runtime UI document, layout, and state services.
 //! It owns authored UI models plus bindings, themes, and input state consumed by the app and renderer.
 
+mod component_metadata;
 mod editor_capability;
 /// UI input collection and focus/interaction state helpers.
 mod input;
@@ -23,6 +24,7 @@ mod script_command;
 mod service;
 mod systems;
 
+pub use component_metadata::*;
 pub use editor_capability::*;
 pub use input::{UiInputService, UiInputSnapshot, UiInputViewportState};
 pub use layout::{UiLayoutService, compute_layout, hit_test};

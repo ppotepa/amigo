@@ -13,6 +13,10 @@ impl RuntimePlugin for UiPlugin {
     fn register(&self, registry: &mut ServiceRegistry) -> AmigoResult<()> {
         register_ui_services(registry)?;
         amigo_scene::register_scene_reset_handler(registry, crate::UiSceneResetHandler)?;
+        amigo_scene::register_component_metadata_provider(
+            registry,
+            crate::UiComponentMetadataProvider,
+        )?;
         let plugin_scene_handlers =
             registry.required::<amigo_scene::ScenePluginCommandHandlerRegistry>()?;
         plugin_scene_handlers.register(

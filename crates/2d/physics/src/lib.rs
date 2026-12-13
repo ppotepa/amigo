@@ -2,6 +2,7 @@
 //! It owns collider state, overlap queries, scene commands, and movement helpers shared by scripts and systems.
 
 /// Collision and trigger events produced by the physics domain.
+mod component_metadata;
 mod events;
 /// Shared physics data model for bodies, colliders, and rules.
 mod model;
@@ -22,6 +23,7 @@ mod service;
 mod simulation;
 mod systems;
 
+pub use component_metadata::*;
 pub use events::*;
 pub use model::*;
 pub use plugin::*;

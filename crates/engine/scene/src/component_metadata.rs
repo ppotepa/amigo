@@ -36,68 +36,6 @@ pub fn lightmap_2d_source_descriptor() -> ComponentTypeDescriptor {
     )
 }
 
-pub fn trigger_2d_descriptor() -> ComponentTypeDescriptor {
-    entity_component_descriptor(
-        "Trigger2D",
-        "Trigger2D",
-        "Trigger 2D",
-        &[ComponentDomain::Physics2D],
-        &[
-            MetadataTraitKind::Collidable2D,
-            MetadataTraitKind::Trigger2D,
-            MetadataTraitKind::EventSource,
-            MetadataTraitKind::UsesTransform2D,
-            MetadataTraitKind::Selectable,
-            MetadataTraitKind::HasBounds2D,
-            MetadataTraitKind::HasEditorControls,
-            MetadataTraitKind::GenericEditable,
-        ],
-        &[
-            editor_property!(
-                "size",
-                "Size",
-                EditorPropertyValueKind::Vec2,
-                EditorPropertyEditorKind::Vec2,
-                MetadataTraitKind::HasBounds2D,
-                "bounds2.size"
-            ),
-            editor_property!(
-                "offset",
-                "Offset",
-                EditorPropertyValueKind::Vec2,
-                EditorPropertyEditorKind::Vec2,
-                MetadataTraitKind::HasBounds2D,
-                "bounds2.offset"
-            ),
-            editor_property!(
-                "layer",
-                "Layer",
-                EditorPropertyValueKind::String,
-                EditorPropertyEditorKind::Text,
-                MetadataTraitKind::Collidable2D,
-                "collision.layer"
-            ),
-            editor_property!(ro "mask", "Mask", MetadataTraitKind::Collidable2D, "collision.mask"),
-            editor_property!(
-                "event",
-                "Event",
-                EditorPropertyValueKind::String,
-                EditorPropertyEditorKind::Text,
-                MetadataTraitKind::EventSource,
-                "events.source"
-            ),
-        ],
-        &[],
-        TransformPolicy::UsesEntityTransform2,
-        BoundsPolicy::DerivedFromCollider2D,
-        &[EditorControlKind::Transform2D, EditorControlKind::Trigger2D],
-        &[
-            EditorPatchOpKind::SetTransform2,
-            EditorPatchOpKind::SetColliderShape,
-        ],
-    )
-}
-
 pub fn script_component_descriptor() -> ComponentTypeDescriptor {
     ComponentTypeDescriptor {
         kind_id: "ScriptComponent",
@@ -161,97 +99,6 @@ pub fn script_component_descriptor() -> ComponentTypeDescriptor {
         editor_controls: &[EditorControlKind::InspectorOnly],
         patch_ops: &[],
     }
-}
-
-pub fn aabb_collider_2d_descriptor() -> ComponentTypeDescriptor {
-    entity_component_descriptor(
-        "AabbCollider2D",
-        "AabbCollider2D",
-        "AABB Collider 2D",
-        &[ComponentDomain::Physics2D],
-        &[
-            MetadataTraitKind::Collidable2D,
-            MetadataTraitKind::UsesTransform2D,
-            MetadataTraitKind::Selectable,
-            MetadataTraitKind::HasBounds2D,
-            MetadataTraitKind::HasEditorControls,
-            MetadataTraitKind::GenericEditable,
-        ],
-        &[
-            editor_property!(
-                "size",
-                "Size",
-                EditorPropertyValueKind::Vec2,
-                EditorPropertyEditorKind::Vec2,
-                MetadataTraitKind::HasBounds2D,
-                "bounds2.size"
-            ),
-            editor_property!(
-                "offset",
-                "Offset",
-                EditorPropertyValueKind::Vec2,
-                EditorPropertyEditorKind::Vec2,
-                MetadataTraitKind::HasBounds2D,
-                "bounds2.offset"
-            ),
-            editor_property!(
-                "layer",
-                "Layer",
-                EditorPropertyValueKind::String,
-                EditorPropertyEditorKind::Text,
-                MetadataTraitKind::Collidable2D,
-                "collision.layer"
-            ),
-            editor_property!(ro "mask", "Mask", MetadataTraitKind::Collidable2D, "collision.mask"),
-        ],
-        &[],
-        TransformPolicy::UsesEntityTransform2,
-        BoundsPolicy::DerivedFromCollider2D,
-        &[
-            EditorControlKind::Transform2D,
-            EditorControlKind::Collider2D,
-        ],
-        &[
-            EditorPatchOpKind::SetTransform2,
-            EditorPatchOpKind::SetColliderShape,
-        ],
-    )
-}
-
-pub fn circle_collider_2d_descriptor() -> ComponentTypeDescriptor {
-    entity_component_descriptor(
-        "CircleCollider2D",
-        "CircleCollider2D",
-        "Circle Collider 2D",
-        &[ComponentDomain::Physics2D],
-        &[
-            MetadataTraitKind::Collidable2D,
-            MetadataTraitKind::UsesTransform2D,
-            MetadataTraitKind::Selectable,
-            MetadataTraitKind::HasBounds2D,
-            MetadataTraitKind::HasEditorControls,
-            MetadataTraitKind::GenericEditable,
-        ],
-        &[editor_property!(
-            "radius",
-            "Radius",
-            EditorPropertyValueKind::Number,
-            EditorPropertyEditorKind::Number,
-            MetadataTraitKind::HasBounds2D,
-            "bounds2.radius"
-        )],
-        &[],
-        TransformPolicy::UsesEntityTransform2,
-        BoundsPolicy::DerivedFromCollider2D,
-        &[
-            EditorControlKind::Transform2D,
-            EditorControlKind::Collider2D,
-        ],
-        &[
-            EditorPatchOpKind::SetTransform2,
-            EditorPatchOpKind::SetColliderShape,
-        ],
-    )
 }
 
 pub fn input_action_map_descriptor() -> ComponentTypeDescriptor {
@@ -533,83 +380,6 @@ id: pipeline
 topic: scene.transition",
     );
     descriptor
-}
-pub fn ui_document_descriptor() -> ComponentTypeDescriptor {
-    entity_component_descriptor(
-        "UiDocument",
-        "UiDocument",
-        "UI Document",
-        &[ComponentDomain::UI],
-        &[
-            MetadataTraitKind::UiEditable,
-            MetadataTraitKind::HasUiTree,
-            MetadataTraitKind::GenericEditable,
-        ],
-        &[
-            editor_property!(
-                "target",
-                "Target",
-                EditorPropertyValueKind::String,
-                EditorPropertyEditorKind::Text,
-                MetadataTraitKind::UiEditable,
-                "ui.identity"
-            ),
-            editor_property!(ro "root", "Root", MetadataTraitKind::HasUiTree, "ui.tree"),
-        ],
-        &[],
-        TransformPolicy::None,
-        BoundsPolicy::None,
-        &[EditorControlKind::InspectorOnly],
-        &[],
-    )
-}
-pub fn ui_model_bindings_descriptor() -> ComponentTypeDescriptor {
-    entity_component_descriptor(
-        "UiModelBindings",
-        "UiModelBindings",
-        "UI Model Bindings",
-        &[ComponentDomain::UI],
-        &[
-            MetadataTraitKind::UiEditable,
-            MetadataTraitKind::DataBindable,
-            MetadataTraitKind::GenericEditable,
-        ],
-        &[editor_property!(ro "bindings", "Bindings", MetadataTraitKind::DataBindable, "ui.bindings")],
-        &[],
-        TransformPolicy::None,
-        BoundsPolicy::None,
-        &[EditorControlKind::InspectorOnly],
-        &[],
-    )
-}
-pub fn ui_theme_set_descriptor() -> ComponentTypeDescriptor {
-    entity_component_descriptor(
-        "UiThemeSet",
-        "UiThemeSet",
-        "UI Theme Set",
-        &[ComponentDomain::UI],
-        &[
-            MetadataTraitKind::UiEditable,
-            MetadataTraitKind::HasAssetRefs,
-            MetadataTraitKind::GenericEditable,
-        ],
-        &[
-            editor_property!(
-                "active",
-                "Active Theme",
-                EditorPropertyValueKind::String,
-                EditorPropertyEditorKind::Text,
-                MetadataTraitKind::UiEditable,
-                "ui.theme"
-            ),
-            editor_property!(ro "themes", "Themes", MetadataTraitKind::HasAssetRefs, "assetRefs.optional"),
-        ],
-        &[],
-        TransformPolicy::None,
-        BoundsPolicy::None,
-        &[EditorControlKind::InspectorOnly],
-        &[],
-    )
 }
 pub fn velocity_2d_descriptor() -> ComponentTypeDescriptor {
     entity_component_descriptor(
@@ -929,50 +699,6 @@ pub fn freeflight_motion_2d_descriptor() -> ComponentTypeDescriptor {
         &[],
     )
 }
-pub fn kinematic_body_2d_descriptor() -> ComponentTypeDescriptor {
-    entity_component_descriptor(
-        "KinematicBody2D",
-        "KinematicBody2D",
-        "Kinematic Body 2D",
-        &[ComponentDomain::Motion2D, ComponentDomain::Physics2D],
-        &[
-            MetadataTraitKind::Motion2D,
-            MetadataTraitKind::Simulatable,
-            MetadataTraitKind::GenericEditable,
-        ],
-        &[
-            editor_property!(
-                "velocity",
-                "Velocity",
-                EditorPropertyValueKind::Vec2,
-                EditorPropertyEditorKind::Vec2,
-                MetadataTraitKind::Motion2D,
-                "motion2.velocity"
-            ),
-            editor_property!(
-                "gravity_scale",
-                "Gravity Scale",
-                EditorPropertyValueKind::Number,
-                EditorPropertyEditorKind::Number,
-                MetadataTraitKind::Motion2D,
-                "motion2.tuning"
-            ),
-            editor_property!(
-                "terminal_velocity",
-                "Terminal Velocity",
-                EditorPropertyValueKind::Number,
-                EditorPropertyEditorKind::Number,
-                MetadataTraitKind::Motion2D,
-                "motion2.tuning"
-            ),
-        ],
-        &[],
-        TransformPolicy::None,
-        BoundsPolicy::None,
-        &[EditorControlKind::InspectorOnly],
-        &[],
-    )
-}
 pub fn motion_controller_2d_descriptor() -> ComponentTypeDescriptor {
     entity_component_descriptor(
         "MotionController2D",
@@ -1210,54 +936,6 @@ pub fn light_3d_descriptor() -> ComponentTypeDescriptor {
     )
 }
 
-pub fn static_collider_2d_descriptor() -> ComponentTypeDescriptor {
-    entity_component_descriptor(
-        "StaticCollider2D",
-        "StaticCollider2D",
-        "Static Collider 2D",
-        &[ComponentDomain::Physics2D],
-        &[
-            MetadataTraitKind::Collidable2D,
-            MetadataTraitKind::UsesTransform2D,
-            MetadataTraitKind::Selectable,
-            MetadataTraitKind::HasBounds2D,
-            MetadataTraitKind::GenericEditable,
-        ],
-        &[
-            editor_property!(
-                "size",
-                "Size",
-                EditorPropertyValueKind::Vec2,
-                EditorPropertyEditorKind::Vec2,
-                MetadataTraitKind::HasBounds2D,
-                "bounds2.size"
-            ),
-            editor_property!(
-                "offset",
-                "Offset",
-                EditorPropertyValueKind::Vec2,
-                EditorPropertyEditorKind::Vec2,
-                MetadataTraitKind::HasBounds2D,
-                "bounds2.offset"
-            ),
-            editor_property!(
-                "layer",
-                "Layer",
-                EditorPropertyValueKind::String,
-                EditorPropertyEditorKind::Text,
-                MetadataTraitKind::Collidable2D,
-                "collision.layer"
-            ),
-            editor_property!(ro "mask", "Mask", MetadataTraitKind::Collidable2D, "collision.mask"),
-        ],
-        &[],
-        TransformPolicy::UsesEntityTransform2,
-        BoundsPolicy::DerivedFromCollider2D,
-        &[EditorControlKind::Collider2D],
-        &[EditorPatchOpKind::SetColliderShape],
-    )
-}
-
 /// Built-in registry for engine-owned descriptors.
 ///
 /// New plugin-owned component descriptors must be registered through
@@ -1267,24 +945,16 @@ pub fn default_component_registry() -> ComponentRegistry {
         camera_3d_descriptor(),
         light_3d_descriptor(),
         lightmap_2d_source_descriptor(),
-        trigger_2d_descriptor(),
         script_component_descriptor(),
         behavior_descriptor(),
         event_pipeline_descriptor(),
         input_action_map_descriptor(),
-        ui_document_descriptor(),
-        ui_model_bindings_descriptor(),
-        ui_theme_set_descriptor(),
-        aabb_collider_2d_descriptor(),
-        static_collider_2d_descriptor(),
-        circle_collider_2d_descriptor(),
         velocity_2d_descriptor(),
         lifetime_descriptor(),
         tile_map_marker_2d_descriptor(),
         camera_follow_2d_descriptor(),
         parallax_2d_descriptor(),
         freeflight_motion_2d_descriptor(),
-        kinematic_body_2d_descriptor(),
         motion_controller_2d_descriptor(),
         projectile_emitter_2d_descriptor(),
         entity_pool_descriptor(),
