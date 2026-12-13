@@ -3,7 +3,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use amigo_math::Vec2;
 
 use crate::renderer::service::pipeline_registry::WgpuPipelineRegistry;
-use crate::renderer::service::{CachedFontAtlas, WgpuEmergencyOverlayLine};
+use crate::renderer::service::{CachedFontAtlas, FontGlyphCoverage, WgpuEmergencyOverlayLine};
 use crate::renderer::{CachedLightMap2dImage, CachedTextureResource};
 
 pub(crate) const POST_FX_EXECUTOR_BLUR: &str = "screen_space.blur";
@@ -49,6 +49,7 @@ pub struct WgpuSceneRenderer {
     pub(crate) lightmap_2d_image_cache: BTreeMap<String, CachedLightMap2dImage>,
     pub(crate) font_atlas_cache: BTreeMap<String, CachedFontAtlas>,
     pub(crate) font_missing_glyph_warnings: BTreeSet<String>,
+    pub(crate) font_glyph_coverage: BTreeMap<String, FontGlyphCoverage>,
     pub(crate) frame_graph_executor: crate::renderer::graph::WgpuFrameGraphExecutor,
     pub(crate) emergency_overlay_lines: Vec<WgpuEmergencyOverlayLine>,
     pub(crate) visual_source_targets_2d: crate::renderer::service::WgpuVisualSourceTargets2d,

@@ -81,6 +81,7 @@ impl WgpuSceneRenderer {
             lightmap_2d_image_cache: BTreeMap::new(),
             font_atlas_cache: BTreeMap::new(),
             font_missing_glyph_warnings: BTreeSet::new(),
+            font_glyph_coverage: BTreeMap::new(),
             frame_graph_executor: crate::renderer::graph::WgpuFrameGraphExecutor::default(),
             emergency_overlay_lines: Vec::new(),
             visual_source_targets_2d: crate::renderer::service::WgpuVisualSourceTargets2d::default(

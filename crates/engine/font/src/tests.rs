@@ -187,3 +187,12 @@ fn missing_characters_is_empty_when_text_is_covered() {
     };
     assert!(missing_characters(&glyphs, "Hello world\n").is_empty());
 }
+
+#[test]
+fn missing_characters_ignores_carriage_returns() {
+    let glyphs = FontGlyphSet {
+        preset: FontGlyphPreset::Ascii,
+        extra: String::new(),
+    };
+    assert!(missing_characters(&glyphs, "line one\r\nline two").is_empty());
+}
