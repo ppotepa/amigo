@@ -44,17 +44,21 @@ impl RuntimePlugin for Composition2dPlugin {
         let plugin_scene_handlers =
             registry.required::<amigo_scene::ScenePluginCommandHandlerRegistry>()?;
         plugin_scene_handlers.register(
-            amigo_scene::RENDER_LAYER_2D_PLUGIN_SCENE_COMMAND_TYPE,
+            crate::RENDER_LAYER_2D_PLUGIN_SCENE_COMMAND_TYPE,
             std::sync::Arc::new(crate::scene_command::Composition2dSceneCommandHandler),
         );
         plugin_scene_handlers.register(
-            amigo_scene::VISUAL2D_SPATIAL_PLUGIN_SCENE_COMMAND_TYPE,
+            crate::VISUAL2D_SPATIAL_PLUGIN_SCENE_COMMAND_TYPE,
             std::sync::Arc::new(crate::scene_command::Composition2dSceneCommandHandler),
         );
         plugin_scene_handlers.register(
-            amigo_scene::LIGHT_ROUTE_2D_PLUGIN_SCENE_COMMAND_TYPE,
+            crate::LIGHT_ROUTE_2D_PLUGIN_SCENE_COMMAND_TYPE,
             std::sync::Arc::new(crate::scene_command::Composition2dSceneCommandHandler),
         );
+        amigo_scene::register_scene_document_hydrator(
+            registry,
+            crate::Composition2dDocumentHydrator,
+        )?;
         let script_handlers =
             registry.required::<amigo_scripting_api::RuntimeScriptCommandHandlerRegistry>()?;
         amigo_scripting_api::register_runtime_script_command_handler(

@@ -262,7 +262,7 @@ entities:
     let plan = build_scene_hydration_plan("playground-2d", &document).expect("plan should build");
 
     assert_eq!(scene_key_from_document(&document).as_str(), "sprite-lab");
-    assert_eq!(plan.commands.len(), 5);
+    assert_eq!(plan.commands.len(), 4);
     assert!(plan.commands.iter().any(|command| matches!(
         command,
         SceneCommand::SpawnNamedEntity {
@@ -301,11 +301,12 @@ entities:
     )
     .expect("scene document should parse");
 
-    let plan = super::super::build_scene_hydration_plan_with_component_hydrators(
+    let plan = super::super::build_scene_hydration_plan_with_registries(
         "test",
         &document,
         Some(&hydrators),
         Some(&schemas),
+        None,
     )
     .expect("plan should build");
 

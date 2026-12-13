@@ -1,7 +1,7 @@
 use crate::{LightRoute2dCommand, RenderDepth2d, RenderDepthMode2d, RenderLayer2dCommand};
 
 pub fn render_layer_2d_command_from_scene(
-    value: amigo_scene::RenderLayer2dSceneCommand,
+    value: crate::RenderLayer2dSceneCommand,
 ) -> RenderLayer2dCommand {
     RenderLayer2dCommand {
         source_mod: value.source_mod,
@@ -38,7 +38,7 @@ pub fn render_layer_2d_command_from_scene(
 }
 
 pub fn light_route_2d_command_from_scene(
-    value: amigo_scene::LightRoute2dSceneCommand,
+    value: crate::LightRoute2dSceneCommand,
 ) -> LightRoute2dCommand {
     LightRoute2dCommand {
         source_mod: value.source_mod,
