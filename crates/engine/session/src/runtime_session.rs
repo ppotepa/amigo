@@ -4,13 +4,13 @@ use amigo_runtime::{Runtime, SystemPhase, SystemRegistry};
 use crate::{
     RenderFrameErrorSummary, RenderFrameLifecycleSummary, RenderFrameSummary,
     RenderSessionLifecycleState, RenderSessionService, RenderTargetInfo, RuntimeCapabilityRegistry,
-    RuntimeLoadingPresentation, RuntimeLoadingService, RuntimeLoadingSnapshot,
-    RuntimeFrameInput, RuntimeFrameOutput, RuntimeSessionOptions, RuntimeSessionProfile,
-    SceneClearSummary, SceneCommandSummary, SceneHydrationQueueSummary, SceneHydrationSummary,
-    SceneLifecycleSummary, SceneLoadRequest, SceneLoadSummary, SceneSession,
-    SceneSessionLifecycleState, SceneSessionLoadedDocument, SceneSessionService,
-    SchedulerPhaseSummary, SchedulerSessionLifecycleState, SchedulerSessionService,
-    ScriptCommandDispatchSummary, ScriptSessionLifecycleState, ScriptSessionService,
+    RuntimeFrameInput, RuntimeFrameOutput, RuntimeLoadingPresentation, RuntimeLoadingService,
+    RuntimeLoadingSnapshot, RuntimeSessionOptions, RuntimeSessionProfile, SceneClearSummary,
+    SceneCommandSummary, SceneHydrationQueueSummary, SceneHydrationSummary, SceneLifecycleSummary,
+    SceneLoadRequest, SceneLoadSummary, SceneSession, SceneSessionLifecycleState,
+    SceneSessionLoadedDocument, SceneSessionService, SchedulerPhaseSummary,
+    SchedulerSessionLifecycleState, SchedulerSessionService, ScriptCommandDispatchSummary,
+    ScriptSessionLifecycleState, ScriptSessionService,
 };
 
 /// Reusable high-level runtime session.
@@ -242,7 +242,8 @@ impl RuntimeSession {
         error: impl Into<String>,
     ) -> SceneLifecycleSummary {
         let error = error.into();
-        self.loading.fail(format!("scene `{}`: {error}", request.scene_id));
+        self.loading
+            .fail(format!("scene `{}`: {error}", request.scene_id));
         self.scene_session.fail_scene_load(request, error)
     }
 

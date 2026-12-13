@@ -2,6 +2,7 @@
 use amigo_render_npr::*;
 use std::{collections::BTreeMap, time::Instant};
 
+#[allow(clippy::too_many_arguments)]
 pub(super) fn build_drawing(
     surface: &NprPreparedSurface,
     source_surface: &NprPreparedSurface,

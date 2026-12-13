@@ -35,12 +35,11 @@ pub fn build_ui_layout_tree(
         &format!("{}.{}", document.entity_name, root_segment),
         0,
     );
-    if let Some(vp) = document.viewport {
-        if vp.scaling == UiOverlayViewportScaling::Fit {
-            let scale =
-                (viewport.width / vp.width.max(1.0)).min(viewport.height / vp.height.max(1.0));
-            scale_styles(&mut ui_layout, scale.max(0.0));
-        }
+    if let Some(vp) = document.viewport
+        && vp.scaling == UiOverlayViewportScaling::Fit
+    {
+        let scale = (viewport.width / vp.width.max(1.0)).min(viewport.height / vp.height.max(1.0));
+        scale_styles(&mut ui_layout, scale.max(0.0));
     }
     ui_layout
 }

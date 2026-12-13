@@ -1,5 +1,6 @@
-use amigo_scene::{KinematicBody2dSceneCommand, SceneEntityId, SceneService};
+use amigo_scene::{SceneEntityId, SceneService};
 
+use crate::KinematicBody2dSceneCommand;
 use crate::Physics2dSceneService;
 use crate::model::{KinematicBody2d, KinematicBody2dCommand};
 

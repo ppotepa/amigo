@@ -287,7 +287,7 @@ impl Physics2dSceneService {
             .expect("physics2d scene service mutex should not be poisoned")
             .active_collision_rule_overlaps
             .iter()
-            .filter(|(id, _, _)| id == &rule_id)
+            .filter(|(id, _, _)| id == rule_id)
             .cloned()
             .collect()
     }

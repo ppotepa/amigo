@@ -13,6 +13,7 @@ use diagnostics::ensure_profile_launchable;
 use tui::{LaunchMode, TuiOutcome};
 
 fn main() -> AmigoResult<()> {
+    #[cfg(feature = "editor")]
     if let Some(result) = amigo_runtime_bundles::dispatch_external_panel_client() {
         return result;
     }

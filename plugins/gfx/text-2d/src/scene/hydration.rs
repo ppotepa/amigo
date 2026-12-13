@@ -1,16 +1,25 @@
 use amigo_assets::AssetKey;
 use amigo_camera::camera_optical_response_from_document;
-use amigo_math::{ColorRgba, Transform2, Vec2};
+use amigo_camera::RenderContributions2dSceneCommand;
+use amigo_material_api::{
+    Material2dLightingSceneCommand, Material2dOpticalModeSceneCommand,
+    Material2dOpticalSceneCommand, Material2dSceneCommand,
+};
+use amigo_math::ColorRgba;
+use amigo_scene::hydration_support::{
+    parse_color_rgba_hex, transform2_for_entity, vec2_from_document,
+};
 use amigo_scene::{
-    Material2dDocument, Material2dLightingSceneCommand, Material2dOpticalModeDocument,
-    Material2dOpticalModeSceneCommand, Material2dOpticalSceneCommand, Material2dSceneCommand,
-    PluginComponentHydrationContext, PluginComponentHydrator, RenderContributions2dSceneCommand,
-    SceneDocumentError, SceneDocumentResult, SceneTransform2Document, SceneTransform3Document,
-    SceneVec2Document, Text2dAlignDocument, Text2dAlignSceneCommand, Text2dBlendModeDocument,
-    Text2dBlendModeSceneCommand, Text2dGlowSceneCommand, Text2dOutlineSceneCommand,
-    Text2dSceneCommand, Text2dShadowSceneCommand, Text2dStyleDocument, Text2dStyleSceneCommand,
+    Material2dDocument, Material2dOpticalModeDocument, PluginComponentHydrationContext,
+    PluginComponentHydrator, SceneDocumentError, SceneDocumentResult, Text2dAlignDocument,
+    Text2dBlendModeDocument, Text2dStyleDocument,
 };
 
+use super::command::{
+    Text2dAlignSceneCommand, Text2dBlendModeSceneCommand, Text2dGlowSceneCommand,
+    Text2dOutlineSceneCommand, Text2dSceneCommand, Text2dShadowSceneCommand,
+    Text2dStyleSceneCommand,
+};
 use super::Text2dDocument;
 
 #[derive(Default)]
@@ -64,85 +73,6 @@ impl PluginComponentHydrator for Text2dPluginComponentHydrator {
 
         Ok(())
     }
-}
-
-fn transform2_for_entity(entity: &amigo_scene::SceneEntityDocument) -> Transform2 {
-    entity
-        .transform2
-        .map(transform2_from_document)
-        .or_else(|| entity.transform3.map(transform2_from_transform3_document))
-        .unwrap_or_default()
-}
-
-fn transform2_from_document(document: SceneTransform2Document) -> Transform2 {
-    Transform2 {
-        translation: vec2_from_document(document.translation),
-        rotation_radians: document.rotation_radians,
-        scale: vec2_from_document(document.scale),
-    }
-}
-
-fn transform2_from_transform3_document(document: SceneTransform3Document) -> Transform2 {
-    Transform2 {
-        translation: Vec2::new(document.translation.x, document.translation.y),
-        rotation_radians: document.rotation_euler.z,
-        scale: Vec2::new(document.scale.x, document.scale.y),
-    }
-}
-
-fn vec2_from_document(value: SceneVec2Document) -> Vec2 {
-    Vec2::new(value.x, value.y)
-}
-
-fn parse_color_rgba_hex(
-    value: &str,
-    scene_id: &str,
-    entity_id: &str,
-    component_kind: &str,
-) -> SceneDocumentResult<ColorRgba> {
-    let value = value.trim();
-    let hex = value.strip_prefix('#').unwrap_or(value);
-
-    let parse_channel = |slice: &str| -> SceneDocumentResult<u8> {
-        u8::from_str_radix(slice, 16).map_err(|source| SceneDocumentError::Hydration {
-            scene_id: scene_id.to_owned(),
-            entity_id: entity_id.to_owned(),
-            component_kind: component_kind.to_owned(),
-            message: format!("invalid color `{value}`: {source}"),
-        })
-    };
-
-    let (r, g, b, a) = match hex.len() {
-        6 => (
-            parse_channel(&hex[0..2])?,
-            parse_channel(&hex[2..4])?,
-            parse_channel(&hex[4..6])?,
-            255,
-        ),
-        8 => (
-            parse_channel(&hex[0..2])?,
-            parse_channel(&hex[2..4])?,
-            parse_channel(&hex[4..6])?,
-            parse_channel(&hex[6..8])?,
-        ),
-        _ => {
-            return Err(SceneDocumentError::Hydration {
-                scene_id: scene_id.to_owned(),
-                entity_id: entity_id.to_owned(),
-                component_kind: component_kind.to_owned(),
-                message: format!(
-                    "expected albedo color `{value}` to use #RRGGBB or #RRGGBBAA syntax"
-                ),
-            });
-        }
-    };
-
-    Ok(ColorRgba::new(
-        f32::from(r) / 255.0,
-        f32::from(g) / 255.0,
-        f32::from(b) / 255.0,
-        f32::from(a) / 255.0,
-    ))
 }
 
 fn text2d_style_from_document(
@@ -263,6 +193,8 @@ fn material2d_scene_command(
 mod tests {
     use super::*;
     use amigo_material_api::{Material2dLightingDocument, Material2dOpticalDocument};
+    use amigo_math::Vec2;
+    use amigo_scene::SceneVec2Document;
     use amigo_scene::{
         PluginComponentHydrationContext, RenderContributionsDocument, SceneCommand, SceneDocument,
         SceneEntityDocument, SceneMetadataDocument, SceneVisual2dDocument,

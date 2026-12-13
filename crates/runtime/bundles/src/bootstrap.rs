@@ -38,7 +38,7 @@ pub fn compose_game_runtime<F>(
     launch_selection: LaunchSelection,
     app_host_plugins: F,
     modding_plugin: ModdingPlugin,
-    enable_devtools: bool,
+    #[cfg(feature = "devtools")] enable_devtools: bool,
 ) -> AmigoResult<RuntimeBuilder>
 where
     F: Fn(RuntimeBuilder, LaunchSelection) -> AmigoResult<RuntimeBuilder>,
@@ -53,6 +53,7 @@ where
             launch_selection,
             app_host_plugins,
             modding_plugin,
+            #[cfg(feature = "devtools")]
             enable_devtools,
         })?
         .with_plugin(RuntimeLoadingPlugin)

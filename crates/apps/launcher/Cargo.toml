@@ -6,6 +6,12 @@ rust-version.workspace = true
 license.workspace = true
 authors.workspace = true
 
+[features]
+default = ["full"]
+editor = ["amigo-app/editor", "amigo-runtime-bundles/editor"]
+full = ["editor", "amigo-app/full", "amigo-runtime-bundles/full"]
+game = []
+
 [dependencies]
 amigo-app.workspace = true
 amigo-runtime-bundles.workspace = true

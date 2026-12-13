@@ -1,14 +1,17 @@
+use amigo_2d_spatial::LayeredImageViewportFit2dSceneCommand;
 use amigo_assets::AssetKey;
-use amigo_math::{Transform2, Vec2};
+use amigo_material_api::VisualMaps2dSceneCommand;
+use amigo_scene::hydration_support::{transform2_for_entity, vec2_from_document};
 use amigo_scene::{
-    LayeredImage2dSceneCommand, LayeredImageBlendMode2dDocument,
-    LayeredImageBlendMode2dSceneCommand, LayeredImageLayerOverrideDocument,
-    LayeredImageLayerOverrideSceneCommand, LayeredImageViewportFit2dDocument,
-    LayeredImageViewportFit2dSceneCommand, PluginComponentHydrationContext,
-    PluginComponentHydrator, SceneDocumentError, SceneDocumentResult, SceneTransform2Document,
-    SceneTransform3Document, SceneVec2Document, VisualMaps2dDocument, VisualMaps2dSceneCommand,
+    LayeredImageBlendMode2dDocument, LayeredImageLayerOverrideDocument,
+    LayeredImageViewportFit2dDocument, PluginComponentHydrationContext, PluginComponentHydrator,
+    SceneDocumentError, SceneDocumentResult, VisualMaps2dDocument,
 };
 
+use super::command::{
+    LayeredImage2dSceneCommand, LayeredImageBlendMode2dSceneCommand,
+    LayeredImageLayerOverrideSceneCommand,
+};
 use super::LayeredImage2dDocument;
 
 #[derive(Default)]
@@ -60,7 +63,7 @@ fn push_layered_image_command(
     commands: &mut Vec<amigo_scene::SceneCommand>,
 ) {
     commands.push(amigo_scene::SceneCommand::Plugin {
-        command: amigo_scene::layered_image_2d_plugin_scene_command(LayeredImage2dSceneCommand {
+        command: crate::layered_image_2d_plugin_scene_command(LayeredImage2dSceneCommand {
             source_mod: source_mod.to_owned(),
             entity_name: entity_name.to_owned(),
             render_layer: document.render_layer.clone(),
@@ -78,34 +81,6 @@ fn push_layered_image_command(
                 .collect(),
         }),
     });
-}
-
-fn transform2_for_entity(entity: &amigo_scene::SceneEntityDocument) -> Transform2 {
-    entity
-        .transform2
-        .map(transform2_from_document)
-        .or_else(|| entity.transform3.map(transform2_from_transform3_document))
-        .unwrap_or_default()
-}
-
-fn transform2_from_document(document: SceneTransform2Document) -> Transform2 {
-    Transform2 {
-        translation: vec2_from_document(document.translation),
-        rotation_radians: document.rotation_radians,
-        scale: vec2_from_document(document.scale),
-    }
-}
-
-fn transform2_from_transform3_document(document: SceneTransform3Document) -> Transform2 {
-    Transform2 {
-        translation: Vec2::new(document.translation.x, document.translation.y),
-        rotation_radians: document.rotation_euler.z,
-        scale: Vec2::new(document.scale.x, document.scale.y),
-    }
-}
-
-fn vec2_from_document(value: SceneVec2Document) -> Vec2 {
-    Vec2::new(value.x, value.y)
 }
 
 fn visual_maps_from_document(maps: &VisualMaps2dDocument) -> VisualMaps2dSceneCommand {
@@ -160,6 +135,8 @@ fn blend_mode_from_document(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use amigo_math::Vec2;
+    use amigo_scene::SceneVec2Document;
     use amigo_scene::{
         PluginComponentHydrationContext, SceneCommand, SceneDocument, SceneEntityDocument,
         SceneMetadataDocument, SceneVisual2dDocument,

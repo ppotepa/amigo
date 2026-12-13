@@ -1,10 +1,13 @@
 use amigo_core::{AmigoError, AmigoResult};
-use amigo_layered_image_2d_plugin::LayeredImageAssetSource;
+use amigo_render_api::LayeredImageAssetSource;
 use amigo_scene::{
-    format_scene_command, GlobalLight2dSceneCommand, LightGroup2dSceneCommand,
-    LightMap2dSourceSceneCommand, SceneCommand, SceneEvent, SceneEventQueue, SceneService,
-    GLOBAL_LIGHT_2D_PLUGIN_SCENE_COMMAND_TYPE, LIGHTMAP_2D_SOURCE_PLUGIN_SCENE_COMMAND_TYPE,
-    LIGHT_GROUP_2D_PLUGIN_SCENE_COMMAND_TYPE,
+    format_scene_command, GlobalLight2dSceneCommand, SceneCommand, SceneEvent, SceneEventQueue,
+    SceneService, GLOBAL_LIGHT_2D_PLUGIN_SCENE_COMMAND_TYPE,
+};
+
+use crate::scene::{
+    LightGroup2dSceneCommand, LightMap2dSourceSceneCommand,
+    LIGHTMAP_2D_SOURCE_PLUGIN_SCENE_COMMAND_TYPE, LIGHT_GROUP_2D_PLUGIN_SCENE_COMMAND_TYPE,
 };
 
 use super::{
@@ -222,8 +225,8 @@ impl amigo_scene::RuntimeSceneCommandHandler for Lighting2dSceneCommandHandler {
         let lightmap2d_scene_service = runtime.required::<LightMap2dSceneService>()?;
         let light_group2d_scene_service = runtime.required::<LightGroup2dSceneService>()?;
         let scene_event_queue = runtime.required::<SceneEventQueue>()?;
-        let layered_image_scene_service =
-            runtime.required::<amigo_layered_image_2d_plugin::LayeredImageSceneService>()?;
+        let layered_image_sources =
+            runtime.required::<amigo_render_api::LayeredImageEntityAssetSourceRegistry>()?;
         let asset_catalog = runtime.required::<amigo_assets::AssetCatalog>()?;
 
         handle_lighting_scene_command(
@@ -234,11 +237,8 @@ impl amigo_scene::RuntimeSceneCommandHandler for Lighting2dSceneCommandHandler {
                 light_group2d_scene_service: light_group2d_scene_service.as_ref(),
                 scene_event_queue: scene_event_queue.as_ref(),
                 resolve_lightmap_source_layers: &|entity_name| {
-                    let layered_image_commands = layered_image_scene_service.commands();
-                    let layered_image = layered_image_commands
-                        .iter()
-                        .find(|item| item.entity_name == entity_name)?;
-                    let asset = asset_catalog.layered_image_asset(&layered_image.image.asset)?;
+                    let asset_key = layered_image_sources.layered_image_asset_key(entity_name)?;
+                    let asset = asset_catalog.layered_image_asset(&asset_key)?;
                     Some(LightingLayeredImageSourceAsset {
                         key: asset.key.as_str().to_owned(),
                         layer_ids: asset.layers.iter().map(|layer| layer.id.clone()).collect(),

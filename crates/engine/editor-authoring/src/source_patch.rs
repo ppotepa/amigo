@@ -51,7 +51,10 @@ impl std::fmt::Display for AuthoringSourcePatchError {
             Self::Parse(error) => write!(f, "cannot parse authored YAML: {error}"),
             Self::StaleValue => f.write_str("authored YAML changed since this edit was started"),
             Self::AmbiguousScalar { key, matches } => {
-                write!(f, "YAML key `{key}` has {matches} matching scalar locations")
+                write!(
+                    f,
+                    "YAML key `{key}` has {matches} matching scalar locations"
+                )
             }
             Self::AmbiguousValue { matches } => {
                 write!(f, "YAML value has {matches} matching list-item locations")
@@ -179,13 +182,23 @@ pub fn write_yaml_source_atomically(
     let parent = path.parent().ok_or_else(|| {
         AuthoringSourcePatchError::Io("source document has no parent directory".into())
     })?;
-    let stem = path.file_name().and_then(|name| name.to_str()).ok_or_else(|| {
-        AuthoringSourcePatchError::Io("source document has no UTF-8 filename".into())
-    })?;
+    let stem = path
+        .file_name()
+        .and_then(|name| name.to_str())
+        .ok_or_else(|| {
+            AuthoringSourcePatchError::Io("source document has no UTF-8 filename".into())
+        })?;
     let mut temporary = None;
     for attempt in 0..64u32 {
-        let candidate = parent.join(format!(".{stem}.amigo-edit-{}-{attempt}.tmp", std::process::id()));
-        match OpenOptions::new().write(true).create_new(true).open(&candidate) {
+        let candidate = parent.join(format!(
+            ".{stem}.amigo-edit-{}-{attempt}.tmp",
+            std::process::id()
+        ));
+        match OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&candidate)
+        {
             Ok(mut file) => {
                 file.write_all(source.as_bytes())
                     .and_then(|_| file.sync_all())
@@ -208,7 +221,10 @@ pub fn write_yaml_source_atomically(
 }
 
 fn is_scalar(value: &Value) -> bool {
-    matches!(value, Value::Null | Value::Bool(_) | Value::Number(_) | Value::String(_))
+    matches!(
+        value,
+        Value::Null | Value::Bool(_) | Value::Number(_) | Value::String(_)
+    )
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -245,15 +261,17 @@ fn matching_list_item_blocks(
         while end_index < lines.len() {
             let candidate = lines[end_index].1.trim_end_matches(['\r', '\n']);
             if !candidate.trim().is_empty() && !candidate.trim_start().starts_with('#') {
-                let candidate_indent = candidate.len()
-                    - candidate.trim_start_matches([' ', '\t']).len();
+                let candidate_indent =
+                    candidate.len() - candidate.trim_start_matches([' ', '\t']).len();
                 if candidate_indent <= indent {
                     break;
                 }
             }
             end_index += 1;
         }
-        let end = lines.get(end_index).map_or(source.len(), |(offset, _)| *offset);
+        let end = lines
+            .get(end_index)
+            .map_or(source.len(), |(offset, _)| *offset);
         if list_item_value(source, *start, end, indent)? == *expected {
             matches.push(ListItemBlock {
                 start: *start,
@@ -286,13 +304,11 @@ fn list_item_value(
         }
         output.push_str(ending);
     }
-    serde_yaml::from_str(&output).map_err(|error| AuthoringSourcePatchError::Parse(error.to_string()))
+    serde_yaml::from_str(&output)
+        .map_err(|error| AuthoringSourcePatchError::Parse(error.to_string()))
 }
 
-fn yaml_list_item_text(
-    value: &Value,
-    indent: usize,
-) -> Result<String, AuthoringSourcePatchError> {
+fn yaml_list_item_text(value: &Value, indent: usize) -> Result<String, AuthoringSourcePatchError> {
     let serialized = serde_yaml::to_string(value)
         .map_err(|error| AuthoringSourcePatchError::Parse(error.to_string()))?;
     let mut lines = serialized.lines();
@@ -318,7 +334,9 @@ fn pointer_key(pointer: &str) -> Result<String, AuthoringSourcePatchError> {
         .ok_or_else(|| AuthoringSourcePatchError::InvalidPointer(pointer.to_owned()))?;
     let key = decode_pointer_segment(key)?;
     if key.parse::<usize>().is_ok() || key.contains(':') || key.contains('\n') {
-        return Err(AuthoringSourcePatchError::InvalidPointer(pointer.to_owned()));
+        return Err(AuthoringSourcePatchError::InvalidPointer(
+            pointer.to_owned(),
+        ));
     }
     Ok(key)
 }
@@ -327,14 +345,17 @@ fn value_at_pointer<'a>(value: &'a Value, pointer: &str) -> Option<&'a Value> {
     if pointer.is_empty() {
         return Some(value);
     }
-    pointer.strip_prefix('/')?.split('/').try_fold(value, |value, segment| {
-        let segment = decode_pointer_segment(segment).ok()?;
-        match value {
-            Value::Mapping(map) => map.get(Value::String(segment)),
-            Value::Sequence(values) => values.get(segment.parse::<usize>().ok()?),
-            _ => None,
-        }
-    })
+    pointer
+        .strip_prefix('/')?
+        .split('/')
+        .try_fold(value, |value, segment| {
+            let segment = decode_pointer_segment(segment).ok()?;
+            match value {
+                Value::Mapping(map) => map.get(Value::String(segment)),
+                Value::Sequence(values) => values.get(segment.parse::<usize>().ok()?),
+                _ => None,
+            }
+        })
 }
 
 fn decode_pointer_segment(segment: &str) -> Result<String, AuthoringSourcePatchError> {
@@ -348,7 +369,11 @@ fn decode_pointer_segment(segment: &str) -> Result<String, AuthoringSourcePatchE
         match chars.next() {
             Some('0') => output.push('~'),
             Some('1') => output.push('/'),
-            _ => return Err(AuthoringSourcePatchError::InvalidPointer(segment.to_owned())),
+            _ => {
+                return Err(AuthoringSourcePatchError::InvalidPointer(
+                    segment.to_owned(),
+                ));
+            }
         }
     }
     Ok(output)
@@ -358,7 +383,11 @@ fn scalar_yaml_text(value: &Value) -> Result<String, AuthoringSourcePatchError> 
     let text = serde_yaml::to_string(value)
         .map_err(|error| AuthoringSourcePatchError::Parse(error.to_string()))?;
     let text = text.trim();
-    if text.contains('\n') || text.starts_with('-') || text.starts_with('{') || text.starts_with('[') {
+    if text.contains('\n')
+        || text.starts_with('-')
+        || text.starts_with('{')
+        || text.starts_with('[')
+    {
         return Err(AuthoringSourcePatchError::UnsupportedValue);
     }
     Ok(text.to_owned())
@@ -383,9 +412,17 @@ fn scalar_line_value(line: &str, key: &str) -> Option<Value> {
 }
 
 fn replace_scalar_line(line: &str, replacement: &str) -> Result<String, AuthoringSourcePatchError> {
-    let ending = if line.ends_with("\r\n") { "\r\n" } else if line.ends_with('\n') { "\n" } else { "" };
+    let ending = if line.ends_with("\r\n") {
+        "\r\n"
+    } else if line.ends_with('\n') {
+        "\n"
+    } else {
+        ""
+    };
     let body = line.strip_suffix(ending).unwrap_or(line);
-    let colon = body.find(':').ok_or_else(|| AuthoringSourcePatchError::Parse("scalar line has no colon".into()))?;
+    let colon = body
+        .find(':')
+        .ok_or_else(|| AuthoringSourcePatchError::Parse("scalar line has no colon".into()))?;
     let after_colon = &body[colon + 1..];
     let leading = after_colon.len() - after_colon.trim_start().len();
     let value_part = &after_colon[leading..];
@@ -395,7 +432,14 @@ fn replace_scalar_line(line: &str, replacement: &str) -> Result<String, Authorin
             &value_part[scalar_end..]
         })
         .unwrap_or("");
-    Ok(format!("{}:{}{}{}{}", &body[..colon], &after_colon[..leading], replacement, comment, ending))
+    Ok(format!(
+        "{}:{}{}{}{}",
+        &body[..colon],
+        &after_colon[..leading],
+        replacement,
+        comment,
+        ending
+    ))
 }
 
 fn comment_start(value: &str) -> Option<usize> {
@@ -414,7 +458,11 @@ fn comment_start(value: &str) -> Option<usize> {
         } else if matches!(character, '\'' | '"') {
             quoted = Some(character);
         } else if character == '#'
-            && (index == 0 || value[..index].chars().last().is_some_and(char::is_whitespace))
+            && (index == 0
+                || value[..index]
+                    .chars()
+                    .last()
+                    .is_some_and(char::is_whitespace))
         {
             return Some(index);
         }
@@ -436,7 +484,10 @@ mod tests {
             &serde_yaml::to_value(7.5).unwrap(),
         )
         .unwrap();
-        assert_eq!(output, "# authored heading\ncamera:\n  distance: 7.5 # framing\n  yaw: 0\n");
+        assert_eq!(
+            output,
+            "# authored heading\ncamera:\n  distance: 7.5 # framing\n  yaw: 0\n"
+        );
     }
 
     #[test]
@@ -494,18 +545,17 @@ mod tests {
             "        anchors: []\n"
         ))
         .unwrap();
-        let output = patch_yaml_source_value(
-            source,
-            "/entities/0/components/0",
-            &expected,
-            &replacement,
-        )
-        .unwrap();
+        let output =
+            patch_yaml_source_value(source, "/entities/0/components/0", &expected, &replacement)
+                .unwrap();
         assert!(output.starts_with("# scene comment\nentities:\n  - id: npr\n"));
         assert!(output.contains("            rotating: false\n"));
         assert!(output.contains("  - id: untouched\n    name: untouched # retain\n"));
         let parsed: Value = serde_yaml::from_str(&output).unwrap();
-        assert_eq!(value_at_pointer(&parsed, "/entities/0/components/0"), Some(&replacement));
+        assert_eq!(
+            value_at_pointer(&parsed, "/entities/0/components/0"),
+            Some(&replacement)
+        );
     }
 
     #[test]
@@ -550,10 +600,7 @@ mod tests {
 
     #[test]
     fn atomically_replaces_a_validated_temporary_document() {
-        let root = std::env::temp_dir().join(format!(
-            "amigo-source-patch-{}",
-            std::process::id()
-        ));
+        let root = std::env::temp_dir().join(format!("amigo-source-patch-{}", std::process::id()));
         let _ = fs::remove_dir_all(&root);
         fs::create_dir_all(&root).unwrap();
         let file = root.join("scene.yml");
@@ -566,7 +613,10 @@ mod tests {
         )
         .unwrap();
         write_yaml_source_atomically(&file, &output).unwrap();
-        assert_eq!(fs::read_to_string(&file).unwrap(), "gallery: true # before\n");
+        assert_eq!(
+            fs::read_to_string(&file).unwrap(),
+            "gallery: true # before\n"
+        );
         fs::remove_dir_all(root).unwrap();
     }
 }

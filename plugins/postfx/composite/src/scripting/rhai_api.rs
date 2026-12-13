@@ -1,13 +1,39 @@
 use std::sync::Arc;
 
-use crate::{
-    ColorQuantize2d, ColorRamp2d, PostFx2dService, RainGlass2d, RainGlassPatch, ScopedPostFx2dStack,
+use amigo_editor_api::{InspectRequest, InspectRequestService, InspectSource, InspectSubject};
+use amigo_render_api::{
+    ColorQuantize2d, ColorRamp2d, RainGlass2d, RainGlassPatch, ScopedPostFx2dStack,
 };
+use amigo_runtime::ServiceRegistry;
+use amigo_scripting_rhai_api::RhaiDomainBindings;
+
+use crate::PostFx2dService;
 use amigo_render_api::{PostFx2d, post_fx_color_quantize, post_fx_color_ramp, post_fx_rain_glass};
+
+/// Installs `world.postfx` into the Rhai scripting backend.
+pub struct PostFxRhaiBindings;
+
+impl RhaiDomainBindings for PostFxRhaiBindings {
+    fn namespace(&self) -> &'static str {
+        "postfx"
+    }
+
+    fn register_api(&self, engine: &mut rhai::Engine) {
+        register_api(engine);
+    }
+
+    fn world_value(&self, services: &ServiceRegistry) -> Option<rhai::Dynamic> {
+        Some(rhai::Dynamic::from(PostFxApi {
+            post_fx: services.resolve::<PostFx2dService>(),
+            inspect_requests: services.resolve::<InspectRequestService>(),
+        }))
+    }
+}
 
 #[derive(Clone)]
 pub struct PostFxApi {
     pub post_fx: Option<Arc<PostFx2dService>>,
+    pub inspect_requests: Option<Arc<InspectRequestService>>,
 }
 
 impl PostFxApi {
@@ -35,6 +61,7 @@ impl PostFxApi {
     pub fn item(&mut self, index: rhai::INT) -> PostFxItemRef {
         PostFxItemRef {
             post_fx: self.post_fx.clone(),
+            inspect_requests: self.inspect_requests.clone(),
             index: index.max(0) as usize,
         }
     }
@@ -149,7 +176,7 @@ impl PostFxApi {
         let mut applied = false;
 
         let changed = self.update_rain_glass(|rain| {
-            applied = RainGlassPatch::apply_int(rain, field, value as i64);
+            applied = RainGlassPatch::apply_int(rain, field, value);
         });
 
         changed && applied
@@ -290,6 +317,7 @@ impl PostFxApi {
 #[derive(Clone)]
 pub struct PostFxItemRef {
     post_fx: Option<Arc<PostFx2dService>>,
+    inspect_requests: Option<Arc<InspectRequestService>>,
     index: usize,
 }
 
@@ -314,13 +342,21 @@ impl PostFxItemRef {
             .unwrap_or(false)
     }
 
-    pub fn inspect_index(&self) -> usize {
-        self.index
-    }
-
-    pub fn inspect_label(&self) -> Option<String> {
-        self.effect()
-            .map(|effect| format!("{} #{}", effect.kind(), self.index))
+    pub fn inspect(&mut self) -> bool {
+        let Some(queue) = &self.inspect_requests else {
+            return false;
+        };
+        queue.request(InspectRequest {
+            source: InspectSource::Rhai,
+            subject: InspectSubject::PostFxFrameItem {
+                index: self.index,
+                label: self
+                    .effect()
+                    .map(|effect| format!("{} #{}", effect.kind(), self.index)),
+            },
+            expression: None,
+        });
+        true
     }
 
     fn effect(&self) -> Option<PostFx2d> {
@@ -328,6 +364,57 @@ impl PostFxItemRef {
             .as_ref()
             .and_then(|service| service.frame_effect_raw(self.index))
     }
+}
+
+fn register_api(engine: &mut rhai::Engine) {
+    engine
+        .register_type_with_name::<PostFxApi>("WorldPostFx")
+        .register_type_with_name::<PostFxItemRef>("WorldPostFxItem")
+        .register_fn("count", PostFxApi::count)
+        .register_fn("list", PostFxApi::list)
+        .register_fn("item", PostFxApi::item)
+        .register_fn("frame_effect_enabled", PostFxApi::frame_effect_enabled)
+        .register_fn(
+            "set_frame_effect_enabled",
+            PostFxApi::set_frame_effect_enabled,
+        )
+        .register_fn(
+            "color_quantize_palette_size",
+            PostFxApi::color_quantize_palette_size,
+        )
+        .register_fn(
+            "set_color_quantize_palette_size",
+            PostFxApi::set_color_quantize_palette_size,
+        )
+        .register_fn(
+            "adjust_color_quantize_palette_size",
+            PostFxApi::adjust_color_quantize_palette_size,
+        )
+        .register_fn("set_color_quantize", PostFxApi::set_color_quantize)
+        .register_fn(
+            "color_ramp_palette_size",
+            PostFxApi::color_ramp_palette_size,
+        )
+        .register_fn("set_color_ramp", PostFxApi::set_color_ramp)
+        .register_fn(
+            "adjust_color_ramp_palette_size",
+            PostFxApi::adjust_color_ramp_palette_size,
+        )
+        .register_fn("set_rain_glass", PostFxApi::set_rain_glass)
+        .register_fn(
+            "apply_rain_glass_preset",
+            PostFxApi::apply_rain_glass_preset,
+        )
+        .register_fn("set_rain_glass_bool", PostFxApi::set_rain_glass_bool)
+        .register_fn("set_rain_glass_int", PostFxApi::set_rain_glass_int)
+        .register_fn("set_rain_glass_float", PostFxApi::set_rain_glass_float)
+        .register_fn("set_rain_glass_debug", PostFxApi::set_rain_glass_debug)
+        .register_fn("set_rain_glass_compose", PostFxApi::set_rain_glass_compose)
+        .register_get("exists", PostFxItemRef::exists)
+        .register_get("index", PostFxItemRef::index)
+        .register_get("name", PostFxItemRef::name)
+        .register_get("active", PostFxItemRef::active)
+        .register_fn("inspect", PostFxItemRef::inspect);
 }
 
 fn item_map(index: usize, effect: PostFx2d) -> rhai::Dynamic {

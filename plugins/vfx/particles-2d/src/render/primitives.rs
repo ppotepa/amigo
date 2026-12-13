@@ -1,4 +1,4 @@
-use amigo_camera_optics_plugin::api::CameraOpticalResponse2d;
+use amigo_camera::CameraOpticalResponse2d;
 use amigo_render_api::{
     LightContributionKind2d, LightEmitterKind2d, LightSource2dCommon, LightSource2dCommonParams,
 };
@@ -55,16 +55,16 @@ pub fn particle_draw_command_to_render_primitive(
             }),
         material: ParticleMaterial2dPrimitive {
             lighting_mode: match command.material.lighting_mode {
-                amigo_light_2d_plugin::Material2dLightingMode::Unlit => {
+                amigo_material_api::Material2dLightingMode::Unlit => {
                     ParticleMaterialLightingMode2dPrimitive::Unlit
                 }
-                amigo_light_2d_plugin::Material2dLightingMode::DynamicLights => {
+                amigo_material_api::Material2dLightingMode::DynamicLights => {
                     ParticleMaterialLightingMode2dPrimitive::DynamicLights
                 }
-                amigo_light_2d_plugin::Material2dLightingMode::LightMapSampled => {
+                amigo_material_api::Material2dLightingMode::LightMapSampled => {
                     ParticleMaterialLightingMode2dPrimitive::LightMapSampled
                 }
-                amigo_light_2d_plugin::Material2dLightingMode::LightGroupSampled => {
+                amigo_material_api::Material2dLightingMode::LightGroupSampled => {
                     ParticleMaterialLightingMode2dPrimitive::LightGroupSampled
                 }
             },
@@ -76,10 +76,10 @@ pub fn particle_draw_command_to_render_primitive(
                     source: binding.source.clone(),
                     channel: binding.channel.clone(),
                     sample_strategy: match binding.sample_strategy {
-                        amigo_light_2d_plugin::LightSampleStrategy2d::Point => {
+                        amigo_material_api::LightSampleStrategy2d::Point => {
                             LightSampleStrategy2dPrimitive::Point
                         }
-                        amigo_light_2d_plugin::LightSampleStrategy2d::Line => {
+                        amigo_material_api::LightSampleStrategy2d::Line => {
                             LightSampleStrategy2dPrimitive::Line
                         }
                     },
@@ -87,13 +87,13 @@ pub fn particle_draw_command_to_render_primitive(
                     radius_px: binding.radius_px,
                     exposure: binding.exposure,
                     dark_policy: match binding.dark_policy {
-                        amigo_light_2d_plugin::LightReceiverDarkPolicy2d::Transparent => {
+                        amigo_material_api::LightReceiverDarkPolicy2d::Transparent => {
                             LightReceiverDarkPolicy2dPrimitive::Transparent
                         }
-                        amigo_light_2d_plugin::LightReceiverDarkPolicy2d::BaseColor => {
+                        amigo_material_api::LightReceiverDarkPolicy2d::BaseColor => {
                             LightReceiverDarkPolicy2dPrimitive::BaseColor
                         }
-                        amigo_light_2d_plugin::LightReceiverDarkPolicy2d::ShadowTint => {
+                        amigo_material_api::LightReceiverDarkPolicy2d::ShadowTint => {
                             LightReceiverDarkPolicy2dPrimitive::ShadowTint
                         }
                     },

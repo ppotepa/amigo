@@ -4,7 +4,7 @@
 //! from camera distance.  The implementation follows Loop's edge/vertex masks
 //! on smooth regions while preserving vertices touching a hard or boundary edge.
 
-use crate::{build_topology, face_normal, NprGeometry, NprVertex};
+use crate::{NprGeometry, NprVertex, build_topology, face_normal};
 use glam::Vec3;
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -211,11 +211,7 @@ fn subdivide_once(source: &NprGeometry, crease_cos: f32) -> NprGeometry {
 }
 
 fn ordered_edge(a: u32, b: u32) -> (u32, u32) {
-    if a < b {
-        (a, b)
-    } else {
-        (b, a)
-    }
+    if a < b { (a, b) } else { (b, a) }
 }
 
 fn opposite_vertex(triangle: [u32; 3], a: u32, b: u32) -> u32 {

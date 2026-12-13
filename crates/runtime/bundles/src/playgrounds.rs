@@ -274,31 +274,29 @@ impl PlaygroundCompanionService {
     }
     pub(crate) fn send_viewport_error(&self, id: &PlaygroundId, generation: u64, message: String) {
         eprintln!("playground: {message}");
-        if let Some(companion) = self.0.lock().unwrap().companions.get(id) {
-            if companion
+        if let Some(companion) = self.0.lock().unwrap().companions.get(id)
+            && companion
                 .outgoing
                 .try_send(PlaygroundEvent::Domain {
                     name: "viewport_failed".into(),
                     payload: serde_json::json!({"generation":generation,"message":message}),
                 })
                 .is_err()
-            {
-                companion.stop.store(true, Ordering::Release);
-            }
+        {
+            companion.stop.store(true, Ordering::Release);
         }
     }
     pub(crate) fn send_viewport_diagnostics(&self, id: &PlaygroundId, stats: serde_json::Value) {
-        if let Some(companion) = self.0.lock().unwrap().companions.get(id) {
-            if companion
+        if let Some(companion) = self.0.lock().unwrap().companions.get(id)
+            && companion
                 .outgoing
                 .try_send(PlaygroundEvent::Domain {
                     name: "viewport_diagnostics".into(),
                     payload: stats,
                 })
                 .is_err()
-            {
-                companion.stop.store(true, Ordering::Release);
-            }
+        {
+            companion.stop.store(true, Ordering::Release);
         }
     }
     pub fn enable(&self, executable: PathBuf) {
@@ -430,11 +428,11 @@ impl PlaygroundCompanionService {
             state.companions.remove(&id);
         }
         for descriptor in host.descriptors() {
-            if !state.companions.contains_key(&descriptor.id) {
-                if let Ok(events) = host.poll(&descriptor.id) {
-                    for event in events {
-                        publish_script_event(scripts, &event);
-                    }
+            if !state.companions.contains_key(&descriptor.id)
+                && let Ok(events) = host.poll(&descriptor.id)
+            {
+                for event in events {
+                    publish_script_event(scripts, &event);
                 }
             }
         }
@@ -592,6 +590,8 @@ fn accept_client(
     let config = tungstenite::protocol::WebSocketConfig::default()
         .max_message_size(Some(256 * 1024))
         .max_frame_size(Some(256 * 1024));
+    // The Err variant is fixed by tungstenite's `Callback` trait (ErrorResponse); it cannot be boxed.
+    #[allow(clippy::result_large_err)]
     let mut socket = tungstenite::accept_hdr_with_config(
         stream,
         |request: &Request, response: Response| {
@@ -721,6 +721,7 @@ pub fn dispatch_playground_client() -> Option<amigo_core::AmigoResult<()>> {
         let bootstrap =
             read_playground_client_bootstrap().map_err(amigo_core::AmigoError::Message)?;
         let assets = match bootstrap.client.as_str() {
+            #[cfg(feature = "npr")]
             "npr-playground" => amigo_npr_playground_plugin::playground_client_assets(),
             other => {
                 return Err(amigo_core::AmigoError::Message(format!(

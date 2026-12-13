@@ -53,3 +53,9 @@ Manifest-referenced documentation and tests must exist. A pipeline document is r
 ## Participation directory
 
 `src/participation/` is required by design for source/consumer plugins that explicitly model coverage, candidates, contributions, or target consumption. Tooling, bundle, adapter, and no-op plugins may omit it when those stages are not part of their contract. This conditional rule is why `plugin-check` does not impose the directory blindly on every plugin kind.
+
+## Related
+
+See ../feature-profiles.md for Cargo feature profiles, API crates and the architecture lint (including the allowed plugin-to-plugin edges), and ../component-metadata.md for component ownership.
+
+ADRs for engine features beyond the plugin graph (all Proposed): ../adr-save-load.md, ../adr-gamepad-input.md, ../adr-game-audio.md, ../adr-frame-profiling.md.

@@ -11,13 +11,13 @@ impl SessionApi {
     pub fn set_int(&mut self, key: &str, value: rhai::INT) -> bool {
         self.session
             .as_ref()
-            .is_some_and(|session| session.set_int(key, value as i64))
+            .is_some_and(|session| session.set_int(key, value))
     }
 
     pub fn set_float(&mut self, key: &str, value: rhai::FLOAT) -> bool {
         self.session
             .as_ref()
-            .is_some_and(|session| session.set_float(key, value as f64))
+            .is_some_and(|session| session.set_float(key, value))
     }
 
     pub fn set_bool(&mut self, key: &str, value: bool) -> bool {
@@ -63,14 +63,14 @@ impl SessionApi {
     pub fn add_int(&mut self, key: &str, delta: rhai::INT) -> rhai::INT {
         self.session
             .as_ref()
-            .map(|session| session.add_int(key, delta as i64) as rhai::INT)
+            .map(|session| session.add_int(key, delta) as rhai::INT)
             .unwrap_or_default()
     }
 
     pub fn add_float(&mut self, key: &str, delta: rhai::FLOAT) -> rhai::FLOAT {
         self.session
             .as_ref()
-            .map(|session| session.add_float(key, delta as f64) as rhai::FLOAT)
+            .map(|session| session.add_float(key, delta) as rhai::FLOAT)
             .unwrap_or_default()
     }
 

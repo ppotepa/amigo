@@ -57,6 +57,7 @@ impl EntitiesApi {
         )
     }
 
+    #[allow(clippy::too_many_arguments)]
     pub fn set_pose_3d(
         &mut self,
         entity_name: &str,
@@ -176,7 +177,7 @@ impl EntitiesApi {
             self.scene.as_ref(),
             entity_name,
             key,
-            ScenePropertyValue::Int(value as i64),
+            ScenePropertyValue::Int(value),
         )
     }
 
@@ -185,7 +186,7 @@ impl EntitiesApi {
             self.scene.as_ref(),
             entity_name,
             key,
-            ScenePropertyValue::Float(value as f64),
+            ScenePropertyValue::Float(value),
         )
     }
 
@@ -337,6 +338,7 @@ pub fn entity_position_3d(scene: Option<&Arc<SceneService>>, entity_name: &str) 
     position
 }
 
+#[allow(clippy::too_many_arguments)]
 pub fn set_entity_pose_3d(
     scene: Option<&Arc<SceneService>>,
     entity_name: &str,

@@ -4,17 +4,13 @@
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "kebab-case")]
+#[derive(Default)]
 pub enum StrokeTool {
     Pencil,
+    #[default]
     Fineliner,
     Nib,
     Brush,
-}
-
-impl Default for StrokeTool {
-    fn default() -> Self {
-        Self::Fineliner
-    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]

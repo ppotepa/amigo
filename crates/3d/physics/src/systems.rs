@@ -1,17 +1,20 @@
 use std::sync::Arc;
 
+use amigo_3d_material::{Material3dSceneCommand, material_3d_plugin_scene_command};
+use amigo_3d_mesh::{Mesh3dSceneCommand, mesh_3d_plugin_scene_command};
+use amigo_3d_text::{Text3dSceneCommand, text_3d_plugin_scene_command};
 use amigo_assets::AssetKey;
 use amigo_core::{AmigoError, AmigoResult};
 use amigo_math::{ColorRgba, Transform3, Vec3};
 use amigo_runtime::Runtime;
-use amigo_scene::{
-    BoxCollider3dSceneCommand, Material3dSceneCommand, Mesh3dSceneCommand, RigidBody3dSceneCommand,
-    SceneCommand, SceneCommandQueue, SceneService, Text3dSceneCommand,
-};
+use amigo_scene::{SceneCommand, SceneCommandQueue, SceneService};
 use glam::EulerRot;
 use rapier3d::prelude::*;
 
-use crate::{Physics3dSceneService, registry::Physics3dState};
+use crate::{
+    BoxCollider3dSceneCommand, Physics3dSceneService, RigidBody3dSceneCommand,
+    registry::Physics3dState,
+};
 
 fn required<T: Send + Sync + 'static>(runtime: &Runtime) -> AmigoResult<Arc<T>> {
     runtime.resolve::<T>().ok_or_else(|| {
@@ -283,17 +286,18 @@ fn submit_spawned_cube(
     index: u32,
 ) {
     let entity_name = format!("{}-{}", command.spawner.entity_prefix, index);
-    let mut transform = Transform3::default();
-    transform.translation = spawn_translation(command, index);
-    transform.rotation_euler = spawn_rotation(command, index);
-    transform.scale = command.spawner.spawn_scale;
+    let transform = Transform3 {
+        translation: spawn_translation(command, index),
+        rotation_euler: spawn_rotation(command, index),
+        scale: command.spawner.spawn_scale,
+    };
 
     scene_command_queue.submit(SceneCommand::SpawnNamedEntity {
         name: entity_name.clone(),
         transform: Some(transform),
     });
     scene_command_queue.submit(SceneCommand::Plugin {
-        command: amigo_scene::mesh_3d_plugin_scene_command(Mesh3dSceneCommand {
+        command: mesh_3d_plugin_scene_command(Mesh3dSceneCommand {
             source_mod: command.source_mod.clone(),
             entity_name: entity_name.clone(),
             mesh_asset: AssetKey::new(command.spawner.mesh.clone()),
@@ -301,7 +305,7 @@ fn submit_spawned_cube(
         }),
     });
     scene_command_queue.submit(SceneCommand::Plugin {
-        command: amigo_scene::material_3d_plugin_scene_command(Material3dSceneCommand {
+        command: material_3d_plugin_scene_command(Material3dSceneCommand {
             source_mod: command.source_mod.clone(),
             entity_name: entity_name.clone(),
             label: command.spawner.material_label.clone(),
@@ -311,7 +315,7 @@ fn submit_spawned_cube(
         }),
     });
     scene_command_queue.submit(SceneCommand::Plugin {
-        command: amigo_scene::rigid_body_3d_plugin_scene_command(
+        command: crate::rigid_body_3d_plugin_scene_command(
             RigidBody3dSceneCommand::new(
                 command.source_mod.clone(),
                 entity_name.clone(),
@@ -332,7 +336,7 @@ fn submit_spawned_cube(
         ),
     });
     scene_command_queue.submit(SceneCommand::Plugin {
-        command: amigo_scene::box_collider_3d_plugin_scene_command(BoxCollider3dSceneCommand::new(
+        command: crate::box_collider_3d_plugin_scene_command(BoxCollider3dSceneCommand::new(
             command.source_mod.clone(),
             entity_name,
             command.spawner.collider_size,
@@ -353,10 +357,12 @@ fn submit_spawn_counter(
         return;
     }
 
-    let mut transform = Transform3::default();
-    transform.translation = command.spawner.counter_position;
+    let transform = Transform3 {
+        translation: command.spawner.counter_position,
+        ..Transform3::default()
+    };
     scene_command_queue.submit(SceneCommand::Plugin {
-        command: amigo_scene::text_3d_plugin_scene_command(Text3dSceneCommand {
+        command: text_3d_plugin_scene_command(Text3dSceneCommand {
             source_mod: command.source_mod.clone(),
             entity_name: entity_name.clone(),
             content: format!("{}{}", command.spawner.counter_prefix, count),

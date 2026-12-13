@@ -352,10 +352,10 @@ fn validate_compiled_value(value: &Value) -> SceneDocumentResult<()> {
     let mut entity_ids = BTreeSet::new();
     if let Some(entities) = mapping_get(value, "entities").and_then(Value::as_sequence) {
         for entity in entities {
-            if let Some(id) = mapping_get(entity, "id").and_then(string_value) {
-                if !entity_ids.insert(id.to_owned()) {
-                    return Err(compile_error(format!("duplicate scene entity id `{id}`")));
-                }
+            if let Some(id) = mapping_get(entity, "id").and_then(string_value)
+                && !entity_ids.insert(id.to_owned())
+            {
+                return Err(compile_error(format!("duplicate scene entity id `{id}`")));
             }
         }
     }
@@ -372,10 +372,10 @@ fn reject_duplicate_ids(value: &Value, key: &str, label: &str) -> SceneDocumentR
     let mut ids = BTreeSet::new();
     if let Some(items) = mapping_get(value, key).and_then(Value::as_sequence) {
         for item in items {
-            if let Some(id) = mapping_get(item, "id").and_then(string_value) {
-                if !ids.insert(id.to_owned()) {
-                    return Err(compile_error(format!("duplicate {label} id `{id}`")));
-                }
+            if let Some(id) = mapping_get(item, "id").and_then(string_value)
+                && !ids.insert(id.to_owned())
+            {
+                return Err(compile_error(format!("duplicate {label} id `{id}`")));
             }
         }
     }

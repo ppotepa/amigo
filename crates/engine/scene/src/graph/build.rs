@@ -2,8 +2,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use crate::document::SceneComponentDocument as ComponentDocument;
 use crate::document::{
-    LightMap2dSourceRefDocument, PostFx2dDocument, SceneComponentDocument, SceneDocument,
-    SceneEntityDocument,
+    PostFx2dDocument, SceneComponentDocument, SceneDocument, SceneEntityDocument,
 };
 use crate::metadata_traits::MetadataTraitKind;
 use crate::{ComponentGraphProviderRegistry, ComponentSchemaRegistry};
@@ -293,7 +292,7 @@ fn build_semantic_scene_graph_with_services(
         );
 
         for (component_index, component) in entity.components.iter().enumerate() {
-            let component_traits = component_2d_traits(component);
+            let component_traits = component_2d_traits(component, graph_providers);
             let component_node = graph.add_child(
                 &components_parent,
                 SceneGraphNode::new(
@@ -356,10 +355,10 @@ fn entity_console_path(
     schemas: Option<&ComponentSchemaRegistry>,
     graph_providers: Option<&ComponentGraphProviderRegistry>,
 ) -> String {
-    if let Some(layer) = primary_render_layer(entity, schemas, graph_providers) {
-        if layer.contains('.') {
-            return format!("world.{layer}");
-        }
+    if let Some(layer) = primary_render_layer(entity, schemas, graph_providers)
+        && layer.contains('.')
+    {
+        return format!("world.{layer}");
     }
     if let Some(suffix) = entity.id.strip_prefix("beacon-") {
         return format!("world.lighting.beacon.{}", sanitize_console_segment(suffix));
@@ -379,20 +378,12 @@ fn primary_render_layer(
         .components
         .iter()
         .find_map(|component| match component {
-            _ if component.primary_render_layer().is_some() => {
-                component.primary_render_layer().map(str::to_owned)
-            }
             _ if component.plugin_payload().is_some() => {
-                let Some((component_type, payload)) = component.plugin_payload() else {
-                    return None;
-                };
+                let (component_type, payload) = component.plugin_payload()?;
                 let (Some(schemas), Some(graph_providers)) = (schemas, graph_providers) else {
                     return None;
                 };
-                let Some(payload) = schemas.parse_typed_plugin_payload(component_type, payload)
-                else {
-                    return None;
-                };
+                let payload = schemas.parse_typed_plugin_payload(component_type, payload)?;
                 let Ok(payload) = payload else {
                     return None;
                 };
@@ -448,127 +439,18 @@ fn add_component_references(
     graph_providers: Option<&ComponentGraphProviderRegistry>,
 ) {
     match component {
-        ComponentDocument::CameraFollow2d { target, .. } => {
-            add_scene_object_ref(
-                graph,
-                component_node,
-                "target",
-                SceneReferenceKind::FollowsSceneObject,
-                target,
-                scene_objects,
-                "missing_camera_follow_target",
-            );
-        }
-        ComponentDocument::Parallax2d { camera, .. } => {
-            add_scene_object_ref(
-                graph,
-                component_node,
-                "camera",
-                SceneReferenceKind::UsesCameraObject,
-                camera,
-                scene_objects,
-                "missing_parallax_camera",
-            );
-        }
-        ComponentDocument::TileMapMarker2d { tilemap_entity, .. } => {
-            if let Some(tilemap_entity) = tilemap_entity {
-                add_scene_object_ref(
-                    graph,
-                    component_node,
-                    "tilemap_entity",
-                    SceneReferenceKind::UsesTileMapObject,
-                    tilemap_entity,
-                    scene_objects,
-                    "missing_tilemap_marker_target",
-                );
-            }
-        }
-        ComponentDocument::LightMap2dSource {
-            source, channels, ..
+        ComponentDocument::TileMapMarker2d {
+            tilemap_entity: Some(tilemap_entity),
+            ..
         } => {
-            match source {
-                LightMap2dSourceRefDocument::LayeredImage2d { entity } => {
-                    add_scene_object_ref(
-                        graph,
-                        component_node.clone(),
-                        "source.entity",
-                        SceneReferenceKind::LightMapSourceObject,
-                        entity,
-                        scene_objects,
-                        "missing_lightmap_source_entity",
-                    );
-                }
-            }
-
-            for channel in channels {
-                for layer in &channel.layers {
-                    add_external_ref(
-                        graph,
-                        component_node.clone(),
-                        "channels.layers",
-                        SceneReferenceKind::UsesImagePart,
-                        SceneReferenceTargetKind::ImagePart,
-                        layer,
-                        false,
-                    );
-                }
-            }
-        }
-        ComponentDocument::ScriptComponent { script, .. } => {
-            add_external_ref(
+            add_scene_object_ref(
                 graph,
                 component_node,
-                "script",
-                SceneReferenceKind::UsesScript,
-                SceneReferenceTargetKind::Script,
-                script,
-                true,
-            );
-        }
-        ComponentDocument::Mesh3d { mesh } => {
-            add_external_ref(
-                graph,
-                component_node,
-                "mesh",
-                SceneReferenceKind::UsesMesh,
-                SceneReferenceTargetKind::Mesh,
-                mesh,
-                true,
-            );
-        }
-        ComponentDocument::Material3d { source, albedo, .. } => {
-            if let Some(source) = source {
-                add_external_ref(
-                    graph,
-                    component_node.clone(),
-                    "source",
-                    SceneReferenceKind::UsesMaterial,
-                    SceneReferenceTargetKind::Material,
-                    source,
-                    false,
-                );
-            }
-            if let Some(albedo) = albedo {
-                add_external_ref(
-                    graph,
-                    component_node,
-                    "albedo",
-                    SceneReferenceKind::UsesAsset,
-                    SceneReferenceTargetKind::Asset,
-                    albedo,
-                    false,
-                );
-            }
-        }
-        ComponentDocument::Text3d { font, .. } => {
-            add_external_ref(
-                graph,
-                component_node,
-                "font",
-                SceneReferenceKind::UsesFont,
-                SceneReferenceTargetKind::Font,
-                font,
-                true,
+                "tilemap_entity",
+                SceneReferenceKind::UsesTileMapObject,
+                tilemap_entity,
+                scene_objects,
+                "missing_tilemap_marker_target",
             );
         }
         _ if component.plugin_payload().is_some() => {
@@ -620,6 +502,7 @@ fn add_scene_object_ref(
     );
 }
 
+#[allow(clippy::too_many_arguments)]
 fn add_resolved_or_missing_ref(
     graph: &mut SemanticSceneGraph,
     from: SceneGraphNodeId,
@@ -652,26 +535,6 @@ fn add_resolved_or_missing_ref(
             Some(from),
         ));
     }
-}
-
-fn add_external_ref(
-    graph: &mut SemanticSceneGraph,
-    from: SceneGraphNodeId,
-    port: &str,
-    kind: SceneReferenceKind,
-    target_kind: SceneReferenceTargetKind,
-    raw_target: &str,
-    required: bool,
-) {
-    graph.add_reference(SceneReferenceEdge::new(
-        from,
-        port,
-        kind,
-        target_kind,
-        raw_target,
-        required,
-        None,
-    ));
 }
 
 fn node_id(prefix: &str, raw: &str) -> String {

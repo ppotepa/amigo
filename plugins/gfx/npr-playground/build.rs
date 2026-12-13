@@ -9,9 +9,17 @@ fn client_assets(dist: &Path) -> Vec<(String, PathBuf)> {
         for entry in fs::read_dir(directory).expect("read frontend dist directory") {
             let entry = entry.expect("read frontend dist entry");
             let path = entry.path();
-            if entry.file_type().expect("inspect frontend dist entry").is_dir() {
+            if entry
+                .file_type()
+                .expect("inspect frontend dist entry")
+                .is_dir()
+            {
                 collect(dist, &path, assets);
-            } else if entry.file_type().expect("inspect frontend dist entry").is_file() {
+            } else if entry
+                .file_type()
+                .expect("inspect frontend dist entry")
+                .is_file()
+            {
                 let relative = path
                     .strip_prefix(dist)
                     .expect("frontend asset stays inside dist")

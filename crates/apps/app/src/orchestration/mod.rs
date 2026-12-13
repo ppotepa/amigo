@@ -18,16 +18,16 @@ pub(crate) fn request_asset_reload(
     priority: AssetLoadPriority,
     dev_console_state: &DevConsoleState,
 ) {
-    match amigo_devtools::commands::request_asset_reload(asset_catalog, asset_key, priority) {
-        amigo_devtools::ConsoleCommandResult::Ok(message)
-        | amigo_devtools::ConsoleCommandResult::Error(message) => {
-            dev_console_state.write_line(message);
-        }
-        amigo_devtools::ConsoleCommandResult::Unknown(raw) => {
-            dev_console_state.write_line(format!("unknown command: {raw}"));
-        }
-        amigo_devtools::ConsoleCommandResult::Silent => {}
+    let asset_key = AssetKey::new(asset_key);
+    if asset_catalog.manifest(&asset_key).is_none() {
+        dev_console_state.write_line(format!(
+            "cannot reload unknown asset `{}`",
+            asset_key.as_str()
+        ));
+        return;
     }
+    asset_catalog.request_reload(AssetLoadRequest::new(asset_key.clone(), priority));
+    dev_console_state.write_line(format!("queued asset reload for `{}`", asset_key.as_str()));
 }
 
 const MAX_PLACEHOLDER_BRIDGE_PASSES: usize = 16;

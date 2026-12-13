@@ -1,12 +1,11 @@
 use amigo_render_api::{
-    LayeredImage2dPrimitive, LayeredImageBlendMode2dPrimitive,
-    LayeredImageLayerOverride2dPrimitive, LayeredImageViewportFit2dPrimitive, RenderPrimitive2d,
-    Renderable2dCommon, Renderable2dItem, Renderable2dKind, VisualMaps2dPrimitive,
+    LayeredImage2dPrimitive, LayeredImageBlendMode2d, LayeredImageBlendMode2dPrimitive,
+    LayeredImageLayerOverride2dPrimitive, LayeredImageViewportFit2d,
+    LayeredImageViewportFit2dPrimitive, RenderPrimitive2d, Renderable2dCommon, Renderable2dItem,
+    Renderable2dKind, VisualMaps2dPrimitive,
 };
 
-use crate::layered_image::{
-    LayeredImageBlendMode2d, LayeredImageDrawCommand, LayeredImageViewportFit2d,
-};
+use crate::layered_image::LayeredImageDrawCommand;
 
 fn blend_mode(mode: LayeredImageBlendMode2d) -> LayeredImageBlendMode2dPrimitive {
     match mode {
@@ -27,7 +26,9 @@ fn viewport_fit(mode: LayeredImageViewportFit2d) -> LayeredImageViewportFit2dPri
     }
 }
 
-fn visual_maps_to_primitive(maps: &amigo_scene::VisualMaps2dSceneCommand) -> VisualMaps2dPrimitive {
+fn visual_maps_to_primitive(
+    maps: &amigo_material_api::VisualMaps2dSceneCommand,
+) -> VisualMaps2dPrimitive {
     VisualMaps2dPrimitive {
         normal: maps.normal.clone(),
         wetness: maps.wetness.clone(),

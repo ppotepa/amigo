@@ -1,10 +1,11 @@
 use amigo_2d_composition::RenderDepthMode2d;
 use amigo_core::{AmigoError, AmigoResult};
-use amigo_editor_api::{EditorRuntimeApplyOutcome, EditorRuntimeApplyRequest};
+use amigo_editor_api::{
+    EditorRuntimeApplyOutcome, EditorRuntimeApplyProviderRegistry, EditorRuntimeApplyRequest,
+};
 use amigo_editor_authoring::AuthoringRuntimeBinding;
 use amigo_runtime::Runtime;
 
-use crate::IngameEditorRuntimeApplyProviderRegistry;
 use crate::state::{EditorPropertyValue, IngameEditorState};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -180,7 +181,7 @@ fn apply_runtime_property_provider(
     target: &AuthoringRuntimeBinding,
     value: EditorPropertyValue,
 ) -> AmigoResult<ApplyResult> {
-    let Some(registry) = runtime.resolve::<IngameEditorRuntimeApplyProviderRegistry>() else {
+    let Some(registry) = runtime.resolve::<EditorRuntimeApplyProviderRegistry>() else {
         return Ok(ApplyResult::Unsupported);
     };
     let Some(value) = editor_property_value_to_yaml(value) else {

@@ -1,7 +1,8 @@
+use crate::Text3dSceneCommand;
 use amigo_assets::AssetKey;
 use amigo_core::AmigoResult;
 use amigo_runtime::Runtime;
-use amigo_scene::{SceneCommand, Text3dSceneCommand};
+use amigo_scene::SceneCommand;
 use amigo_scripting_api::{RuntimeScriptCommandHandler, ScriptCommand};
 
 pub struct Text3dScriptCommandContext<'a> {
@@ -23,7 +24,7 @@ pub fn handle_text3d_script_command(
         ("spawn", [source_mod, entity_name, content, font_key, size]) => {
             match size.parse::<f32>() {
                 Ok(size) => Text3dScriptCommandOutcome::Submit(SceneCommand::Plugin {
-                    command: amigo_scene::text_3d_plugin_scene_command(Text3dSceneCommand::new(
+                    command: crate::text_3d_plugin_scene_command(Text3dSceneCommand::new(
                         source_mod.clone(),
                         entity_name.clone(),
                         content.clone(),
@@ -38,7 +39,7 @@ pub fn handle_text3d_script_command(
         }
         ("spawn", [entity_name, content, font_key, size]) => match size.parse::<f32>() {
             Ok(size) => Text3dScriptCommandOutcome::Submit(SceneCommand::Plugin {
-                command: amigo_scene::text_3d_plugin_scene_command(Text3dSceneCommand::new(
+                command: crate::text_3d_plugin_scene_command(Text3dSceneCommand::new(
                     ctx.selected_mod.to_owned(),
                     entity_name.clone(),
                     content.clone(),

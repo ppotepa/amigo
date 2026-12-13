@@ -905,8 +905,8 @@ Walidacje skrócone w tabelach:
 - `N`: `rtk cargo check -p amigo-render-npr`, potem wskazany test domenowy.
 - `P`: po zielonym N, `rtk cargo check -p amigo-npr-playground-plugin`, potem
   `rtk cargo test -p amigo-npr-playground-plugin --test control_tests`.
-- `G`: po zielonym N, `rtk cargo check -p amigo-render-api`, następnie
-  `rtk cargo check -p amigo-render-wgpu` i wskazany test WGPU.
+- `G`: po zielonym N, `rtk cargo check -p amigo-render-wgpu-npr` (i `-p amigo-render-wgpu`, jeśli
+  zmieniono punkt rozszerzenia) oraz wskazany test WGPU.
 - `D`: `rtk git diff --check` dla zmienionej dokumentacji.
 
 ### 17.1. Fundamenty i geometria
@@ -949,10 +949,10 @@ Walidacje skrócone w tabelach:
 | MODIFY `plugins/gfx/npr-playground/playground-client/src/App.svelte` | Sekcje polityki ruchu i powierzchni, metadane i readiness | Svelte check/test, typed intents i lifecycle | Bez logiki rendererowej w UI |
 | MODIFY `mods/npr-playground/scenes/drawing-studio/scene.rhai` | Zdarzenie nowego wariantu i ewentualne akcje debug przez controls | P; testy sceny | Bez prywatnego dostępu do serwisu renderującego |
 | MODIFY `mods/npr-playground/scenes/cube/scene.rhai` | Te same dostępne akcje wspólnego panelu | P; testy sceny | Zachować Polygonal dla autorskiego cube |
-| READ `crates/engine/render-api/src/npr.rs` | `NprDrawCommand`: ocena, czy gotowy packet nadal wystarcza | `rtk cargo check -p amigo-render-api` tylko jeśli kontrakt zmieniony | Bez dodawania historii domenowej do backendu |
+| READ `crates/engine/render-npr/src/packet_commands.rs` | `NprDrawCommand`: ocena, czy gotowy packet nadal wystarcza | `rtk cargo check -p amigo-render-npr` tylko jeśli kontrakt zmieniony | Bez dodawania historii domenowej do backendu |
 | READ `crates/runtime/bundles/src/render_extractor_bridges/world_3d.rs` | Bridge NPR: powinien nadal kopiować wynik | Check owner bundle dopiero jeśli plik wymaga modyfikacji | Bez domenowych heurystyk |
-| MODIFY `crates/engine/render-wgpu/src/renderer/npr.rs` | Tylko wykonanie nowych atrybutów materiału/debug, gdy packet tego wymaga | G; testy shaderów i limitów | Bez wyboru krzywizny, śladów, seeda |
-| MODIFY `crates/engine/render-wgpu/src/renderer/service/render/world.rs` | `render_npr_commands`: zgodne occludery i ograniczony upload nowych packetów | G; offscreen test | Zachować globalne passy i zwykły MeshDrawCommand |
+| MODIFY `crates/engine/render-wgpu-npr/src/npr.rs` | Tylko wykonanie nowych atrybutów materiału/debug, gdy packet tego wymaga | G; testy shaderów i limitów | Bez wyboru krzywizny, śladów, seeda |
+| MODIFY `crates/engine/render-wgpu-npr/src/npr/world_pass.rs`, `extension.rs` | `WgpuNprWorldPass`: zgodne occludery i ograniczony upload nowych packetów | G; offscreen test | Zachować globalne passy i zwykły MeshDrawCommand |
 
 Nie ma obecnie uzasadnienia do zmiany hosta w `crates/apps/app/src/main.rs`
 ani przebudowy FrameGraph. App pojawia się niżej wyłącznie jako właściciel

@@ -189,33 +189,6 @@ pub fn queue_ui_disable(command_queue: Option<&Arc<ScriptCommandQueue>>, path: &
     true
 }
 
-pub fn queue_sprite_spawn(
-    launch_selection: Option<&Arc<LaunchSelection>>,
-    command_queue: Option<&Arc<ScriptCommandQueue>>,
-    entity_name: &str,
-    texture_key: &str,
-    width: rhai::INT,
-    height: rhai::INT,
-) -> bool {
-    let Some(root_mod) = launch_selection.map(|selection| selection.selected_mod().to_owned())
-    else {
-        return false;
-    };
-
-    queue_placeholder_command(
-        command_queue,
-        "2d.sprite",
-        "spawn",
-        vec![
-            root_mod,
-            entity_name.to_owned(),
-            texture_key.to_owned(),
-            width.to_string(),
-            height.to_string(),
-        ],
-    )
-}
-
 pub fn queue_text2d_spawn(
     launch_selection: Option<&Arc<LaunchSelection>>,
     command_queue: Option<&Arc<ScriptCommandQueue>>,
@@ -569,9 +542,17 @@ pub fn queue_mesh3d_animation(
     speed: f32,
     looped: bool,
 ) -> bool {
-    queue_placeholder_command(command_queue, "3d.mesh", "play_animation", vec![
-        entity_name.to_owned(), clip.to_owned(), speed.to_string(), looped.to_string(),
-    ])
+    queue_placeholder_command(
+        command_queue,
+        "3d.mesh",
+        "play_animation",
+        vec![
+            entity_name.to_owned(),
+            clip.to_owned(),
+            speed.to_string(),
+            looped.to_string(),
+        ],
+    )
 }
 
 pub fn queue_mesh3d_sampled_animation(
@@ -582,10 +563,18 @@ pub fn queue_mesh3d_sampled_animation(
     looped: bool,
     sample_fps: f32,
 ) -> bool {
-    queue_placeholder_command(command_queue, "3d.mesh", "play_animation", vec![
-        entity_name.to_owned(), clip.to_owned(), speed.to_string(), looped.to_string(),
-        sample_fps.to_string(),
-    ])
+    queue_placeholder_command(
+        command_queue,
+        "3d.mesh",
+        "play_animation",
+        vec![
+            entity_name.to_owned(),
+            clip.to_owned(),
+            speed.to_string(),
+            looped.to_string(),
+            sample_fps.to_string(),
+        ],
+    )
 }
 
 pub fn queue_material3d_bind(

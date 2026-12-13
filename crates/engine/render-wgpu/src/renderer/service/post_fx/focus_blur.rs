@@ -13,8 +13,25 @@ use crate::renderer::service::{WgpuFrameRenderRequest, WgpuSceneRenderer};
 use crate::renderer::world_2d::append_tinted_textured_sprite_vertices;
 use crate::renderer::{TextureBlendMode, TextureUvRect, TextureVertex, Viewport};
 
+use super::executor::effect_executor;
+
+pub(super) struct FocusBlurExecutor;
+
+effect_executor!(
+    FocusBlurExecutor,
+    crate::renderer::service::POST_FX_EXECUTOR_FOCUS_BLUR,
+    into_focus_blur,
+    |renderer, ctx, effect| execute_focus_blur(
+        renderer,
+        ctx.request,
+        effect,
+        ctx.input_view,
+        ctx.output
+    )
+);
+
 #[repr(C)]
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, bytemuck::Pod, bytemuck::Zeroable)]
 struct FocusBlurUniform {
     focus: [f32; 4],
     optics: [f32; 4],
@@ -62,6 +79,7 @@ pub(crate) fn execute_focus_blur(
     )
 }
 
+#[allow(clippy::too_many_arguments)]
 fn execute_focus_blur_scaled(
     renderer: &mut WgpuSceneRenderer,
     request: &WgpuFrameRenderRequest<'_>,
@@ -211,7 +229,7 @@ pub(crate) fn execute_focus_blur_with_depth_source(
                 return renderer.copy_offscreen_to_offscreen(output, input_view);
             };
             let Some((_depth_texture, depth_view)) =
-                render_depth_map_texture(renderer, request, output, &depth_command)
+                render_depth_map_texture(renderer, request, output, depth_command)
             else {
                 renderer.record_frame_diagnostic(
                     "postfx.focus_blur.depth_map_texture_missing",
@@ -319,7 +337,7 @@ pub(crate) fn execute_focus_blur_with_depth_source(
     uniforms.depth_override[3] = if has_highlight_source { 1.0 } else { 0.0 };
     let uniform_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
         label: Some("amigo-focus-blur-uniform-buffer"),
-        contents: bytes_of(&uniforms),
+        contents: bytemuck::bytes_of(&uniforms),
         usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
     });
     let uniform_bind_group = device.create_bind_group(&wgpu::BindGroupDescriptor {
@@ -333,7 +351,7 @@ pub(crate) fn execute_focus_blur_with_depth_source(
     let vertices = fullscreen_vertices();
     let vertex_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
         label: Some("amigo-focus-blur-vertex-buffer"),
-        contents: bytes_of_slice(&vertices),
+        contents: bytemuck::cast_slice(&vertices),
         usage: wgpu::BufferUsages::VERTEX,
     });
 
@@ -379,7 +397,7 @@ fn resolve_depth_map_command<'a>(
         return None;
     }
 
-    request.world_2d.depth_maps.into_iter().find(|command| {
+    request.world_2d.depth_maps.iter().find(|command| {
         command.id == depth_map
             || command.owner_entity == depth_map
             || command.asset.as_str() == depth_map
@@ -447,7 +465,7 @@ fn render_depth_map_texture(
     );
     let vertex_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
         label: Some("amigo-focus-blur-depth-map-vertex-buffer"),
-        contents: bytes_of_slice(&vertices),
+        contents: bytemuck::cast_slice(&vertices),
         usage: wgpu::BufferUsages::VERTEX,
     });
     let clear = if command.white_is_near { 0.0 } else { 1.0 };
@@ -638,16 +656,6 @@ fn fullscreen_vertices() -> [TextureVertex; 6] {
     ]
 }
 
-fn bytes_of<T>(value: &T) -> &[u8] {
-    unsafe {
-        std::slice::from_raw_parts((value as *const T) as *const u8, std::mem::size_of::<T>())
-    }
-}
-
-fn bytes_of_slice<T>(slice: &[T]) -> &[u8] {
-    unsafe { std::slice::from_raw_parts(slice.as_ptr() as *const u8, std::mem::size_of_val(slice)) }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -721,5 +729,19 @@ mod tests {
         assert_eq!(focus_blur_sample_budget(64, 0.35), 24);
         assert_eq!(focus_blur_sample_budget(20, 0.5), 20);
         assert_eq!(focus_blur_sample_budget(64, 1.0), 64);
+    }
+}
+
+#[cfg(test)]
+mod gpu_layout_tests {
+    use super::*;
+
+    #[test]
+    fn gpu_struct_sizes_are_stable() {
+        assert_eq!(
+            std::mem::size_of::<FocusBlurUniform>(),
+            112,
+            "FocusBlurUniform"
+        );
     }
 }

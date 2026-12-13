@@ -1,8 +1,6 @@
 //! Authored scene document schema and loading helpers.
 //! This module owns the YAML-facing data model that scene hydration consumes.
 
-/// Behavior-related authored document fragments.
-mod behavior;
 /// Camera-authored document fragments.
 mod camera;
 /// Scope/domain scene authoring compiler.
@@ -38,7 +36,6 @@ pub use amigo_material_api::{
     Material2dDocument, Material2dLightingDocument, Material2dOpticalDocument,
     Material2dOpticalModeDocument,
 };
-pub use behavior::*;
 pub use camera::*;
 pub use compiler::*;
 pub use components::*;

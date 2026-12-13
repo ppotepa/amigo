@@ -21,8 +21,6 @@ entities:
     name: playground-sidescroller-camera
     components:
       - type: Camera2D
-      - type: CameraFollow2D
-        target: playground-sidescroller-player
   - id: tilemap
     name: playground-sidescroller-tilemap
     components:
@@ -41,23 +39,6 @@ entities:
         tilemap_entity: playground-sidescroller-tilemap
         symbol: "P"
         offset: { x: 0.0, y: 8.0 }
-      - type: KinematicBody2D
-        velocity: { x: 0.0, y: 0.0 }
-        gravity_scale: 1.0
-        terminal_velocity: 720.0
-      - type: AabbCollider2D
-        size: { x: 20.0, y: 30.0 }
-        offset: { x: 0.0, y: 1.0 }
-        layer: player
-        mask: [world, trigger]
-      - type: MotionController2D
-        max_speed: 180.0
-        acceleration: 900.0
-        deceleration: 1200.0
-        air_acceleration: 500.0
-        gravity: 900.0
-        jump_velocity: -360.0
-        terminal_velocity: 720.0
   - id: coin
     name: playground-sidescroller-coin
     components:
@@ -67,11 +48,6 @@ entities:
         animation:
           fps: 10.0
           looping: true
-      - type: Trigger2D
-        size: { x: 16.0, y: 16.0 }
-        layer: trigger
-        mask: [player]
-        event: coin.collected
 "#####,
     )
     .expect("sidescroller scene should parse");
@@ -82,40 +58,16 @@ entities:
     assert!(
         plan.commands
             .iter()
-            .all(|command| plugin_payload::<crate::TileMap2dSceneCommand>(command).is_none())
+            .all(|command| !matches!(command, SceneCommand::Plugin { command } if command.command_type == "amigo.gfx.tilemap-2d.scene-command.TileMap2d"))
     );
-    assert!(plan.commands.iter().any(|command| {
-        plugin_payload::<crate::KinematicBody2dSceneCommand>(command)
-            .is_some_and(|command| command.entity_name == "playground-sidescroller-player")
-    }));
-    assert!(plan.commands.iter().any(|command| {
-        plugin_payload::<crate::AabbCollider2dSceneCommand>(command)
-            .is_some_and(|command| command.entity_name == "playground-sidescroller-player")
-    }));
-    assert!(plan.commands.iter().any(|command| {
-        plugin_payload::<crate::MotionController2dSceneCommand>(command)
-            .is_some_and(|command| command.entity_name == "playground-sidescroller-player")
-    }));
     assert!(plan.commands.iter().any(|command| {
         plugin_payload::<crate::TileMapMarker2dSceneCommand>(command).is_some_and(|command| {
             command.entity_name == "playground-sidescroller-player" && command.symbol == "P"
         })
     }));
-    assert!(plan.commands.iter().any(|command| {
-        plugin_payload::<crate::CameraFollow2dSceneCommand>(command).is_some_and(|command| {
-            command.entity_name == "playground-sidescroller-camera"
-                && command.target == "playground-sidescroller-player"
-        })
-    }));
-    assert!(plan.commands.iter().any(|command| {
-        plugin_payload::<crate::Trigger2dSceneCommand>(command).is_some_and(|command| {
-            command.entity_name == "playground-sidescroller-coin"
-                && command.event.as_deref() == Some("coin.collected")
-        })
-    }));
     assert!(
         plan.commands
             .iter()
-            .all(|command| plugin_payload::<crate::Sprite2dSceneCommand>(command).is_none())
+            .all(|command| !matches!(command, SceneCommand::Plugin { command } if command.command_type == "amigo.gfx.sprite-2d.scene-command.Sprite2D"))
     );
 }

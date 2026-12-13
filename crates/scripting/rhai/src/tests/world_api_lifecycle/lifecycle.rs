@@ -13,7 +13,6 @@ fn call_update_does_not_rerun_top_level_script_body() {
         None,
         None,
         None,
-        None,
     );
 
     runtime
@@ -47,7 +46,6 @@ fn unload_removes_script_from_registry() {
     scene.spawn("playground-2d-square");
     let runtime = RhaiScriptRuntime::new(
         Some(scene.clone()),
-        None,
         None,
         None,
         None,
@@ -114,7 +112,6 @@ fn can_reexecute_source_after_unload() {
         None,
         None,
         None,
-        None,
     );
 
     runtime
@@ -164,7 +161,6 @@ fn can_reexecute_source_after_unload() {
 fn lifecycle_hooks_can_use_world_time_and_dev_domains() {
     let console_queue = Arc::new(DevConsoleQueue::default());
     let runtime = RhaiScriptRuntime::new(
-        None,
         None,
         None,
         None,
@@ -244,7 +240,6 @@ fn lifecycle_hooks_can_use_world_time_and_dev_domains() {
 fn can_call_named_event_pipeline_handler_function() {
     let console_queue = Arc::new(DevConsoleQueue::default());
     let runtime = RhaiScriptRuntime::new(
-        None,
         None,
         None,
         None,

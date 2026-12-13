@@ -7,6 +7,7 @@ license.workspace = true
 authors.workspace = true
 
 [dependencies]
+amigo-console-api.workspace = true
 amigo-editor-api.workspace = true
 amigo-audio-output.workspace = true
 amigo-2d-composition.workspace = true

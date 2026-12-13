@@ -23,7 +23,7 @@ pub fn can_handle_layered_image_scene_command(command: &SceneCommand) -> bool {
     matches!(
         command,
         SceneCommand::Plugin { command }
-            if command.command_type == amigo_scene::LAYERED_IMAGE_2D_PLUGIN_SCENE_COMMAND_TYPE
+            if command.command_type == crate::LAYERED_IMAGE_2D_PLUGIN_SCENE_COMMAND_TYPE
     )
 }
 
@@ -33,10 +33,10 @@ pub fn handle_layered_image_scene_command(
 ) -> AmigoResult<LayeredImageSceneCommandOutcome> {
     match command {
         SceneCommand::Plugin { command }
-            if command.command_type == amigo_scene::LAYERED_IMAGE_2D_PLUGIN_SCENE_COMMAND_TYPE =>
+            if command.command_type == crate::LAYERED_IMAGE_2D_PLUGIN_SCENE_COMMAND_TYPE =>
         {
             let command = command
-                .payload_as::<amigo_scene::LayeredImage2dSceneCommand>()
+                .payload_as::<crate::LayeredImage2dSceneCommand>()
                 .ok_or_else(|| {
                     AmigoError::Message(
                         "layered image plugin scene command payload type mismatch".to_owned(),

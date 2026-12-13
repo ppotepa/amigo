@@ -1,5 +1,5 @@
 use amigo_editor_authoring::{AuthoringNode, AuthoringNodeKind, AuthoringSceneGraph};
-use amigo_scene::{BoundsPolicy, ComponentRegistry, default_component_registry};
+use amigo_scene::{BoundsPolicy, ComponentRegistry};
 use serde_yaml::Value;
 
 use crate::state::EditorRect;
@@ -26,16 +26,6 @@ pub struct PickCandidate {
     pub component_type: Option<String>,
     pub bounds: EditorRect,
     pub order: f32,
-}
-
-#[allow(dead_code)]
-pub fn topmost_candidate_at(
-    graph: &AuthoringSceneGraph,
-    logical_x: f32,
-    logical_y: f32,
-) -> Option<PickCandidate> {
-    let registry = default_component_registry();
-    topmost_candidate_at_with_registry(graph, &registry, logical_x, logical_y)
 }
 
 pub fn topmost_candidate_at_with_registry(
@@ -65,12 +55,6 @@ pub fn collect_pick_candidates(
     collect_pick_candidates_in_nodes(&graph.nodes, graph, provider, out);
 }
 
-#[allow(dead_code)]
-pub fn bounds_for_node(graph: &AuthoringSceneGraph, node_id: &str) -> Option<EditorRect> {
-    let registry = default_component_registry();
-    bounds_for_node_with_registry(graph, &registry, node_id)
-}
-
 pub fn bounds_for_node_with_registry(
     graph: &AuthoringSceneGraph,
     registry: &ComponentRegistry,
@@ -79,18 +63,6 @@ pub fn bounds_for_node_with_registry(
     let provider = DescriptorBoundsProvider { registry };
     find_node_by_id(&graph.nodes, node_id)
         .and_then(|node| bounds_for_authoring_node(node, graph, &provider))
-}
-#[allow(dead_code)]
-pub fn pick_candidate_for_node_id(
-    graph: &AuthoringSceneGraph,
-    node_id: &str,
-) -> Option<PickCandidate> {
-    let registry = default_component_registry();
-    let provider = DescriptorBoundsProvider {
-        registry: &registry,
-    };
-    let node = find_node_by_id(&graph.nodes, node_id)?;
-    pick_candidate_for_node(node, graph, &provider)
 }
 
 fn collect_pick_candidates_in_nodes(

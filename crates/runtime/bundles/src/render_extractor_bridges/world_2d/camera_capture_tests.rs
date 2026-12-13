@@ -1,8 +1,8 @@
-use amigo_camera_core_plugin::api::CameraDepthMotion2d;
-use amigo_camera_optics_plugin::api::{
+use amigo_camera::{
     CameraOpticalCandidate2d, CameraOpticalCandidateStatus2d, CameraOpticalCoverage2d,
     CameraOpticalResponse2d,
 };
+use amigo_camera_core_plugin::api::CameraDepthMotion2d;
 use amigo_render_wgpu::WgpuRenderFramePacket;
 use amigo_runtime::RuntimeBuilder;
 
@@ -288,19 +288,17 @@ fn camera_capture_input_uses_role_aware_candidate_targets() {
 #[test]
 fn camera_capture_input_sets_wetness_from_active_wet_reflections_mask() {
     let mut packet = WgpuRenderFramePacket::default();
-    packet.set_post_fx_stacks(vec![amigo_composite_plugin::ScopedPostFx2dStack::new(
+    packet.set_post_fx_stacks(vec![amigo_render_api::ScopedPostFx2dStack::new(
         "scene.weather",
-        amigo_composite_plugin::PostFxScope2d::Frame,
-        vec![amigo_composite_plugin::PostFx2dInstance::new(
+        amigo_render_api::PostFxScope2d::Frame,
+        vec![amigo_render_api::PostFx2dInstance::new(
             "wetness",
-            amigo_render_api::post_fx_wet_reflections(
-                amigo_composite_plugin::PostFxWetReflections2d {
-                    enabled: true,
-                    reflection_mask: "rotten-club/layered-images/neon-alley/reflection_mask.png"
-                        .to_owned(),
-                    ..Default::default()
-                },
-            ),
+            amigo_render_api::post_fx_wet_reflections(amigo_render_api::PostFxWetReflections2d {
+                enabled: true,
+                reflection_mask: "rotten-club/layered-images/neon-alley/reflection_mask.png"
+                    .to_owned(),
+                ..Default::default()
+            }),
         )],
     )]);
 
@@ -330,22 +328,20 @@ fn camera_capture_input_sets_wetness_from_active_wet_reflections_mask() {
 #[test]
 fn camera_capture_input_sets_normal_from_wet_reflections_noise_normal() {
     let mut packet = WgpuRenderFramePacket::default();
-    packet.set_post_fx_stacks(vec![amigo_composite_plugin::ScopedPostFx2dStack::new(
+    packet.set_post_fx_stacks(vec![amigo_render_api::ScopedPostFx2dStack::new(
         "scene.weather",
-        amigo_composite_plugin::PostFxScope2d::Frame,
-        vec![amigo_composite_plugin::PostFx2dInstance::new(
+        amigo_render_api::PostFxScope2d::Frame,
+        vec![amigo_render_api::PostFx2dInstance::new(
             "wetness",
-            amigo_render_api::post_fx_wet_reflections(
-                amigo_composite_plugin::PostFxWetReflections2d {
-                    enabled: true,
-                    reflection_mask: "rotten-club/layered-images/neon-alley/reflection_mask.png"
-                        .to_owned(),
-                    noise_normal: Some(
-                        "rotten-club/layered-images/neon-alley/rain-normal.png".to_owned(),
-                    ),
-                    ..Default::default()
-                },
-            ),
+            amigo_render_api::post_fx_wet_reflections(amigo_render_api::PostFxWetReflections2d {
+                enabled: true,
+                reflection_mask: "rotten-club/layered-images/neon-alley/reflection_mask.png"
+                    .to_owned(),
+                noise_normal: Some(
+                    "rotten-club/layered-images/neon-alley/rain-normal.png".to_owned(),
+                ),
+                ..Default::default()
+            }),
         )],
     )]);
 
@@ -375,12 +371,12 @@ fn camera_capture_input_sets_normal_from_wet_reflections_noise_normal() {
 #[test]
 fn camera_capture_input_sets_motion_from_active_shutter_blur() {
     let mut packet = WgpuRenderFramePacket::default();
-    packet.set_post_fx_stacks(vec![amigo_composite_plugin::ScopedPostFx2dStack::new(
+    packet.set_post_fx_stacks(vec![amigo_render_api::ScopedPostFx2dStack::new(
         "camera.main",
-        amigo_composite_plugin::PostFxScope2d::Frame,
-        vec![amigo_composite_plugin::PostFx2dInstance::new(
+        amigo_render_api::PostFxScope2d::Frame,
+        vec![amigo_render_api::PostFx2dInstance::new(
             "motion",
-            amigo_render_api::post_fx_shutter_blur(amigo_composite_plugin::ShutterBlur2d {
+            amigo_render_api::post_fx_shutter_blur(amigo_render_api::ShutterBlur2d {
                 exposure_seconds: 1.0 / 48.0,
                 opacity: 0.8,
                 shutter_angle: 180.0,

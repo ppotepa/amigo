@@ -1,7 +1,5 @@
+use amigo_camera::{MotionShutterCoverage2d, MotionShutterResponse2d, MotionShutterSource2d};
 use amigo_plugin_api::CandidateStatus;
-use amigo_shutter_motion_plugin::api::{
-    MotionShutterCoverage2d, MotionShutterResponse2d, MotionShutterSource2d,
-};
 use amigo_shutter_motion_plugin::runtime::resolve_motion_shutter_candidate_2d;
 
 #[test]

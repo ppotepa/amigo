@@ -19,7 +19,7 @@ pub(super) fn update_camera_2d_capture(
         (settings, camera_motion)
     } else {
         (
-            amigo_camera_core_plugin::CameraQualityProfile2d::default().settings(),
+            amigo_camera_profiles_plugin::api::CameraQualityProfile2d::default().settings(),
             amigo_camera_core_plugin::api::CameraDepthMotion2d::default(),
         )
     };
@@ -53,7 +53,7 @@ pub(super) fn update_camera_2d_capture(
 
 fn build_visual_source_flags_2d(
     packet: &WgpuRenderFramePacket,
-    quality_settings: amigo_camera_core_plugin::CameraQualitySettings2d,
+    quality_settings: amigo_camera_profiles_plugin::api::CameraQualitySettings2d,
 ) -> amigo_render_wgpu::WgpuVisualSourceFlags2d {
     let capture = packet.camera_capture_input_2d();
     let camera_debug_view = packet
@@ -115,7 +115,7 @@ fn is_produced(
 pub(super) fn build_camera_capture_input(
     runtime: &Runtime,
     packet: &WgpuRenderFramePacket,
-    camera_optical_candidates: &[amigo_camera_optics_plugin::api::CameraOpticalCandidate2d],
+    camera_optical_candidates: &[amigo_camera::CameraOpticalCandidate2d],
     depth_space: amigo_2d_spatial::DepthSpace2d,
     camera_motion: amigo_camera_core_plugin::api::CameraDepthMotion2d,
 ) -> amigo_render_api::CameraCaptureInput2d {
@@ -214,7 +214,7 @@ pub(super) fn build_camera_capture_input(
 
 fn targets_scene_highlight_buffer(
     runtime: &Runtime,
-    camera_optical_candidates: &[amigo_camera_optics_plugin::api::CameraOpticalCandidate2d],
+    camera_optical_candidates: &[amigo_camera::CameraOpticalCandidate2d],
 ) -> bool {
     amigo_camera_optics_plugin::render::targets_scene_highlight_buffer(
         has_visual_map(
@@ -227,7 +227,7 @@ fn targets_scene_highlight_buffer(
 
 fn targets_scene_emissive_buffer(
     runtime: &Runtime,
-    camera_optical_candidates: &[amigo_camera_optics_plugin::api::CameraOpticalCandidate2d],
+    camera_optical_candidates: &[amigo_camera::CameraOpticalCandidate2d],
 ) -> bool {
     amigo_camera_optics_plugin::render::targets_scene_emissive_buffer(
         has_visual_map(runtime, amigo_render_api::VisualSourceKind2d::SceneEmissive),
@@ -276,7 +276,7 @@ fn has_visual_map(runtime: &Runtime, kind: amigo_render_api::VisualSourceKind2d)
 }
 
 fn visual_map_for_kind(
-    maps: Option<&amigo_scene::VisualMaps2dSceneCommand>,
+    maps: Option<&amigo_material_api::VisualMaps2dSceneCommand>,
     kind: amigo_render_api::VisualSourceKind2d,
 ) -> Option<&amigo_assets::AssetKey> {
     let maps = maps?;
@@ -293,7 +293,7 @@ fn visual_map_for_kind(
     }
 }
 
-fn wetness_normal_source(stacks: &[amigo_composite_plugin::ScopedPostFx2dStack]) -> Option<&str> {
+fn wetness_normal_source(stacks: &[amigo_render_api::ScopedPostFx2dStack]) -> Option<&str> {
     stacks
         .iter()
         .flat_map(|stack| stack.effects.iter())
@@ -304,12 +304,12 @@ fn wetness_normal_source(stacks: &[amigo_composite_plugin::ScopedPostFx2dStack])
                     .noise_normal
                     .as_deref()
                     .is_some_and(|path| !path.trim().is_empty()))
-            .then(|| wet.noise_normal.as_deref())
+            .then_some(wet.noise_normal.as_deref())
             .flatten()
         })
 }
 
-fn wetness_mask_source(stacks: &[amigo_composite_plugin::ScopedPostFx2dStack]) -> Option<&str> {
+fn wetness_mask_source(stacks: &[amigo_render_api::ScopedPostFx2dStack]) -> Option<&str> {
     stacks
         .iter()
         .flat_map(|stack| stack.effects.iter())
@@ -320,7 +320,7 @@ fn wetness_mask_source(stacks: &[amigo_composite_plugin::ScopedPostFx2dStack]) -
         })
 }
 
-fn motion_source(stacks: &[amigo_composite_plugin::ScopedPostFx2dStack]) -> Option<&'static str> {
+fn motion_source(stacks: &[amigo_render_api::ScopedPostFx2dStack]) -> Option<&'static str> {
     stacks
         .iter()
         .flat_map(|stack| stack.effects.iter())

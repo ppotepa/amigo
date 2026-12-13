@@ -1,5 +1,5 @@
 use amigo_assets::{AssetBrowserEntryState, AssetCatalog, AssetSourceId};
-use amigo_npr_playground_plugin::{NprPlaygroundRenderService, NprPlaygroundState, state::MODELS};
+use amigo_npr_playground_plugin::{NprPlaygroundRenderService, NprPlaygroundState};
 use amigo_npr_playground_plugin::{
     asset_browser::register_models,
     scene::NprPlaygroundSceneDocument,
@@ -181,7 +181,14 @@ fn construction_authoring_renders_a_transient_preview_without_serializing_it() {
 #[test]
 fn pause_step_and_extract_do_not_advance_state() {
     let state = NprPlaygroundState::default();
-    state.settings.lock().unwrap().objects.get_mut("cube").unwrap().rotating = true;
+    state
+        .settings
+        .lock()
+        .unwrap()
+        .objects
+        .get_mut("cube")
+        .unwrap()
+        .rotating = true;
     state.settings.lock().unwrap().paused = true;
     let before = state.snapshot().objects["cube"].rotation;
     state.tick(0.5);
@@ -309,7 +316,10 @@ fn drawing_studio_scene_starts_with_one_static_model() {
     let state = Arc::new(NprPlaygroundState::default());
     let service = amigo_npr_playground_plugin::playground::NprPlaygroundService::new(state.clone());
     service
-        .open_scene(&root, std::path::Path::new("scenes/drawing-studio/npr.scene.yml"))
+        .open_scene(
+            &root,
+            std::path::Path::new("scenes/drawing-studio/npr.scene.yml"),
+        )
         .unwrap();
     assert_eq!(state.snapshot().objects.len(), 1);
     assert_eq!(state.snapshot().selected, "cube");
@@ -445,8 +455,7 @@ fn asset_browser_models_are_ready_and_route_add_and_replace_to_npr_state() {
     );
 
     let state = Arc::new(NprPlaygroundState::default());
-    *state.settings.lock().unwrap() =
-        amigo_npr_playground_plugin::state::Settings::empty_scene();
+    *state.settings.lock().unwrap() = amigo_npr_playground_plugin::state::Settings::empty_scene();
     let service = amigo_npr_playground_plugin::playground::NprPlaygroundService::new(state.clone());
     service
         .dispatch_intent(
@@ -590,4 +599,3 @@ fn scene_component_requires_a_sidecar_reference_and_rejects_inline_settings() {
             .is_err()
     );
 }
-

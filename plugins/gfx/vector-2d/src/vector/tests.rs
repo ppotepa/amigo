@@ -3,17 +3,22 @@ use super::model::{
     VectorShape2dDrawCommand, VectorShapeKind2d, VectorStyle2d, VectorViewportFit2d,
 };
 use super::plugin::Vector2dPlugin;
+use crate::scene::{
+    VectorShape2dSceneCommand, VectorShapeKind2dSceneCommand, VectorStyle2dSceneCommand,
+};
 use crate::VectorSceneService;
-use amigo_camera_optics_plugin::scene::CameraOpticalResponse2dSceneCommand;
+use amigo_camera::{CameraOpticalResponse2dSceneCommand, RenderContributions2dSceneCommand};
+use amigo_material_api::{
+    Material2dLightingSceneCommand, Material2dOpticalModeSceneCommand,
+    Material2dOpticalSceneCommand, Material2dSceneCommand,
+};
 use amigo_math::{ColorRgba, Transform2, Transform3, Vec2, Vec3};
 use amigo_render_api::{render_contribution_roles as roles, RenderContributionSet};
 use amigo_runtime::RuntimeBuilder;
 use amigo_scene::{
     ComponentGraphProviderRegistry, ComponentHydratorRegistry, ComponentMetadataProviderRegistry,
-    ComponentSchemaRegistry, Material2dLightingSceneCommand, Material2dOpticalModeSceneCommand,
-    Material2dOpticalSceneCommand, Material2dSceneCommand, RenderContributions2dSceneCommand,
-    RuntimeSceneCommandHandlerRegistry, SceneCommand, SceneEvent, SceneEventQueue, SceneService,
-    VectorShape2dSceneCommand, VectorShapeKind2dSceneCommand, VectorStyle2dSceneCommand,
+    ComponentSchemaRegistry, RuntimeSceneCommandHandlerRegistry, SceneCommand, SceneEvent,
+    SceneEventQueue, SceneService,
 };
 
 #[test]
@@ -370,7 +375,7 @@ fn queues_vector_shape_scene_command_with_material_and_render_contributions() {
 
 #[test]
 fn can_handle_vector_scene_command() {
-    let command = SceneCommand::plugin(amigo_scene::vector_shape_2d_plugin_scene_command(
+    let command = SceneCommand::plugin(crate::vector_plugin_scene_command(
         VectorShape2dSceneCommand {
             source_mod: "test-mod".to_owned(),
             entity_name: "test-shape".to_owned(),
@@ -399,7 +404,7 @@ fn handles_vector_scene_command_and_publishes_event() {
     let scene_service = SceneService::default();
     let vector_scene_service = VectorSceneService::default();
     let scene_event_queue = SceneEventQueue::default();
-    let command = SceneCommand::plugin(amigo_scene::vector_shape_2d_plugin_scene_command(
+    let command = SceneCommand::plugin(crate::vector_plugin_scene_command(
         VectorShape2dSceneCommand {
             source_mod: "test-mod".to_owned(),
             entity_name: "test-shape".to_owned(),

@@ -5,17 +5,18 @@ use std::sync::Arc;
 use amigo_assets::{AssetCatalog, AssetKey, AssetSourceKind, PreparedAsset, PreparedAssetKind};
 use amigo_math::{Transform2, Vec2};
 use amigo_runtime_control::{ControlValue, RuntimeControlService};
-use amigo_scene::{
-    layered_image_2d_plugin_scene_command, SceneCommand, SceneEntityId, SceneEvent,
-    SceneEventQueue, SceneService,
+use amigo_scene::{SceneCommand, SceneEntityId, SceneEvent, SceneEventQueue, SceneService};
+
+use amigo_render_api::{
+    infer_layered_image_asset_from_prepared, LayeredImageBlendMode2d, LayeredImageViewportFit2d,
 };
 
 use super::{
     can_handle_layered_image_scene_command, handle_layered_image_scene_command,
-    infer_layered_image_asset_from_prepared, LayeredImageBlendMode2d, LayeredImageDrawCommand,
-    LayeredImageInstance, LayeredImageSceneCommandContext, LayeredImageSceneService,
-    LayeredImageViewportFit2d,
+    LayeredImageDrawCommand, LayeredImageInstance, LayeredImageSceneCommandContext,
+    LayeredImageSceneService,
 };
+use crate::layered_image_2d_plugin_scene_command;
 
 fn test_prepared_layered_image() -> PreparedAsset {
     PreparedAsset {
@@ -106,13 +107,13 @@ fn scene_service_updates_base_opacity() {
 #[test]
 fn can_handle_layered_image_scene_command_returns_true_for_layered_image_command() {
     let command = SceneCommand::plugin(layered_image_2d_plugin_scene_command(
-        amigo_scene::LayeredImage2dSceneCommand {
+        crate::LayeredImage2dSceneCommand {
             source_mod: "test-mod".to_owned(),
             entity_name: "background".to_owned(),
             asset: AssetKey::new("test-mod/layered-images/test-scene"),
             size: Vec2::new(1280.0, 720.0),
             base_opacity: 1.0,
-            viewport_fit: amigo_scene::LayeredImageViewportFit2dSceneCommand::Fixed,
+            viewport_fit: amigo_2d_spatial::LayeredImageViewportFit2dSceneCommand::Fixed,
             visual_maps: None,
             layer_overrides: Vec::new(),
             render_layer: "background.city".to_owned(),
@@ -130,13 +131,13 @@ fn handle_layered_image_scene_command_queues_image_and_publishes_event() {
     let layered_image_scene_service = LayeredImageSceneService::default();
     let scene_event_queue = SceneEventQueue::default();
     let command = SceneCommand::plugin(layered_image_2d_plugin_scene_command(
-        amigo_scene::LayeredImage2dSceneCommand {
+        crate::LayeredImage2dSceneCommand {
             source_mod: "test-mod".to_owned(),
             entity_name: "background".to_owned(),
             asset: AssetKey::new("test-mod/layered-images/test-scene"),
             size: Vec2::new(1280.0, 720.0),
             base_opacity: 1.0,
-            viewport_fit: amigo_scene::LayeredImageViewportFit2dSceneCommand::Fixed,
+            viewport_fit: amigo_2d_spatial::LayeredImageViewportFit2dSceneCommand::Fixed,
             visual_maps: None,
             layer_overrides: Vec::new(),
             render_layer: "background.city".to_owned(),

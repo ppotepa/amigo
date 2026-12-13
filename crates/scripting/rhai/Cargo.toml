@@ -6,20 +6,17 @@ rust-version.workspace = true
 license.workspace = true
 authors.workspace = true
 
+[features]
+default = []
+playground = ["dep:amigo-playground-api"]
+editor = ["dep:amigo-panels"]
+
 [dependencies]
-amigo-playground-api.workspace = true
+amigo-playground-api = { workspace = true, optional = true }
 serde_json.workspace = true
-amigo-panels.workspace = true
+amigo-panels = { workspace = true, optional = true }
 amigo-2d-physics.workspace = true
-amigo-particles-2d-plugin.workspace = true
-amigo-composite-plugin.workspace = true
-amigo-light-2d-plugin.workspace = true
-amigo-shutter-motion-plugin.workspace = true
-amigo-sprite-2d-plugin.workspace = true
-amigo-vector-2d-plugin.workspace = true
 amigo-assets.workspace = true
-amigo-camera-core-plugin.workspace = true
-amigo-focus-depth-plugin.workspace = true
 amigo-core.workspace = true
 amigo-editor-api.workspace = true
 amigo-fx.workspace = true
@@ -34,6 +31,7 @@ amigo-runtime.workspace = true
 amigo-runtime-control.workspace = true
 amigo-scene.workspace = true
 amigo-scripting-api.workspace = true
+amigo-scripting-rhai-api.workspace = true
 amigo-session.workspace = true
 amigo-state.workspace = true
 amigo-ui.workspace = true

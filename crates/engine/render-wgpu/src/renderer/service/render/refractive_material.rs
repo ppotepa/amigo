@@ -1,12 +1,12 @@
 use super::material_candidates::WgpuMaterialCandidate2d;
 use super::offscreen_ops::{append_fullscreen_texture_vertices, compatible_offscreen_target};
 use super::*;
-use amigo_material_api::{Material2d, MaterialCandidateDecision2d, MaterialCandidateStatus2d};
+use amigo_material_api::{MaterialCandidateDecision2d, MaterialCandidateStatus2d};
 use amigo_render_api::RenderAssetSource;
 use wgpu::util::DeviceExt;
 
 #[repr(C)]
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, bytemuck::Pod, bytemuck::Zeroable)]
 struct RefractiveMaterialUniform {
     resolution: [f32; 2],
     transmission: f32,
@@ -132,7 +132,7 @@ pub(super) fn execute_refractive_material_2d(
     });
     let uniform_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
         label: Some("amigo-refractive-material-uniform-buffer"),
-        contents: bytes_of(&uniform),
+        contents: bytemuck::bytes_of(&uniform),
         usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
     });
     let uniform_bind_group = device.create_bind_group(&wgpu::BindGroupDescriptor {
@@ -147,7 +147,7 @@ pub(super) fn execute_refractive_material_2d(
     append_fullscreen_texture_vertices(&mut vertices);
     let vertex_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
         label: Some("amigo-refractive-material-vertex-buffer"),
-        contents: texture_vertices_as_bytes(&vertices),
+        contents: bytemuck::cast_slice(&vertices),
         usage: wgpu::BufferUsages::VERTEX,
     });
 
@@ -238,7 +238,7 @@ fn aggregate_uniform(
     let material = candidates
         .last()
         .map(|candidate| candidate.common.material)
-        .unwrap_or_else(Material2d::default);
+        .unwrap_or_default();
     RefractiveMaterialUniform {
         resolution: [target.width as f32, target.height as f32],
         transmission: material.optical.transmission,
@@ -377,19 +377,14 @@ fn refractive_material_summary(
     lines.join("\n")
 }
 
-fn bytes_of<T>(value: &T) -> &[u8] {
-    unsafe {
-        std::slice::from_raw_parts((value as *const T).cast::<u8>(), std::mem::size_of::<T>())
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
     use amigo_assets::AssetKey;
     use amigo_camera::CameraOpticalResponse2d;
     use amigo_material_api::{
-        Material2dOptical, Material2dOpticalMode, MaterialCandidate2dCommon, MaterialCoverageKind2d,
+        Material2d, Material2dOptical, Material2dOpticalMode, MaterialCandidate2dCommon,
+        MaterialCoverageKind2d,
     };
     use amigo_math::Transform2;
 
@@ -629,5 +624,19 @@ mod tests {
             ..Default::default()
         }
         .normalized()
+    }
+}
+
+#[cfg(test)]
+mod gpu_layout_tests {
+    use super::*;
+
+    #[test]
+    fn gpu_struct_sizes_are_stable() {
+        assert_eq!(
+            std::mem::size_of::<RefractiveMaterialUniform>(),
+            40,
+            "RefractiveMaterialUniform"
+        );
     }
 }

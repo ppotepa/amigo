@@ -139,9 +139,11 @@ fn source_scalar_draft_preserves_yaml_semantics_and_can_be_discarded() {
         yaml_pointer: "/seed".to_owned(),
         expected: serde_yaml::from_str("5134274").unwrap(),
     };
-    assert!(integer
-        .patch_for(&state::EditorPropertyValue::Number(2.0))
-        .is_none());
+    assert!(
+        integer
+            .patch_for(&state::EditorPropertyValue::Number(2.0))
+            .is_none()
+    );
 
     let state = IngameEditorState::new(true);
     state.stage_source_scalar_patch(patch);
@@ -158,8 +160,68 @@ fn source_scalar_draft_preserves_yaml_semantics_and_can_be_discarded() {
     assert!(!state.snapshot().has_pending_source_patch);
 }
 
+fn sized_test_component_descriptor() -> amigo_scene::ComponentTypeDescriptor {
+    use amigo_scene::{
+        BoundsPolicy, ComponentDomain, EditorControlKind, EditorPropertyEditorKind,
+        EditorPropertyValueKind, MetadataTraitKind, TransformPolicy,
+    };
+
+    amigo_scene::entity_component_descriptor(
+        "SizedTestComponent2D",
+        "SizedTestComponent2D",
+        "Sized Test Component 2D",
+        &[ComponentDomain::EditorOnly],
+        &[
+            MetadataTraitKind::HasBounds2D,
+            MetadataTraitKind::GenericEditable,
+        ],
+        &[
+            amigo_scene::editor_property!(
+                "size",
+                "Size",
+                EditorPropertyValueKind::Vec2,
+                EditorPropertyEditorKind::Vec2,
+                MetadataTraitKind::HasBounds2D,
+                "bounds2.size"
+            ),
+            amigo_scene::editor_property!(
+                "offset",
+                "Offset",
+                EditorPropertyValueKind::Vec2,
+                EditorPropertyEditorKind::Vec2,
+                MetadataTraitKind::HasBounds2D,
+                "bounds2.offset"
+            ),
+        ],
+        &[],
+        TransformPolicy::None,
+        BoundsPolicy::ComponentBounds2D { field: "size" },
+        &[EditorControlKind::Rect2D],
+        &[],
+    )
+}
+
+struct SizedTestComponentMetadataProvider;
+
+impl amigo_scene::ComponentMetadataProvider for SizedTestComponentMetadataProvider {
+    fn provider_id(&self) -> &'static str {
+        "amigo.editor-ingame.tests.sized-component"
+    }
+
+    fn register_component_metadata(&self, registry: &mut amigo_scene::ComponentRegistry) {
+        registry
+            .try_insert(sized_test_component_descriptor())
+            .expect("duplicate SizedTestComponent2D component metadata");
+    }
+}
+
 fn test_runtime() -> amigo_runtime::Runtime {
-    amigo_runtime::RuntimeBuilder::default().build()
+    let providers = amigo_scene::ComponentMetadataProviderRegistry::default();
+    providers.register(SizedTestComponentMetadataProvider);
+    amigo_runtime::RuntimeBuilder::default()
+        .with_service(providers)
+        .expect("component metadata provider registry service")
+        .build()
 }
 
 fn find_overlay_text<'a>(node: &'a amigo_overlay_api::UiOverlayNode, id: &str) -> Option<&'a str> {
@@ -171,27 +233,6 @@ fn find_overlay_text<'a>(node: &'a amigo_overlay_api::UiOverlayNode, id: &str) -
     node.children
         .iter()
         .find_map(|child| find_overlay_text(child, id))
-}
-
-fn find_overlay_node<'a>(
-    node: &'a amigo_overlay_api::UiOverlayNode,
-    id: &str,
-) -> Option<&'a amigo_overlay_api::UiOverlayNode> {
-    if node.id.as_deref() == Some(id) {
-        return Some(node);
-    }
-    node.children
-        .iter()
-        .find_map(|child| find_overlay_node(child, id))
-}
-
-fn collect_overlay_ids(node: &amigo_overlay_api::UiOverlayNode, ids: &mut Vec<String>) {
-    if let Some(id) = &node.id {
-        ids.push(id.clone());
-    }
-    for child in &node.children {
-        collect_overlay_ids(child, ids);
-    }
 }
 
 #[test]
@@ -214,13 +255,13 @@ transform2:
         amigo_editor_authoring::AuthoringNodeKind::Component,
         "/entities/0/components/0",
         r#"
-type: Bounds2D
+type: SizedTestComponent2D
 size: { x: 320.0, y: 180.0 }
 z_index: 2.0
 "#,
         amigo_editor_authoring::AuthoringNodeSemantic {
             owner_entity_name: Some("background".to_owned()),
-            component_type: Some("Bounds2D".to_owned()),
+            component_type: Some("SizedTestComponent2D".to_owned()),
             ..Default::default()
         },
     );
@@ -262,12 +303,12 @@ transform2:
         amigo_editor_authoring::AuthoringNodeKind::Component,
         "/entities/0/components/0",
         r#"
-type: Bounds2D
+type: SizedTestComponent2D
 size: { x: 200.0, y: 100.0 }
 "#,
         amigo_editor_authoring::AuthoringNodeSemantic {
             owner_entity_name: Some("rain-near".to_owned()),
-            component_type: Some("Bounds2D".to_owned()),
+            component_type: Some("SizedTestComponent2D".to_owned()),
             ..Default::default()
         },
     );
@@ -316,7 +357,8 @@ opacity: 0.8
         children: Vec::new(),
     };
 
-    let panel = crate::properties::build_panel_with_overrides(&node, |_| None);
+    let panel =
+        crate::properties::build_panel_with_overrides_for_runtime(&test_runtime(), &node, |_| None);
 
     assert!(
         panel
@@ -334,7 +376,7 @@ opacity: 0.8
 fn component_uses_owner_entity_from_semantic_context() {
     let value: serde_yaml::Value = serde_yaml::from_str(
         r#"
-type: Bounds2D
+type: SizedTestComponent2D
 size: { x: 320.0, y: 180.0 }
 "#,
     )
@@ -347,7 +389,7 @@ size: { x: 320.0, y: 180.0 }
 
     let node = amigo_editor_authoring::AuthoringNode {
         id: "component-node".to_owned(),
-        label: "component: Bounds2D".to_owned(),
+        label: "component: SizedTestComponent2D".to_owned(),
         kind: amigo_editor_authoring::AuthoringNodeKind::Component,
         origin: amigo_editor_authoring::AuthoringNodeOrigin::UseRef,
         source_file: "entities/background.yml".into(),
@@ -359,7 +401,9 @@ size: { x: 320.0, y: 180.0 }
         children: Vec::new(),
     };
 
-    let panel = crate::properties::build_panel_with_overrides(&node, |_| None);
+    let runtime = test_runtime();
+    let panel =
+        crate::properties::build_panel_with_overrides_for_runtime(&runtime, &node, |_| None);
 
     assert!(
         panel
@@ -705,7 +749,7 @@ fn render_stack_collects_entities_by_render_layer() {
         children: vec![component],
     };
     let graph = test_graph(vec![layer, entity]);
-    let layers = crate::overlay::collect_render_stack(&graph);
+    let layers = crate::overlay::tree::collect_render_stack(&graph);
     assert_eq!(layers.len(), 1);
     assert_eq!(layers[0].id, "midground");
     assert_eq!(layers[0].entities.len(), 1);
@@ -862,13 +906,13 @@ fn tree_visibility_respects_collapse_but_filter_forces_matching_descendants_visi
     let mut collapsed = std::collections::BTreeSet::new();
     collapsed.insert("parent".to_owned());
 
-    assert!(crate::overlay::is_tree_node_visible(
+    assert!(crate::overlay::tree::is_tree_node_visible(
         &graph, "parent", "", &collapsed
     ));
-    assert!(!crate::overlay::is_tree_node_visible(
+    assert!(!crate::overlay::tree::is_tree_node_visible(
         &graph, "child", "", &collapsed
     ));
-    assert!(crate::overlay::is_tree_node_visible(
+    assert!(crate::overlay::tree::is_tree_node_visible(
         &graph, "child", "rain", &collapsed
     ));
 }
@@ -966,7 +1010,7 @@ fn tree_filter_matches_light_semantic_fields() {
         source_files: vec!["scene.yml".into()],
         nodes: vec![light],
     };
-    assert!(crate::overlay::is_tree_node_visible(
+    assert!(crate::overlay::tree::is_tree_node_visible(
         &graph,
         "light",
         "skyline",
@@ -1055,10 +1099,8 @@ fn unsupported_and_readonly_properties_have_no_hit_target() {
         true,
         binding,
     );
-    assert!(!crate::overlay::property_has_editable_hit_target(
-        &unsupported
-    ));
-    assert!(!crate::overlay::property_has_editable_hit_target(&readonly));
+    assert!(!crate::overlay::properties::property_has_editable_hit_target(&unsupported));
+    assert!(!crate::overlay::properties::property_has_editable_hit_target(&readonly));
 }
 
 #[test]
@@ -1088,19 +1130,7 @@ fn only_supported_generic_editors_have_hit_targets() {
         false,
         binding,
     );
-    assert!(crate::overlay::property_has_editable_hit_target(&number));
-    assert!(!crate::overlay::property_has_editable_hit_target(&text));
-    assert!(!crate::overlay::property_has_editable_hit_target(&asset));
-}
-
-#[test]
-fn bounds_2d_uses_descriptor_policy_without_component_exception() {
-    let registry = amigo_scene::default_component_registry();
-    let descriptor = registry
-        .descriptor_by_type_name("Bounds2D")
-        .expect("Bounds2D descriptor");
-    assert!(matches!(
-        descriptor.bounds_policy,
-        amigo_scene::BoundsPolicy::ComponentBounds2D { field: "size" }
-    ));
+    assert!(crate::overlay::properties::property_has_editable_hit_target(&number));
+    assert!(!crate::overlay::properties::property_has_editable_hit_target(&text));
+    assert!(!crate::overlay::properties::property_has_editable_hit_target(&asset));
 }

@@ -180,9 +180,14 @@ fn slow_consumers_get_latest_frame_and_idle_does_not_render() {
         let permit = queue.acquire().unwrap();
         let frame = PlaygroundViewportFrame {
             header: PlaygroundFrameHeader {
-                sequence: permit.sequence, generation: permit.generation, revision: 0,
-                size: [1, 1], format: PlaygroundPixelFormat::Rgba8Srgb,
-                mode: PlaygroundViewportMode::Jpeg, input_id: 0, stages: Default::default(),
+                sequence: permit.sequence,
+                generation: permit.generation,
+                revision: 0,
+                size: [1, 1],
+                format: PlaygroundPixelFormat::Rgba8Srgb,
+                mode: PlaygroundViewportMode::Jpeg,
+                input_id: 0,
+                stages: Default::default(),
             },
             payload: vec![],
         };
@@ -194,7 +199,13 @@ fn slow_consumers_get_latest_frame_and_idle_does_not_render() {
     assert!(queue.take_latest().is_none());
     let reserved = queue.acquire().unwrap();
     assert!(queue.acquire().is_none());
-    let mut ack = PlaygroundFrameAck { sequence: 2, generation: 1, presented: true, decode_ms: 0.0, present_ms: 0.0 };
+    let mut ack = PlaygroundFrameAck {
+        sequence: 2,
+        generation: 1,
+        presented: true,
+        decode_ms: 0.0,
+        present_ms: 0.0,
+    };
     assert!(!queue.acknowledge(&ack));
     ack.generation = 0;
     queue.set_generation(1);
@@ -237,14 +248,28 @@ fn delayed_host_wakeups_preserve_cadence_without_catchup_bursts() {
 fn obsolete_production_and_unpublished_ack_cannot_consume_new_generation_credits() {
     let queue = Arc::new(PlaygroundFrameQueue::default());
     let old = queue.acquire().unwrap();
-    let ack = PlaygroundFrameAck { sequence: old.sequence, generation: old.generation, presented: true, decode_ms: 0.0, present_ms: 0.0 };
+    let ack = PlaygroundFrameAck {
+        sequence: old.sequence,
+        generation: old.generation,
+        presented: true,
+        decode_ms: 0.0,
+        present_ms: 0.0,
+    };
     assert!(!queue.acknowledge(&ack));
     queue.set_generation(7);
-    old.publish(PlaygroundViewportFrame { header: PlaygroundFrameHeader {
-        sequence: ack.sequence, generation: ack.generation, revision: 0, size: [1, 1],
-        format: PlaygroundPixelFormat::Rgba8Srgb, mode: PlaygroundViewportMode::Jpeg,
-        input_id: 0, stages: Default::default(),
-    }, payload: vec![0] });
+    old.publish(PlaygroundViewportFrame {
+        header: PlaygroundFrameHeader {
+            sequence: ack.sequence,
+            generation: ack.generation,
+            revision: 0,
+            size: [1, 1],
+            format: PlaygroundPixelFormat::Rgba8Srgb,
+            mode: PlaygroundViewportMode::Jpeg,
+            input_id: 0,
+            stages: Default::default(),
+        },
+        payload: vec![0],
+    });
     assert!(!queue.produced());
     assert!(queue.take_latest().is_none());
     let first = queue.acquire().unwrap();

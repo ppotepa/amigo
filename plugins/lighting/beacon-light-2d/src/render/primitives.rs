@@ -33,16 +33,16 @@ pub fn beacon_draw_command_to_render_primitive(
         distance_m: command.distance_m,
         z_depth: command.z_depth,
         viewport_fit: match command.viewport_fit {
-            amigo_scene::LayeredImageViewportFit2dSceneCommand::Fixed => {
+            amigo_2d_spatial::LayeredImageViewportFit2dSceneCommand::Fixed => {
                 LayeredImageViewportFit2dPrimitive::Fixed
             }
-            amigo_scene::LayeredImageViewportFit2dSceneCommand::Stretch => {
+            amigo_2d_spatial::LayeredImageViewportFit2dSceneCommand::Stretch => {
                 LayeredImageViewportFit2dPrimitive::Stretch
             }
-            amigo_scene::LayeredImageViewportFit2dSceneCommand::Contain => {
+            amigo_2d_spatial::LayeredImageViewportFit2dSceneCommand::Contain => {
                 LayeredImageViewportFit2dPrimitive::Contain
             }
-            amigo_scene::LayeredImageViewportFit2dSceneCommand::Cover => {
+            amigo_2d_spatial::LayeredImageViewportFit2dSceneCommand::Cover => {
                 LayeredImageViewportFit2dPrimitive::Cover
             }
         },

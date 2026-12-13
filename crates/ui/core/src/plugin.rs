@@ -13,18 +13,27 @@ impl RuntimePlugin for UiPlugin {
     fn register(&self, registry: &mut ServiceRegistry) -> AmigoResult<()> {
         register_ui_services(registry)?;
         amigo_scene::register_scene_reset_handler(registry, crate::UiSceneResetHandler)?;
+        amigo_scene::register_scene_component_plugin_spec::<crate::UiDocumentSceneComponentSpec>(
+            registry,
+        )?;
+        amigo_scene::register_scene_component_plugin_spec::<crate::UiThemeSetSceneComponentSpec>(
+            registry,
+        )?;
+        amigo_scene::register_scene_component_plugin_spec::<
+            crate::UiModelBindingsSceneComponentSpec,
+        >(registry)?;
         let plugin_scene_handlers =
             registry.required::<amigo_scene::ScenePluginCommandHandlerRegistry>()?;
         plugin_scene_handlers.register(
-            amigo_scene::UI_DOCUMENT_PLUGIN_SCENE_COMMAND_TYPE,
+            crate::UI_DOCUMENT_PLUGIN_SCENE_COMMAND_TYPE,
             std::sync::Arc::new(crate::scene_command::UiSceneCommandHandler),
         );
         plugin_scene_handlers.register(
-            amigo_scene::UI_THEME_SET_PLUGIN_SCENE_COMMAND_TYPE,
+            crate::UI_THEME_SET_PLUGIN_SCENE_COMMAND_TYPE,
             std::sync::Arc::new(crate::scene_command::UiSceneCommandHandler),
         );
         plugin_scene_handlers.register(
-            amigo_scene::UI_MODEL_BINDINGS_PLUGIN_SCENE_COMMAND_TYPE,
+            crate::UI_MODEL_BINDINGS_PLUGIN_SCENE_COMMAND_TYPE,
             std::sync::Arc::new(crate::scene_command::UiSceneCommandHandler),
         );
         let script_handlers =
@@ -36,12 +45,12 @@ impl RuntimePlugin for UiPlugin {
         registry.required::<SystemRegistry>()?.register_fn(
             SystemPhase::PostUpdate,
             "ui_bindings",
-            move |runtime| crate::tick_ui_bindings(runtime),
+            crate::tick_ui_bindings,
         );
         registry.required::<SystemRegistry>()?.register_fn(
             SystemPhase::PreUpdate,
             "ui_input",
-            move |runtime| crate::process_ui_input(runtime),
+            crate::process_ui_input,
         );
         Ok(())
     }

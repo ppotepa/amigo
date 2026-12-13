@@ -121,10 +121,13 @@ dependencies = [
  "amigo-capabilities",
  "amigo-core",
  "amigo-math",
+ "amigo-plugin-api",
  "amigo-runtime",
  "amigo-scene",
  "amigo-scripting-api",
  "amigo-session",
+ "serde",
+ "serde_yaml",
 ]
 
 [[package]]
@@ -140,11 +143,14 @@ dependencies = [
  "amigo-core",
  "amigo-editor-api",
  "amigo-math",
+ "amigo-plugin-api",
  "amigo-render-api",
  "amigo-runtime",
  "amigo-scene",
  "amigo-scripting-api",
  "amigo-session",
+ "serde",
+ "serde_yaml",
 ]
 
 [[package]]
@@ -156,6 +162,7 @@ dependencies = [
  "amigo-core",
  "amigo-editor-api",
  "amigo-math",
+ "amigo-plugin-api",
  "amigo-render-api",
  "amigo-runtime",
  "amigo-scene",
@@ -167,6 +174,7 @@ dependencies = [
  "percent-encoding",
  "serde",
  "serde_json",
+ "serde_yaml",
  "tempfile",
 ]
 
@@ -174,16 +182,22 @@ dependencies = [
 name = "amigo-3d-physics"
 version = "0.1.0"
 dependencies = [
+ "amigo-3d-material",
+ "amigo-3d-mesh",
+ "amigo-3d-text",
  "amigo-assets",
  "amigo-capabilities",
  "amigo-core",
  "amigo-math",
+ "amigo-plugin-api",
  "amigo-runtime",
  "amigo-scene",
  "amigo-scripting-api",
  "amigo-session",
  "glam 0.30.10",
  "rapier3d",
+ "serde",
+ "serde_yaml",
 ]
 
 [[package]]
@@ -195,11 +209,14 @@ dependencies = [
  "amigo-core",
  "amigo-editor-api",
  "amigo-math",
+ "amigo-plugin-api",
  "amigo-render-api",
  "amigo-runtime",
  "amigo-scene",
  "amigo-scripting-api",
  "amigo-session",
+ "serde",
+ "serde_yaml",
 ]
 
 [[package]]
@@ -214,9 +231,11 @@ dependencies = [
  "amigo-app-host-winit",
  "amigo-assets",
  "amigo-audio-api",
+ "amigo-camera",
  "amigo-camera-core-plugin",
  "amigo-capabilities",
  "amigo-composite-plugin",
+ "amigo-console-api",
  "amigo-core",
  "amigo-devtools",
  "amigo-editor-authoring",
@@ -237,6 +256,7 @@ dependencies = [
  "amigo-particles-2d-plugin",
  "amigo-playground-api",
  "amigo-render-api",
+ "amigo-render-npr",
  "amigo-render-wgpu",
  "amigo-runtime",
  "amigo-runtime-bundles",
@@ -348,22 +368,19 @@ dependencies = [
 name = "amigo-beacon-light-2d-plugin"
 version = "0.1.0"
 dependencies = [
+ "amigo-2d-composition",
  "amigo-2d-spatial",
  "amigo-camera",
- "amigo-camera-optics-plugin",
  "amigo-capabilities",
  "amigo-core",
  "amigo-math",
  "amigo-plugin-api",
- "amigo-relight-2d-plugin",
  "amigo-render-api",
  "amigo-runtime",
  "amigo-runtime-control",
  "amigo-scene",
  "amigo-scripting-api",
  "amigo-session",
- "amigo-shutter-motion-plugin",
- "amigo-vector-2d-plugin",
  "serde",
  "serde_yaml",
 ]
@@ -379,15 +396,21 @@ dependencies = [
  "amigo-fx",
  "amigo-input-actions",
  "amigo-input-api",
+ "amigo-material-api",
  "amigo-math",
  "amigo-particles-2d-plugin",
+ "amigo-plugin-api",
  "amigo-runtime",
  "amigo-scene",
  "amigo-scripting-api",
+ "amigo-scripting-rhai-api",
  "amigo-session",
  "amigo-shutter-motion-plugin",
  "amigo-state",
  "amigo-ui",
+ "rhai",
+ "serde",
+ "serde_yaml",
 ]
 
 [[package]]
@@ -418,7 +441,6 @@ dependencies = [
  "amigo-camera",
  "amigo-camera-optics-plugin",
  "amigo-camera-profiles-plugin",
- "amigo-composite-plugin",
  "amigo-core",
  "amigo-editor-api",
  "amigo-math",
@@ -427,6 +449,7 @@ dependencies = [
  "amigo-runtime",
  "amigo-runtime-control",
  "amigo-scene",
+ "amigo-scripting-rhai-api",
  "amigo-session",
  "rhai",
  "serde",
@@ -440,7 +463,6 @@ dependencies = [
  "amigo-assets",
  "amigo-camera",
  "amigo-camera-profiles-plugin",
- "amigo-composite-plugin",
  "amigo-plugin-api",
  "amigo-render-api",
  "serde",
@@ -451,9 +473,9 @@ name = "amigo-camera-profiles-plugin"
 version = "0.1.0"
 dependencies = [
  "amigo-assets",
- "amigo-composite-plugin",
- "amigo-film-look-plugin",
+ "amigo-camera",
  "amigo-plugin-api",
+ "amigo-render-api",
 ]
 
 [[package]]
@@ -505,18 +527,28 @@ name = "amigo-composite-plugin"
 version = "0.1.0"
 dependencies = [
  "amigo-capabilities",
+ "amigo-console-api",
  "amigo-core",
- "amigo-devtools",
  "amigo-editor-api",
- "amigo-editor-ingame",
  "amigo-plugin-api",
  "amigo-render-api",
  "amigo-runtime",
  "amigo-scene",
+ "amigo-scripting-rhai-api",
  "amigo-session",
  "rhai",
  "serde",
  "serde_yaml",
+]
+
+[[package]]
+name = "amigo-console-api"
+version = "0.1.0"
+dependencies = [
+ "amigo-core",
+ "amigo-runtime",
+ "amigo-runtime-control",
+ "amigo-scripting-api",
 ]
 
 [[package]]
@@ -537,6 +569,7 @@ dependencies = [
  "amigo-2d-composition",
  "amigo-assets",
  "amigo-audio-output",
+ "amigo-console-api",
  "amigo-core",
  "amigo-editor-api",
  "amigo-input-api",
@@ -582,6 +615,7 @@ version = "0.1.0"
 dependencies = [
  "amigo-2d-composition",
  "amigo-assets",
+ "amigo-console-api",
  "amigo-core",
  "amigo-devtools",
  "amigo-editor-api",
@@ -611,9 +645,12 @@ name = "amigo-event-pipeline"
 version = "0.1.0"
 dependencies = [
  "amigo-core",
+ "amigo-plugin-api",
  "amigo-runtime",
  "amigo-scene",
  "amigo-session",
+ "serde",
+ "serde_yaml",
 ]
 
 [[package]]
@@ -637,7 +674,6 @@ dependencies = [
 name = "amigo-film-look-plugin"
 version = "0.1.0"
 dependencies = [
- "amigo-composite-plugin",
  "amigo-plugin-api",
 ]
 
@@ -648,21 +684,15 @@ dependencies = [
  "amigo-2d-composition",
  "amigo-2d-spatial",
  "amigo-assets",
- "amigo-beacon-light-2d-plugin",
  "amigo-camera-core-plugin",
  "amigo-capabilities",
  "amigo-core",
- "amigo-layered-image-2d-plugin",
  "amigo-math",
- "amigo-particles-2d-plugin",
  "amigo-plugin-api",
  "amigo-render-api",
  "amigo-runtime",
  "amigo-scene",
  "amigo-session",
- "amigo-sprite-2d-plugin",
- "amigo-text-2d-plugin",
- "amigo-vector-2d-plugin",
  "serde",
  "serde_yaml",
 ]
@@ -695,9 +725,12 @@ version = "0.1.0"
 dependencies = [
  "amigo-core",
  "amigo-input-api",
+ "amigo-plugin-api",
  "amigo-runtime",
  "amigo-scene",
  "amigo-session",
+ "serde",
+ "serde_yaml",
 ]
 
 [[package]]
@@ -735,13 +768,14 @@ dependencies = [
 name = "amigo-layered-image-2d-plugin"
 version = "0.1.0"
 dependencies = [
+ "amigo-2d-composition",
+ "amigo-2d-spatial",
  "amigo-assets",
  "amigo-capabilities",
- "amigo-composite-plugin",
+ "amigo-console-api",
  "amigo-core",
- "amigo-devtools",
  "amigo-editor-api",
- "amigo-editor-ingame",
+ "amigo-material-api",
  "amigo-math",
  "amigo-plugin-api",
  "amigo-render-api",
@@ -759,11 +793,11 @@ name = "amigo-light-2d-plugin"
 version = "0.1.0"
 dependencies = [
  "amigo-assets",
- "amigo-camera-optics-plugin",
+ "amigo-camera",
  "amigo-capabilities",
+ "amigo-console-api",
  "amigo-core",
- "amigo-devtools",
- "amigo-layered-image-2d-plugin",
+ "amigo-material-api",
  "amigo-math",
  "amigo-plugin-api",
  "amigo-render-api",
@@ -780,7 +814,7 @@ dependencies = [
 name = "amigo-light-groups-2d-plugin"
 version = "0.1.0"
 dependencies = [
- "amigo-camera-optics-plugin",
+ "amigo-camera",
  "amigo-plugin-api",
 ]
 
@@ -795,7 +829,7 @@ dependencies = [
 name = "amigo-material-2d-plugin"
 version = "0.1.0"
 dependencies = [
- "amigo-camera-optics-plugin",
+ "amigo-camera",
  "amigo-material-api",
  "amigo-plugin-api",
  "serde",
@@ -805,6 +839,7 @@ dependencies = [
 name = "amigo-material-api"
 version = "0.1.0"
 dependencies = [
+ "amigo-assets",
  "amigo-camera",
  "serde",
 ]
@@ -840,7 +875,6 @@ dependencies = [
  "amigo-core",
  "amigo-editor-api",
  "amigo-editor-authoring",
- "amigo-editor-ingame",
  "amigo-math",
  "amigo-modding",
  "amigo-playground-api",
@@ -867,6 +901,7 @@ version = "0.1.0"
 dependencies = [
  "amigo-assets",
  "amigo-math",
+ "amigo-scripting-api",
  "amigo-ui-layout",
 ]
 
@@ -916,21 +951,23 @@ dependencies = [
 name = "amigo-particles-2d-plugin"
 version = "0.1.0"
 dependencies = [
- "amigo-camera-optics-plugin",
+ "amigo-2d-composition",
+ "amigo-camera",
  "amigo-capabilities",
+ "amigo-console-api",
  "amigo-core",
- "amigo-devtools",
  "amigo-editor-api",
- "amigo-editor-ingame",
  "amigo-fx",
- "amigo-light-2d-plugin",
+ "amigo-material-api",
  "amigo-math",
  "amigo-plugin-api",
  "amigo-render-api",
  "amigo-runtime",
  "amigo-runtime-control",
  "amigo-scene",
+ "amigo-scripting-rhai-api",
  "amigo-session",
+ "rhai",
  "serde",
  "serde_yaml",
 ]
@@ -1041,7 +1078,6 @@ dependencies = [
  "amigo-material-api",
  "amigo-math",
  "amigo-plugin-api",
- "amigo-render-npr",
  "amigo-session",
  "serde",
 ]
@@ -1050,6 +1086,7 @@ dependencies = [
 name = "amigo-render-npr"
 version = "0.1.0"
 dependencies = [
+ "amigo-render-api",
  "glam 0.30.10",
  "serde",
 ]
@@ -1070,7 +1107,6 @@ dependencies = [
  "amigo-playground-native",
  "amigo-plugin-api",
  "amigo-render-api",
- "amigo-render-npr",
  "amigo-runtime",
  "amigo-ui-layout",
  "amigo-window-api",
@@ -1079,6 +1115,19 @@ dependencies = [
  "image",
  "wgpu",
  "windows 0.62.2",
+]
+
+[[package]]
+name = "amigo-render-wgpu-npr"
+version = "0.1.0"
+dependencies = [
+ "amigo-core",
+ "amigo-math",
+ "amigo-render-api",
+ "amigo-render-npr",
+ "amigo-render-wgpu",
+ "bytemuck",
+ "wgpu",
 ]
 
 [[package]]
@@ -1106,8 +1155,10 @@ dependencies = [
  "amigo-audio-output",
  "amigo-beacon-light-2d-plugin",
  "amigo-behavior",
+ "amigo-camera",
  "amigo-camera-core-plugin",
  "amigo-camera-optics-plugin",
+ "amigo-camera-profiles-plugin",
  "amigo-capabilities",
  "amigo-composite-plugin",
  "amigo-core",
@@ -1138,7 +1189,9 @@ dependencies = [
  "amigo-plugin-index",
  "amigo-plugin-manifest",
  "amigo-render-api",
+ "amigo-render-npr",
  "amigo-render-wgpu",
+ "amigo-render-wgpu-npr",
  "amigo-runtime",
  "amigo-runtime-control",
  "amigo-scene",
@@ -1214,20 +1267,15 @@ version = "0.1.0"
 dependencies = [
  "amigo-2d-physics",
  "amigo-assets",
- "amigo-camera-core-plugin",
  "amigo-capabilities",
- "amigo-composite-plugin",
  "amigo-core",
  "amigo-editor-api",
- "amigo-focus-depth-plugin",
  "amigo-fx",
  "amigo-input-actions",
  "amigo-input-api",
- "amigo-light-2d-plugin",
  "amigo-math",
  "amigo-modding",
  "amigo-panels",
- "amigo-particles-2d-plugin",
  "amigo-playground-api",
  "amigo-plugin-api",
  "amigo-render-api",
@@ -1235,16 +1283,23 @@ dependencies = [
  "amigo-runtime-control",
  "amigo-scene",
  "amigo-scripting-api",
+ "amigo-scripting-rhai-api",
  "amigo-session",
- "amigo-shutter-motion-plugin",
- "amigo-sprite-2d-plugin",
  "amigo-state",
  "amigo-ui",
- "amigo-vector-2d-plugin",
  "rhai",
  "serde",
  "serde_json",
  "serde_yaml",
+]
+
+[[package]]
+name = "amigo-scripting-rhai-api"
+version = "0.1.0"
+dependencies = [
+ "amigo-core",
+ "amigo-runtime",
+ "rhai",
 ]
 
 [[package]]
@@ -1265,6 +1320,7 @@ name = "amigo-shutter-motion-plugin"
 version = "0.1.0"
 dependencies = [
  "amigo-2d-physics",
+ "amigo-camera",
  "amigo-capabilities",
  "amigo-core",
  "amigo-input-actions",
@@ -1274,20 +1330,23 @@ dependencies = [
  "amigo-runtime",
  "amigo-scene",
  "amigo-scripting-api",
+ "amigo-scripting-rhai-api",
  "amigo-session",
+ "rhai",
+ "serde",
+ "serde_yaml",
 ]
 
 [[package]]
 name = "amigo-sprite-2d-plugin"
 version = "0.1.0"
 dependencies = [
+ "amigo-2d-composition",
  "amigo-assets",
  "amigo-camera",
- "amigo-camera-optics-plugin",
  "amigo-capabilities",
  "amigo-core",
  "amigo-editor-api",
- "amigo-material-2d-plugin",
  "amigo-material-api",
  "amigo-math",
  "amigo-plugin-api",
@@ -1296,7 +1355,9 @@ dependencies = [
  "amigo-runtime",
  "amigo-scene",
  "amigo-scripting-api",
+ "amigo-scripting-rhai-api",
  "amigo-session",
+ "rhai",
  "serde",
  "serde_yaml",
 ]
@@ -1325,14 +1386,12 @@ dependencies = [
 name = "amigo-text-2d-plugin"
 version = "0.1.0"
 dependencies = [
+ "amigo-2d-composition",
  "amigo-assets",
  "amigo-camera",
- "amigo-camera-optics-plugin",
  "amigo-capabilities",
- "amigo-composite-plugin",
  "amigo-core",
  "amigo-editor-api",
- "amigo-material-2d-plugin",
  "amigo-material-api",
  "amigo-math",
  "amigo-plugin-api",
@@ -1386,8 +1445,8 @@ dependencies = [
 name = "amigo-trails-2d-plugin"
 version = "0.1.0"
 dependencies = [
+ "amigo-camera",
  "amigo-plugin-api",
- "amigo-shutter-motion-plugin",
 ]
 
 [[package]]
@@ -1400,12 +1459,15 @@ dependencies = [
  "amigo-editor-api",
  "amigo-math",
  "amigo-overlay-api",
+ "amigo-plugin-api",
  "amigo-runtime",
  "amigo-scene",
  "amigo-scripting-api",
  "amigo-session",
  "amigo-state",
  "amigo-ui-layout",
+ "serde",
+ "serde_yaml",
 ]
 
 [[package]]
@@ -1419,19 +1481,20 @@ dependencies = [
 name = "amigo-vector-2d-plugin"
 version = "0.1.0"
 dependencies = [
+ "amigo-2d-composition",
  "amigo-camera",
- "amigo-camera-optics-plugin",
  "amigo-capabilities",
  "amigo-core",
  "amigo-editor-api",
- "amigo-material-2d-plugin",
  "amigo-material-api",
  "amigo-math",
  "amigo-plugin-api",
  "amigo-render-api",
  "amigo-runtime",
  "amigo-scene",
+ "amigo-scripting-rhai-api",
  "amigo-session",
+ "rhai",
  "serde",
  "serde_yaml",
 ]

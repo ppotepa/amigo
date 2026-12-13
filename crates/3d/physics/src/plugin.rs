@@ -19,6 +19,21 @@ impl RuntimePlugin for Physics3dPlugin {
     fn register(&self, registry: &mut ServiceRegistry) -> amigo_core::AmigoResult<()> {
         registry.register(Physics3dSceneService::default())?;
         amigo_scene::register_scene_reset_handler(registry, crate::Physics3dSceneResetHandler)?;
+        amigo_scene::register_scene_component_plugin_spec::<crate::PhysicsWorld3dSceneComponentSpec>(
+            registry,
+        )?;
+        amigo_scene::register_scene_component_plugin_spec::<crate::RigidBody3dSceneComponentSpec>(
+            registry,
+        )?;
+        amigo_scene::register_scene_component_plugin_spec::<crate::BoxCollider3dSceneComponentSpec>(
+            registry,
+        )?;
+        amigo_scene::register_scene_component_plugin_spec::<
+            crate::StaticBoxCollider3dSceneComponentSpec,
+        >(registry)?;
+        amigo_scene::register_scene_component_plugin_spec::<
+            crate::PhysicsSpawner3dSceneComponentSpec,
+        >(registry)?;
         registry.register(Physics3dDomainInfo {
             crate_name: "amigo-3d-physics",
             capability: "physics_3d",
@@ -33,11 +48,11 @@ impl RuntimePlugin for Physics3dPlugin {
         let plugin_scene_handlers =
             registry.required::<amigo_scene::ScenePluginCommandHandlerRegistry>()?;
         for command_type in [
-            amigo_scene::PHYSICS_WORLD_3D_PLUGIN_SCENE_COMMAND_TYPE,
-            amigo_scene::RIGID_BODY_3D_PLUGIN_SCENE_COMMAND_TYPE,
-            amigo_scene::BOX_COLLIDER_3D_PLUGIN_SCENE_COMMAND_TYPE,
-            amigo_scene::STATIC_BOX_COLLIDER_3D_PLUGIN_SCENE_COMMAND_TYPE,
-            amigo_scene::PHYSICS_SPAWNER_3D_PLUGIN_SCENE_COMMAND_TYPE,
+            crate::PHYSICS_WORLD_3D_PLUGIN_SCENE_COMMAND_TYPE,
+            crate::RIGID_BODY_3D_PLUGIN_SCENE_COMMAND_TYPE,
+            crate::BOX_COLLIDER_3D_PLUGIN_SCENE_COMMAND_TYPE,
+            crate::STATIC_BOX_COLLIDER_3D_PLUGIN_SCENE_COMMAND_TYPE,
+            crate::PHYSICS_SPAWNER_3D_PLUGIN_SCENE_COMMAND_TYPE,
         ] {
             plugin_scene_handlers.register(
                 command_type,
@@ -53,7 +68,7 @@ impl RuntimePlugin for Physics3dPlugin {
         registry.required::<SystemRegistry>()?.register_fn(
             SystemPhase::Update,
             "physics_3d_step",
-            move |runtime| crate::tick_physics_3d(runtime),
+            crate::tick_physics_3d,
         );
         Ok(())
     }

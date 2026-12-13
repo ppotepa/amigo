@@ -1,8 +1,13 @@
 //! A neutral WebView host. Domain frontend assets are supplied by runtime composition.
+#![deny(unsafe_op_in_unsafe_fn)]
+#![warn(clippy::undocumented_unsafe_blocks)]
 use std::{borrow::Cow, collections::BTreeMap};
 #[cfg(windows)]
 mod native;
-use tauri::{Assets, Wry, utils::assets::{AssetKey, CspHash}};
+use tauri::{
+    Assets, Wry,
+    utils::assets::{AssetKey, CspHash},
+};
 
 struct ClientAssets(BTreeMap<String, Vec<u8>>);
 impl Assets<Wry> for ClientAssets {
@@ -27,7 +32,11 @@ impl Assets<Wry> for ClientAssets {
 async fn pick_file(filters: Vec<FileFilter>) -> Result<Option<String>, String> {
     let mut dialog = rfd::AsyncFileDialog::new();
     for filter in filters {
-        let extensions = filter.extensions.iter().map(String::as_str).collect::<Vec<_>>();
+        let extensions = filter
+            .extensions
+            .iter()
+            .map(String::as_str)
+            .collect::<Vec<_>>();
         dialog = dialog.add_filter(&filter.name, &extensions);
     }
     Ok(dialog

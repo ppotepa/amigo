@@ -229,6 +229,7 @@ fn ordered_edge(a: u32, b: u32) -> (u32, u32) {
 /// may cross only a selected, smooth neighbor; clipping and tessellation are
 /// deliberately left to later stages.
 /// `topology` must use the canonical edge order returned by `build_topology`.
+#[allow(clippy::too_many_arguments)]
 pub fn trace_surface_streamline(
     geometry: &NprGeometry,
     topology: &[TopologyEdge],

@@ -6,17 +6,21 @@ use std::sync::Mutex;
 use amigo_capabilities::{DEFAULT_CAPABILITY_VERSION, register_domain_plugin};
 pub use amigo_render_api::{Text3d, Text3dDrawCommand};
 use amigo_runtime::{RuntimePlugin, ServiceRegistry};
-use amigo_scene::{SceneEntityId, SceneService, Text3dSceneCommand};
+use amigo_scene::{SceneEntityId, SceneService};
+mod component_metadata;
 mod editor_capability;
 mod render_extraction;
 mod reset;
 mod runtime_capabilities;
+mod scene;
 mod scene_command;
 mod script_command;
+pub use component_metadata::*;
 pub use editor_capability::*;
 pub use render_extraction::*;
 pub use reset::*;
 pub use runtime_capabilities::*;
+pub use scene::*;
 pub use scene_command::*;
 pub use script_command::*;
 
@@ -75,6 +79,9 @@ impl RuntimePlugin for Text3dPlugin {
     fn register(&self, registry: &mut ServiceRegistry) -> amigo_core::AmigoResult<()> {
         registry.register(Text3dSceneService::default())?;
         amigo_scene::register_scene_reset_handler(registry, Text3dSceneResetHandler)?;
+        amigo_scene::register_scene_component_plugin_spec::<crate::Text3dSceneComponentSpec>(
+            registry,
+        )?;
         registry.register(Text3dDomainInfo {
             crate_name: "amigo-3d-text",
             capability: "text_3d",
@@ -89,7 +96,7 @@ impl RuntimePlugin for Text3dPlugin {
         let plugin_scene_handlers =
             registry.required::<amigo_scene::ScenePluginCommandHandlerRegistry>()?;
         plugin_scene_handlers.register(
-            amigo_scene::TEXT_3D_PLUGIN_SCENE_COMMAND_TYPE,
+            crate::TEXT_3D_PLUGIN_SCENE_COMMAND_TYPE,
             std::sync::Arc::new(crate::scene_command::Text3dSceneCommandHandler),
         );
         let script_handlers =
@@ -127,10 +134,11 @@ mod tests {
         Text3d, Text3dDrawCommand, Text3dEditorCapability, Text3dSceneService,
         queue_text3d_scene_command,
     };
+    use crate::Text3dSceneCommand;
     use amigo_assets::AssetKey;
     use amigo_editor_api::EditorCapability;
     use amigo_math::Transform3;
-    use amigo_scene::{SceneService, Text3dSceneCommand};
+    use amigo_scene::SceneService;
 
     #[test]
     fn stores_text3d_draw_commands() {

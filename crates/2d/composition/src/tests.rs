@@ -1,18 +1,17 @@
-use amigo_scene::{
-    LightRoute2dSceneCommand, OpticalLayerRole2dSceneCommand, RenderDepth2dSceneCommand,
-    RenderDepthMode2dSceneCommand, RenderLayer2dSceneCommand, SceneCommand,
-    light_route_2d_plugin_scene_command, render_layer_2d_plugin_scene_command,
-    visual2d_spatial_plugin_scene_command,
-};
+use amigo_2d_spatial::{RenderDepth2dSceneCommand, RenderDepthMode2dSceneCommand};
+use amigo_scene::SceneCommand;
 use amigo_scripting_api::ScriptCommand;
 
 use crate::{
     Composition2dDevConsoleCommandContext, Composition2dDevConsoleCommandOutcome,
     Composition2dScriptCommandContext, Composition2dScriptCommandOutcome,
-    CompositionSceneCommandContext, CompositionSceneCommandOutcome, LightRoute2dSceneService,
-    RenderDepth2d, RenderDepthMode2d, RenderLayer2dCommand, RenderLayer2dSceneService,
+    CompositionSceneCommandContext, CompositionSceneCommandOutcome, LightRoute2dSceneCommand,
+    LightRoute2dSceneService, OpticalLayerRole2dSceneCommand, RenderDepth2d, RenderDepthMode2d,
+    RenderLayer2dCommand, RenderLayer2dSceneCommand, RenderLayer2dSceneService,
     can_handle_composition_scene_command, handle_composition_scene_command,
     handle_composition2d_dev_console_command, handle_composition2d_script_command,
+    light_route_2d_plugin_scene_command, render_layer_2d_plugin_scene_command,
+    visual2d_spatial_plugin_scene_command,
 };
 
 #[test]
@@ -47,10 +46,10 @@ fn can_handle_composition_scene_command_returns_true_for_composition_commands() 
     ));
     assert!(can_handle_composition_scene_command(
         &SceneCommand::Plugin {
-            command: visual2d_spatial_plugin_scene_command(amigo_scene::DepthSpace2dSceneCommand {
+            command: visual2d_spatial_plugin_scene_command(crate::DepthSpace2dSceneCommand {
                 near_m: 0.25,
                 far_m: 250.0,
-                curve: amigo_scene::DepthCurve2dSceneCommand::Logarithmic,
+                curve: crate::DepthCurve2dSceneCommand::Logarithmic,
             }),
         }
     ));
@@ -175,10 +174,10 @@ fn handle_composition_scene_command_sets_visual2d_depth_space() {
             light_route2d_scene_service: &light_route2d_scene_service,
         },
         SceneCommand::Plugin {
-            command: visual2d_spatial_plugin_scene_command(amigo_scene::DepthSpace2dSceneCommand {
+            command: visual2d_spatial_plugin_scene_command(crate::DepthSpace2dSceneCommand {
                 near_m: 0.25,
                 far_m: 250.0,
-                curve: amigo_scene::DepthCurve2dSceneCommand::Logarithmic,
+                curve: crate::DepthCurve2dSceneCommand::Logarithmic,
             }),
         },
     )

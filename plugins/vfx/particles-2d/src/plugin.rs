@@ -24,24 +24,34 @@ impl RuntimePlugin for Particle2dPlugin {
 
     fn register(&self, registry: &mut ServiceRegistry) -> amigo_core::AmigoResult<()> {
         registry.register(Particle2dSceneService::default())?;
+        if !registry.has::<amigo_material_api::LightReceiverSourceCatalog2dRegistry>() {
+            registry
+                .register(amigo_material_api::LightReceiverSourceCatalog2dRegistry::default())?;
+        }
+        amigo_2d_composition::register_render_layer_participant_provider_2d(
+            registry,
+            crate::render_layer_participants::ParticleRenderLayerParticipants,
+        )?;
         registry.register(Particle2dSourceVelocityProviderRegistry::default())?;
         amigo_scene::register_scene_reset_handler(registry, crate::Particle2dSceneResetHandler)?;
         amigo_scene::register_scene_component_plugin_spec::<
             crate::scene::ParticleEmitter2dSceneComponentSpec,
         >(registry)?;
         registry.register(ParticlePreset2dService::default())?;
+        amigo_scripting_rhai_api::register_rhai_domain_bindings(
+            registry,
+            crate::scripting::rhai_api::ParticlesRhaiBindings,
+        )?;
         if let Some(render_extractors) =
             registry.resolve::<amigo_render_api::RuntimeRenderExtractorIdRegistry>()
         {
             crate::render::register_particle_2d_render_extractor_id(render_extractors.as_ref());
         }
-        if !registry.has::<amigo_editor_ingame::IngameEditorRuntimeApplyProviderRegistry>() {
-            registry.register(
-                amigo_editor_ingame::IngameEditorRuntimeApplyProviderRegistry::default(),
-            )?;
+        if !registry.has::<amigo_editor_api::EditorRuntimeApplyProviderRegistry>() {
+            registry.register(amigo_editor_api::EditorRuntimeApplyProviderRegistry::default())?;
         }
         if let Some(editor_apply) =
-            registry.resolve::<amigo_editor_ingame::IngameEditorRuntimeApplyProviderRegistry>()
+            registry.resolve::<amigo_editor_api::EditorRuntimeApplyProviderRegistry>()
         {
             editor_apply.register(crate::Particle2dEditorRuntimeApplyProvider);
         }
@@ -78,12 +88,12 @@ impl RuntimePlugin for Particle2dPlugin {
                 Arc::new(crate::scene_command::Particles2dSceneCommandHandler),
             );
         }
-        if !registry.has::<amigo_devtools::RuntimeConsoleCommandRegistry>() {
-            registry.register(amigo_devtools::RuntimeConsoleCommandRegistry::default())?;
+        if !registry.has::<amigo_console_api::RuntimeConsoleCommandRegistry>() {
+            registry.register(amigo_console_api::RuntimeConsoleCommandRegistry::default())?;
         }
-        amigo_devtools::register_runtime_console_command_handler(
+        amigo_console_api::register_runtime_console_command_handler(
             registry
-                .required::<amigo_devtools::RuntimeConsoleCommandRegistry>()?
+                .required::<amigo_console_api::RuntimeConsoleCommandRegistry>()?
                 .as_ref(),
             crate::devtools_console::ParticlesConsoleCommandHandler,
         );

@@ -4,17 +4,9 @@
 use amigo_runtime::{RuntimePlugin, ServiceRegistry};
 use amigo_window_api::{WindowBackend, WindowDescriptor, WindowEvent, WindowServiceInfo};
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
 pub struct WinitWindowBackend {
     descriptor: WindowDescriptor,
-}
-
-impl Default for WinitWindowBackend {
-    fn default() -> Self {
-        Self {
-            descriptor: WindowDescriptor::default(),
-        }
-    }
 }
 
 impl WinitWindowBackend {
@@ -64,16 +56,9 @@ impl WindowBackend for WinitWindowBackend {
     }
 }
 
+#[derive(Default)]
 pub struct WinitWindowPlugin {
     backend: WinitWindowBackend,
-}
-
-impl Default for WinitWindowPlugin {
-    fn default() -> Self {
-        Self {
-            backend: WinitWindowBackend::default(),
-        }
-    }
 }
 
 impl RuntimePlugin for WinitWindowPlugin {

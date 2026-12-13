@@ -2,13 +2,15 @@ use super::model::{
     VectorShape2d, VectorShape2dDrawCommand, VectorShapeKind2d, VectorStyle2d, VectorViewportFit2d,
 };
 use super::service::VectorSceneService;
-use amigo_camera_optics_plugin::api::CameraOpticalResponse2d;
-use amigo_material_2d_plugin::{
+use amigo_camera::CameraOpticalResponse2d;
+use amigo_material_api::{
     Material2d, Material2dLighting, Material2dOptical, Material2dOpticalMode,
+    Material2dOpticalModeSceneCommand, Material2dSceneCommand,
 };
 use amigo_render_api::{render_contribution_roles as roles, RenderContributionSet};
-use amigo_scene::{
-    Material2dOpticalModeSceneCommand, Material2dSceneCommand, SceneService,
+use amigo_scene::SceneService;
+
+use crate::scene::{
     VectorShape2dSceneCommand, VectorShapeKind2dSceneCommand, VectorStyle2dSceneCommand,
 };
 

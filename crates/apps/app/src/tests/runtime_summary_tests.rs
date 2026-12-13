@@ -1,10 +1,13 @@
+#[cfg_attr(not(feature = "devtools"), allow(unused_imports))]
 use amigo_composite_plugin::PostFx2dService;
+#[cfg_attr(not(feature = "devtools"), allow(unused_imports))]
 use amigo_render_api::{
     PostFx2dStack, PostFxLensDroplets2d, ScopedPostFx2dStack, post_fx_lens_droplets,
 };
 
 use super::*;
 
+#[cfg(feature = "devtools")]
 #[test]
 fn runtime_can_process_console_commands_after_bootstrap() {
     let (runtime, _summary) = bootstrap_with_options(
@@ -38,6 +41,7 @@ fn runtime_can_process_console_commands_after_bootstrap() {
     );
 }
 
+#[cfg(feature = "devtools")]
 #[test]
 fn runtime_render_plan_and_graph_for_default_packet_are_world_to_present() {
     let (runtime, _summary) = bootstrap_with_options(
@@ -95,6 +99,7 @@ fn runtime_render_plan_and_graph_for_default_packet_are_world_to_present() {
     );
 }
 
+#[cfg(feature = "devtools")]
 #[test]
 fn runtime_camera_capture_reports_capture_sources_when_available() {
     let (runtime, _summary) = bootstrap_with_options(
@@ -125,6 +130,7 @@ fn runtime_camera_capture_reports_capture_sources_when_available() {
     }
 }
 
+#[cfg(feature = "devtools")]
 #[test]
 fn runtime_render_graph_with_lens_droplets_has_plan_and_no_surface_write_warnings() {
     let (runtime, _summary) = bootstrap_with_options(
@@ -202,6 +208,7 @@ fn runtime_render_graph_with_lens_droplets_has_plan_and_no_surface_write_warning
     }));
 }
 
+#[cfg(feature = "devtools")]
 #[test]
 fn runtime_can_reload_active_scene_after_bootstrap() {
     let (runtime, _summary) = bootstrap_with_options(
@@ -248,6 +255,7 @@ fn runtime_can_reload_active_scene_after_bootstrap() {
     );
 }
 
+#[cfg(feature = "devtools")]
 #[test]
 fn runtime_can_reload_asset_after_bootstrap() {
     let (runtime, _summary) = bootstrap_with_options(
@@ -383,4 +391,57 @@ fn on_detach(entity, params) {}
         .expect_err("update failure should be returned");
 
     assert_script_component_diagnostic(&error, "update", "update exploded");
+}
+
+#[test]
+fn moved_components_keep_their_semantic_class_in_the_scene_graph() {
+    use amigo_scene::{
+        ComponentGraphProviderRegistry, MetadataTraitKind, SceneComponentDocument,
+        SceneComponentSemanticClass, component_2d_traits,
+    };
+
+    let (runtime, _summary) = bootstrap_with_options(
+        BootstrapOptions::new(mods_root())
+            .with_active_mods(vec!["core".to_owned(), "core-game".to_owned()])
+            .with_startup_mod("core-game")
+            .with_startup_scene("console"),
+    )
+    .expect("bootstrap should succeed");
+    let providers = runtime
+        .resolve::<ComponentGraphProviderRegistry>()
+        .expect("graph provider registry should exist");
+
+    for (component_type, class) in [
+        (
+            "amigo.gfx.sprite-2d.Sprite2D",
+            SceneComponentSemanticClass::Sprite2d,
+        ),
+        (
+            "amigo.camera.shutter-motion.Velocity2D",
+            SceneComponentSemanticClass::Motion2d,
+        ),
+        (
+            "amigo.2d.physics.KinematicBody2D",
+            SceneComponentSemanticClass::Physics2d,
+        ),
+        (
+            "amigo.3d.physics.PhysicsWorld3D",
+            SceneComponentSemanticClass::Physics3d,
+        ),
+        (
+            "amigo.scripting-rhai.ScriptComponent",
+            SceneComponentSemanticClass::Script,
+        ),
+    ] {
+        assert_eq!(providers.semantic_class(component_type), Some(class));
+    }
+
+    let script = SceneComponentDocument::Plugin {
+        component_type: "amigo.scripting-rhai.ScriptComponent".to_owned(),
+        payload: serde_yaml::Value::Null,
+    };
+    let traits = component_2d_traits(&script, Some(&providers));
+    assert!(traits.contains(&MetadataTraitKind::Scriptable));
+    assert!(traits.contains(&MetadataTraitKind::RuntimeControllable));
+    assert!(traits.contains(&MetadataTraitKind::Patchable));
 }

@@ -3,16 +3,16 @@ use std::mem::size_of;
 use amigo_math::{ColorRgba, Vec2};
 
 #[repr(C)]
-#[derive(Clone, Copy, Debug, Default)]
-pub(crate) struct ColorVertex {
-    pub(crate) position: [f32; 2],
-    pub(crate) color: [f32; 4],
+#[derive(Clone, Copy, Debug, Default, bytemuck::Pod, bytemuck::Zeroable)]
+pub struct ColorVertex {
+    pub position: [f32; 2],
+    pub color: [f32; 4],
     /// Gesture-local longitudinal/lateral coordinates, pressure and seed.
     /// Ordinary color primitives leave both material attributes zero.
-    pub(crate) stroke: [f32; 4],
+    pub stroke: [f32; 4],
     /// Grain, hardness, dryness and full width in pixels.
-    pub(crate) graphite: [f32; 4],
-    pub(crate) depth: f32,
+    pub graphite: [f32; 4],
+    pub depth: f32,
 }
 
 impl ColorVertex {
@@ -24,7 +24,7 @@ impl ColorVertex {
         4 => Float32
     ];
 
-    pub(crate) fn new(position: Vec2, color: ColorRgba) -> Self {
+    pub fn new(position: Vec2, color: ColorRgba) -> Self {
         Self {
             position: [position.x, position.y],
             color: [color.r, color.g, color.b, color.a],
@@ -44,7 +44,7 @@ impl ColorVertex {
 }
 
 #[repr(C)]
-#[derive(Clone, Copy, Debug, Default)]
+#[derive(Clone, Copy, Debug, Default, bytemuck::Pod, bytemuck::Zeroable)]
 pub(crate) struct TextureVertex {
     pub(crate) position: [f32; 2],
     pub(crate) uv: [f32; 2],
@@ -72,5 +72,16 @@ impl TextureVertex {
             step_mode: wgpu::VertexStepMode::Vertex,
             attributes: &Self::ATTRIBUTES,
         }
+    }
+}
+
+#[cfg(test)]
+mod gpu_layout_tests {
+    use super::*;
+
+    #[test]
+    fn gpu_struct_sizes_are_stable() {
+        assert_eq!(std::mem::size_of::<ColorVertex>(), 60, "ColorVertex");
+        assert_eq!(std::mem::size_of::<TextureVertex>(), 32, "TextureVertex");
     }
 }

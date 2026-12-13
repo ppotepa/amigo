@@ -20,6 +20,24 @@ impl RuntimePlugin for Lighting2dPlugin {
         registry.register(GlobalLight2dSceneService::default())?;
         registry.register(LightMap2dSceneService::default())?;
         registry.register(LightGroup2dSceneService::default())?;
+        if !registry.has::<amigo_render_api::LayeredImageEntityAssetSourceRegistry>() {
+            registry
+                .register(amigo_render_api::LayeredImageEntityAssetSourceRegistry::default())?;
+        }
+        if !registry.has::<amigo_material_api::LightReceiverSourceCatalog2dRegistry>() {
+            registry
+                .register(amigo_material_api::LightReceiverSourceCatalog2dRegistry::default())?;
+        }
+        if let (Some(catalogs), Some(global_lights), Some(lightmaps)) = (
+            registry.resolve::<amigo_material_api::LightReceiverSourceCatalog2dRegistry>(),
+            registry.resolve::<GlobalLight2dSceneService>(),
+            registry.resolve::<LightMap2dSceneService>(),
+        ) {
+            catalogs.register(Arc::new(super::Lighting2dReceiverSourceCatalog::new(
+                global_lights,
+                lightmaps,
+            )));
+        }
         if let (Some(control), Some(light_groups)) = (
             registry.resolve::<RuntimeControlService>(),
             registry.resolve::<LightGroup2dSceneService>(),
@@ -34,6 +52,9 @@ impl RuntimePlugin for Lighting2dPlugin {
         )?;
         amigo_scene::register_scene_component_plugin_spec::<
             crate::scene::GlobalLight2dSceneComponentSpec,
+        >(registry)?;
+        amigo_scene::register_scene_component_plugin_spec::<
+            crate::scene::LightMap2dSourceSceneComponentSpec,
         >(registry)?;
         if let Some(render_extractors) =
             registry.resolve::<amigo_render_api::RuntimeRenderExtractorIdRegistry>()
@@ -61,26 +82,30 @@ impl RuntimePlugin for Lighting2dPlugin {
                 Arc::new(super::scene_command::Lighting2dSceneCommandHandler),
             );
             plugin_scene_handlers.register(
-                amigo_scene::LIGHTMAP_2D_SOURCE_PLUGIN_SCENE_COMMAND_TYPE,
+                crate::scene::LIGHTMAP_2D_SOURCE_PLUGIN_SCENE_COMMAND_TYPE,
                 Arc::new(super::scene_command::Lighting2dSceneCommandHandler),
             );
             plugin_scene_handlers.register(
-                amigo_scene::LIGHT_GROUP_2D_PLUGIN_SCENE_COMMAND_TYPE,
+                crate::scene::LIGHT_GROUP_2D_PLUGIN_SCENE_COMMAND_TYPE,
                 Arc::new(super::scene_command::Lighting2dSceneCommandHandler),
             );
         }
+        amigo_scene::register_scene_document_hydrator(
+            registry,
+            crate::scene::Light2dDocumentHydrator,
+        )?;
         let script_handlers =
             registry.required::<amigo_scripting_api::RuntimeScriptCommandHandlerRegistry>()?;
         amigo_scripting_api::register_runtime_script_command_handler(
             script_handlers.as_ref(),
             super::script_command::Lighting2dScriptCommandHandler,
         );
-        if !registry.has::<amigo_devtools::RuntimeConsoleCommandRegistry>() {
-            registry.register(amigo_devtools::RuntimeConsoleCommandRegistry::default())?;
+        if !registry.has::<amigo_console_api::RuntimeConsoleCommandRegistry>() {
+            registry.register(amigo_console_api::RuntimeConsoleCommandRegistry::default())?;
         }
-        amigo_devtools::register_runtime_console_command_handler(
+        amigo_console_api::register_runtime_console_command_handler(
             registry
-                .required::<amigo_devtools::RuntimeConsoleCommandRegistry>()?
+                .required::<amigo_console_api::RuntimeConsoleCommandRegistry>()?
                 .as_ref(),
             super::dev_console::Lighting2dConsoleCommandHandler,
         );

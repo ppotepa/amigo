@@ -135,11 +135,11 @@ where
         self.apply_control(event_loop, outcome);
 
         let primary_window = self.handler.primary_window_enabled();
-        if self.window_visible != primary_window {
-            if let Some(window) = &self.window {
-                window.set_visible(primary_window);
-                self.window_visible = primary_window;
-            }
+        if self.window_visible != primary_window
+            && let Some(window) = &self.window
+        {
+            window.set_visible(primary_window);
+            self.window_visible = primary_window;
         }
         if !primary_window {
             // External UIs must not depend on redraw events from a hidden or
@@ -149,8 +149,8 @@ where
             if now >= deadline {
                 let outcome = self.handler.on_background_tick();
                 self.apply_control(event_loop, outcome);
-                self.next_redraw_at = Some(now + self.max_frame_interval
-                    .unwrap_or(Duration::from_millis(4)));
+                self.next_redraw_at =
+                    Some(now + self.max_frame_interval.unwrap_or(Duration::from_millis(4)));
             }
             event_loop.set_control_flow(ControlFlow::WaitUntil(self.next_redraw_at.unwrap()));
             return;

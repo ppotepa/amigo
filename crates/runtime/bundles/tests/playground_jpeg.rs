@@ -17,7 +17,9 @@ fn turbojpeg_q92_preserves_reference_colours_orientation_and_ink_edges() {
         }
     }
     let rgb: Vec<u8> = rgba
-        .chunks_exact(4)
+        .as_chunks::<4>()
+        .0
+        .iter()
         .flat_map(|pixel| pixel[..3].iter().copied())
         .collect();
     let mut reference = Vec::new();

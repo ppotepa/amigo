@@ -1,6 +1,7 @@
 //! Runtime UI document, layout, and state services.
 //! It owns authored UI models plus bindings, themes, and input state consumed by the app and renderer.
 
+mod component_metadata;
 mod editor_capability;
 /// UI input collection and focus/interaction state helpers.
 mod input;
@@ -14,6 +15,8 @@ mod reset;
 /// Runtime contribution descriptors for UI-owned scene handlers and systems.
 mod runtime_capabilities;
 mod runtime_ui;
+/// Scene component specs owned by the UI domain.
+mod scene;
 /// Adapters that hydrate scene-authored UI data into runtime state.
 mod scene_bridge;
 /// Scene command execution owned by the UI domain.
@@ -23,6 +26,7 @@ mod script_command;
 mod service;
 mod systems;
 
+pub use component_metadata::*;
 pub use editor_capability::*;
 pub use input::{UiInputService, UiInputSnapshot, UiInputViewportState};
 pub use layout::{UiLayoutService, compute_layout, hit_test};
@@ -39,6 +43,7 @@ pub use runtime_ui::{
     UiOverlayRenderExtractor, UiOverlayRenderOutput, dropdown_visible_option_count,
     find_ui_layout_node, hit_test_ui_layout, process_ui_input, resolve_ui_overlay_documents,
 };
+pub use scene::*;
 pub use scene_bridge::{collect_scene_ui_font_asset_keys, scene_ui_document_to_runtime_document};
 pub use scene_command::*;
 pub use script_command::*;

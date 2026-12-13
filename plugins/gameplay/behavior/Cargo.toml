@@ -19,7 +19,15 @@ amigo-input-api.workspace = true
 amigo-math.workspace = true
 amigo-runtime.workspace = true
 amigo-scene.workspace = true
+amigo-plugin-api.workspace = true
+serde.workspace = true
+serde_yaml.workspace = true
 amigo-session.workspace = true
 amigo-scripting-api.workspace = true
 amigo-state.workspace = true
 amigo-ui.workspace = true
+amigo-scripting-rhai-api.workspace = true
+rhai.workspace = true
+
+[dev-dependencies]
+amigo-material-api.workspace = true

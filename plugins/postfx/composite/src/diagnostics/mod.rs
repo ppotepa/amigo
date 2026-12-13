@@ -1,6 +1,8 @@
 use std::collections::BTreeMap;
 
-use crate::{PostFx2d, PostFxPipelineKind, PostFxRole2d, PostFxScope2d, ScopedPostFx2dStack};
+use amigo_render_api::{
+    PostFx2d, PostFxPipelineKind, PostFxRole2d, PostFxScope2d, ScopedPostFx2dStack,
+};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum PostFxDiagnosticSeverity {

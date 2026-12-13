@@ -42,11 +42,11 @@ impl RuntimePlugin for DepthMap2dPlugin {
             registry.resolve::<amigo_scene::ScenePluginCommandHandlerRegistry>()
         {
             plugin_scene_handlers.register(
-                amigo_scene::DEPTH_MAP_2D_PLUGIN_SCENE_COMMAND_TYPE,
+                crate::scene::DEPTH_MAP_2D_PLUGIN_SCENE_COMMAND_TYPE,
                 Arc::new(crate::DepthMap2dSceneCommandHandler),
             );
             plugin_scene_handlers.register(
-                amigo_scene::DEPTH_AUX_MAP_2D_PLUGIN_SCENE_COMMAND_TYPE,
+                crate::scene::DEPTH_AUX_MAP_2D_PLUGIN_SCENE_COMMAND_TYPE,
                 Arc::new(crate::DepthMap2dSceneCommandHandler),
             );
         }

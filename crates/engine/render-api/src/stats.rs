@@ -37,7 +37,8 @@ pub struct RenderFrameStats {
     pub npr_stroke_budget_exhausted: usize,
     pub npr_viewport: [u32; 2],
     pub npr_preset: Option<&'static str>,
-    pub npr_debug_view: Option<amigo_render_npr::NprDebugView>,
+    /// Domain-owned per-frame data (for example the active NPR debug view).
+    pub extensions: crate::RenderPacketExtensions,
 }
 
 use std::sync::Mutex;

@@ -18,7 +18,7 @@ pub struct PostFx2dPlugin;
 
 pub struct PostFx2dConsoleCompletionProvider;
 
-impl amigo_devtools::ConsoleCompletionProvider for PostFx2dConsoleCompletionProvider {
+impl amigo_console_api::ConsoleCompletionProvider for PostFx2dConsoleCompletionProvider {
     fn provider_id(&self) -> &'static str {
         "amigo.postfx.composite"
     }
@@ -26,7 +26,7 @@ impl amigo_devtools::ConsoleCompletionProvider for PostFx2dConsoleCompletionProv
     fn augment_context(
         &self,
         runtime: &amigo_runtime::Runtime,
-        context: &mut amigo_devtools::ConsoleCompletionContext,
+        context: &mut amigo_console_api::ConsoleCompletionContext,
     ) {
         context.postfx_indices = runtime
             .resolve::<PostFx2dService>()
@@ -62,13 +62,15 @@ impl RuntimePlugin for PostFx2dPlugin {
 
     fn register(&self, registry: &mut ServiceRegistry) -> AmigoResult<()> {
         registry.register(PostFx2dService::default())?;
-        if !registry.has::<amigo_editor_ingame::IngameEditorRuntimeApplyProviderRegistry>() {
-            registry.register(
-                amigo_editor_ingame::IngameEditorRuntimeApplyProviderRegistry::default(),
-            )?;
+        amigo_scripting_rhai_api::register_rhai_domain_bindings(
+            registry,
+            crate::scripting::rhai_api::PostFxRhaiBindings,
+        )?;
+        if !registry.has::<amigo_editor_api::EditorRuntimeApplyProviderRegistry>() {
+            registry.register(amigo_editor_api::EditorRuntimeApplyProviderRegistry::default())?;
         }
         if let Some(editor_apply) =
-            registry.resolve::<amigo_editor_ingame::IngameEditorRuntimeApplyProviderRegistry>()
+            registry.resolve::<amigo_editor_api::EditorRuntimeApplyProviderRegistry>()
         {
             editor_apply.register(crate::CompositeEditorRuntimeApplyProvider);
         }
@@ -83,18 +85,18 @@ impl RuntimePlugin for PostFx2dPlugin {
             scene_handlers.as_ref(),
             CompositePostFx2dRuntimeSceneCommandHandler,
         );
-        if !registry.has::<amigo_devtools::ConsoleCompletionProviderRegistry>() {
-            registry.register(amigo_devtools::ConsoleCompletionProviderRegistry::default())?;
+        if !registry.has::<amigo_console_api::ConsoleCompletionProviderRegistry>() {
+            registry.register(amigo_console_api::ConsoleCompletionProviderRegistry::default())?;
         }
         registry
-            .required::<amigo_devtools::ConsoleCompletionProviderRegistry>()?
+            .required::<amigo_console_api::ConsoleCompletionProviderRegistry>()?
             .register(PostFx2dConsoleCompletionProvider);
-        if !registry.has::<amigo_devtools::RuntimeConsoleCommandRegistry>() {
-            registry.register(amigo_devtools::RuntimeConsoleCommandRegistry::default())?;
+        if !registry.has::<amigo_console_api::RuntimeConsoleCommandRegistry>() {
+            registry.register(amigo_console_api::RuntimeConsoleCommandRegistry::default())?;
         }
-        amigo_devtools::register_runtime_console_command_handler(
+        amigo_console_api::register_runtime_console_command_handler(
             registry
-                .required::<amigo_devtools::RuntimeConsoleCommandRegistry>()?
+                .required::<amigo_console_api::RuntimeConsoleCommandRegistry>()?
                 .as_ref(),
             crate::PostFxConsoleCommandHandler,
         );

@@ -6,14 +6,13 @@ use std::{
 
 use amigo_core::{AmigoError, AmigoResult};
 use amigo_modding::ModCatalog;
-use amigo_scene::{
-    SceneCommand, SceneEvent, SceneEventQueue, SceneService, ScriptComponentParamValueSceneCommand,
-    format_scene_command,
-};
+use amigo_scene::{SceneCommand, SceneEvent, SceneEventQueue, SceneService, format_scene_command};
 use amigo_scripting_api::{
     ScriptComponentDefinition, ScriptComponentService, ScriptParams, ScriptRuntimeService,
     ScriptSourceContext, ScriptValue,
 };
+
+use crate::ScriptComponentParamValueSceneCommand;
 
 pub struct RhaiSceneCommandHandler;
 
@@ -34,7 +33,7 @@ pub fn can_handle_rhai_scene_command(command: &SceneCommand) -> bool {
     matches!(
         command,
         SceneCommand::Plugin { command }
-            if command.command_type == amigo_scene::SCRIPT_COMPONENT_PLUGIN_SCENE_COMMAND_TYPE
+            if command.command_type == crate::SCRIPT_COMPONENT_PLUGIN_SCENE_COMMAND_TYPE
     )
 }
 
@@ -44,10 +43,10 @@ pub fn handle_rhai_scene_command(
 ) -> AmigoResult<RhaiSceneCommandOutcome> {
     match command {
         SceneCommand::Plugin { command }
-            if command.command_type == amigo_scene::SCRIPT_COMPONENT_PLUGIN_SCENE_COMMAND_TYPE =>
+            if command.command_type == crate::SCRIPT_COMPONENT_PLUGIN_SCENE_COMMAND_TYPE =>
         {
             let command = command
-                .payload_as::<amigo_scene::ScriptComponentSceneCommand>()
+                .payload_as::<crate::ScriptComponentSceneCommand>()
                 .ok_or_else(|| {
                     AmigoError::Message(
                         "script component plugin scene command payload type mismatch".to_owned(),

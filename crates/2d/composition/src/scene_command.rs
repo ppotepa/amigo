@@ -28,9 +28,9 @@ pub fn can_handle_composition_scene_command(command: &SceneCommand) -> bool {
         SceneCommand::Plugin { command }
             if matches!(
                 command.command_type.as_str(),
-                amigo_scene::RENDER_LAYER_2D_PLUGIN_SCENE_COMMAND_TYPE
-                    | amigo_scene::VISUAL2D_SPATIAL_PLUGIN_SCENE_COMMAND_TYPE
-                    | amigo_scene::LIGHT_ROUTE_2D_PLUGIN_SCENE_COMMAND_TYPE
+                crate::RENDER_LAYER_2D_PLUGIN_SCENE_COMMAND_TYPE
+                    | crate::VISUAL2D_SPATIAL_PLUGIN_SCENE_COMMAND_TYPE
+                    | crate::LIGHT_ROUTE_2D_PLUGIN_SCENE_COMMAND_TYPE
             )
     )
 }
@@ -41,10 +41,10 @@ pub fn handle_composition_scene_command(
 ) -> AmigoResult<CompositionSceneCommandOutcome> {
     match command {
         SceneCommand::Plugin { command }
-            if command.command_type == amigo_scene::RENDER_LAYER_2D_PLUGIN_SCENE_COMMAND_TYPE =>
+            if command.command_type == crate::RENDER_LAYER_2D_PLUGIN_SCENE_COMMAND_TYPE =>
         {
             let Some(command) = command
-                .payload_as::<amigo_scene::RenderLayer2dSceneCommand>()
+                .payload_as::<crate::RenderLayer2dSceneCommand>()
                 .cloned()
             else {
                 return Err(AmigoError::Message(
@@ -58,10 +58,10 @@ pub fn handle_composition_scene_command(
             Ok(CompositionSceneCommandOutcome::RenderLayer { id, source_mod })
         }
         SceneCommand::Plugin { command }
-            if command.command_type == amigo_scene::LIGHT_ROUTE_2D_PLUGIN_SCENE_COMMAND_TYPE =>
+            if command.command_type == crate::LIGHT_ROUTE_2D_PLUGIN_SCENE_COMMAND_TYPE =>
         {
             let Some(command) = command
-                .payload_as::<amigo_scene::LightRoute2dSceneCommand>()
+                .payload_as::<crate::LightRoute2dSceneCommand>()
                 .cloned()
             else {
                 return Err(AmigoError::Message(
@@ -78,10 +78,10 @@ pub fn handle_composition_scene_command(
             })
         }
         SceneCommand::Plugin { command }
-            if command.command_type == amigo_scene::VISUAL2D_SPATIAL_PLUGIN_SCENE_COMMAND_TYPE =>
+            if command.command_type == crate::VISUAL2D_SPATIAL_PLUGIN_SCENE_COMMAND_TYPE =>
         {
             let Some(depth_space) = command
-                .payload_as::<amigo_scene::DepthSpace2dSceneCommand>()
+                .payload_as::<crate::DepthSpace2dSceneCommand>()
                 .copied()
             else {
                 return Err(AmigoError::Message(

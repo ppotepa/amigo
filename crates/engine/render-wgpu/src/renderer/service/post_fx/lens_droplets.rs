@@ -2,6 +2,17 @@ use amigo_render_api::PostFxLensDroplets2d;
 
 use crate::{WgpuOffscreenTarget, renderer::service::WgpuSceneRenderer, renderer::*};
 
+use super::executor::effect_executor;
+
+pub(super) struct LensDropletsExecutor;
+
+effect_executor!(
+    LensDropletsExecutor,
+    crate::renderer::service::POST_FX_EXECUTOR_LENS_DROPLETS,
+    into_lens_droplets,
+    |renderer, ctx, effect| execute_lens_droplets(renderer, effect, ctx.input_view, ctx.output)
+);
+
 pub(crate) fn execute_lens_droplets(
     renderer: &mut WgpuSceneRenderer,
     lens: PostFxLensDroplets2d,
@@ -141,7 +152,7 @@ fn render_lens_droplets_overlay_to_offscreen(
             .device
             .create_buffer_init(&wgpu::util::BufferInitDescriptor {
                 label: Some("amigo-lens-droplets-overlay-vertices"),
-                contents: vertices_as_bytes(&batch.vertices),
+                contents: bytemuck::cast_slice(&batch.vertices),
                 usage: wgpu::BufferUsages::VERTEX,
             });
 

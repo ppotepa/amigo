@@ -85,7 +85,7 @@ impl WgpuSceneRenderer {
             .device
             .create_buffer_init(&wgpu::util::BufferInitDescriptor {
                 label: Some("amigo-offscreen-copy-vertex-buffer"),
-                contents: texture_vertices_as_bytes(&world_batch.vertices),
+                contents: bytemuck::cast_slice(&world_batch.vertices),
                 usage: wgpu::BufferUsages::VERTEX,
             });
 
@@ -141,7 +141,7 @@ impl WgpuSceneRenderer {
             .device
             .create_buffer_init(&wgpu::util::BufferInitDescriptor {
                 label: Some("amigo-offscreen-composite-vertex-buffer"),
-                contents: texture_vertices_as_bytes(&batch.vertices),
+                contents: bytemuck::cast_slice(&batch.vertices),
                 usage: wgpu::BufferUsages::VERTEX,
             });
 
@@ -200,7 +200,7 @@ impl WgpuSceneRenderer {
             .device
             .create_buffer_init(&wgpu::util::BufferInitDescriptor {
                 label: Some("amigo-offscreen-composite-tinted-vertex-buffer"),
-                contents: texture_vertices_as_bytes(&batch.vertices),
+                contents: bytemuck::cast_slice(&batch.vertices),
                 usage: wgpu::BufferUsages::VERTEX,
             });
 

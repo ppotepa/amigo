@@ -16,7 +16,31 @@ use crate::renderer::service::{WgpuFrameRenderRequest, WgpuSceneRenderer};
 use self::pipelines::RainGlassPipelines;
 use self::resources::{RainGlassRenderTarget, RainGlassResources};
 use self::simulation::RainGlassSimulation;
-use self::types::{RainGlassInstance, RainGlassUniform, bytes_of};
+use self::types::{RainGlassInstance, RainGlassUniform};
+
+use super::executor::effect_executor;
+use super::visual_source::composite_descriptor_visual_source_response;
+
+pub(super) struct RainGlassExecutor;
+
+effect_executor!(
+    RainGlassExecutor,
+    crate::renderer::service::POST_FX_EXECUTOR_RAIN_GLASS,
+    into_rain_glass,
+    |renderer, ctx, effect| {
+        let response = (effect.scene_light_response + effect.opacity).clamp(0.0, 2.0) / 5.0;
+        execute_rain_glass(
+            renderer,
+            ctx.request,
+            ctx.host_id,
+            ctx.effect_id,
+            effect,
+            ctx.input_view,
+            ctx.output,
+        )?;
+        composite_descriptor_visual_source_response(renderer, ctx.descriptor, ctx.output, response)
+    }
+);
 
 pub(crate) struct RainGlassRenderRuntime {
     simulation: RainGlassSimulation,
@@ -50,7 +74,7 @@ impl RainGlassRenderRuntime {
         let pipelines = RainGlassPipelines::new(device, format);
         let uniform_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
             label: Some("amigo-rain-glass-uniform-buffer"),
-            contents: bytes_of(&RainGlassUniform::new(
+            contents: bytemuck::bytes_of(&RainGlassUniform::new(
                 RainGlass2d::default(),
                 1,
                 1,
@@ -60,12 +84,12 @@ impl RainGlassRenderRuntime {
         });
         let blur_h_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
             label: Some("amigo-rain-glass-blur-h-buffer"),
-            contents: bytes_of(&[1.0f32, 0.0, 0.0, 0.0]),
+            contents: bytemuck::bytes_of(&[1.0f32, 0.0, 0.0, 0.0]),
             usage: wgpu::BufferUsages::UNIFORM,
         });
         let blur_v_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
             label: Some("amigo-rain-glass-blur-v-buffer"),
-            contents: bytes_of(&[0.0f32, 1.0, 0.0, 0.0]),
+            contents: bytemuck::bytes_of(&[0.0f32, 1.0, 0.0, 0.0]),
             usage: wgpu::BufferUsages::UNIFORM,
         });
         let instance_capacity = 1;
@@ -103,6 +127,7 @@ impl RainGlassRenderRuntime {
         }
     }
 
+    #[allow(clippy::too_many_arguments)]
     pub(crate) fn execute(
         &mut self,
         device: &wgpu::Device,
@@ -197,7 +222,7 @@ impl RainGlassRenderRuntime {
         dt: f32,
     ) {
         let uniform = RainGlassUniform::new(cfg, width, height, dt);
-        queue.write_buffer(&self.uniform_buffer, 0, bytes_of(&uniform));
+        queue.write_buffer(&self.uniform_buffer, 0, bytemuck::bytes_of(&uniform));
     }
 
     fn write_instances(
@@ -228,7 +253,7 @@ impl RainGlassRenderRuntime {
         self.trail_instance_count = persistent_start - trail_start;
         self.persistent_instance_count = all.len() as u32 - persistent_start;
         if !all.is_empty() {
-            queue.write_buffer(&self.instance_buffer, 0, RainGlassInstance::bytes(&all));
+            queue.write_buffer(&self.instance_buffer, 0, bytemuck::cast_slice(&all));
         }
         (trail_start, persistent_start)
     }
@@ -563,6 +588,7 @@ impl RainGlassRenderRuntime {
         pass.draw(0..6, 0..1);
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn pass_compose(
         &self,
         device: &wgpu::Device,

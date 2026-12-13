@@ -1,18 +1,39 @@
 use crate::{
-    AabbCollider2dSceneCommand, KinematicBody2dSceneCommand, Material3dSceneCommand,
-    Mesh3dSceneCommand, MotionController2dSceneCommand, SceneCommand, SceneCommandQueue,
+    SceneCommand, SceneCommandQueue,
     SceneEvent, SceneEventQueue, SceneKey, SceneSelectionCommandContext,
-    SceneSelectionCommandOutcome, SceneService, SceneTransitionService, Sprite2dSceneCommand,
-    Text2dSceneCommand, TileMap2dSceneCommand, TileMapMarker2dSceneCommand, Trigger2dSceneCommand,
-    aabb_collider_2d_plugin_scene_command, can_handle_scene_selection_scene_command,
-    handle_scene_selection_scene_command, kinematic_body_2d_plugin_scene_command,
-    material_3d_plugin_scene_command, mesh_3d_plugin_scene_command,
-    motion_controller_2d_plugin_scene_command, sprite_2d_plugin_scene_command,
-    text_2d_plugin_scene_command, tilemap_2d_plugin_scene_command,
-    tilemap_marker_2d_plugin_scene_command, trigger_2d_plugin_scene_command,
+    SceneSelectionCommandOutcome, SceneService, SceneTransitionService,
+    TileMapMarker2dSceneCommand, 
+    can_handle_scene_selection_scene_command,
+    handle_scene_selection_scene_command,
+    tilemap_marker_2d_plugin_scene_command,
 };
-use amigo_assets::AssetKey;
+use crate::{PluginSceneCommand, PluginSceneCommandPayload};
 use amigo_math::{Transform3, Vec2};
+use std::{any::Any, sync::Arc};
+
+#[derive(Debug, Clone, PartialEq)]
+struct SamplePluginCommand(&'static str);
+
+impl PluginSceneCommandPayload for SamplePluginCommand {
+    fn command_type(&self) -> &'static str {
+        self.0
+    }
+
+    fn command_as_any(&self) -> &dyn Any {
+        self
+    }
+
+    fn eq_payload(&self, other: &dyn PluginSceneCommandPayload) -> bool {
+        other
+            .command_as_any()
+            .downcast_ref::<SamplePluginCommand>()
+            .is_some_and(|command| command == self)
+    }
+}
+
+fn sample_plugin_scene_command(command_type: &'static str) -> PluginSceneCommand {
+    PluginSceneCommand::new(Arc::new(SamplePluginCommand(command_type)))
+}
 
 #[test]
 fn queues_placeholder_scene_commands_and_events() {
@@ -51,75 +72,15 @@ fn queues_domain_scene_commands() {
         transform: Some(Transform3::default()),
     });
 
-    commands.submit(SceneCommand::plugin(sprite_2d_plugin_scene_command(
-        Sprite2dSceneCommand::new(
-            "playground-2d",
-            "playground-2d-sprite",
-            AssetKey::new("playground-2d/spritesheets/sprite-lab"),
-            Vec2::new(128.0, 128.0),
-        ),
+    commands.submit(SceneCommand::plugin(sample_plugin_scene_command(
+        "test.queues.sample.Sprite",
     )));
-    commands.submit(SceneCommand::plugin(text_2d_plugin_scene_command(
-        Text2dSceneCommand::new(
-            "playground-2d",
-            "playground-2d-label",
-            "AMIGO 2D",
-            AssetKey::new("playground-2d/fonts/debug-ui"),
-            Vec2::new(320.0, 64.0),
-        ),
+    commands.submit(SceneCommand::plugin(sample_plugin_scene_command(
+        "test.queues.sample.Text",
     )));
-    commands.submit(SceneCommand::plugin(tilemap_2d_plugin_scene_command(
-        TileMap2dSceneCommand::new(
-            "playground-sidescroller",
-            "playground-sidescroller-tilemap",
-            AssetKey::new("playground-sidescroller/spritesheets/platformer/tilesets/platform/base"),
-            Vec2::new(16.0, 16.0),
-            vec!["....".to_owned(), "####".to_owned()],
-        ),
+    commands.submit(SceneCommand::plugin(sample_plugin_scene_command(
+        "test.queues.sample.TileMap",
     )));
-    commands.submit(SceneCommand::plugin(
-        kinematic_body_2d_plugin_scene_command(KinematicBody2dSceneCommand::new(
-            "playground-sidescroller",
-            "playground-sidescroller-player",
-            Vec2::ZERO,
-            1.0,
-            720.0,
-        )),
-    ));
-    commands.submit(SceneCommand::plugin(aabb_collider_2d_plugin_scene_command(
-        AabbCollider2dSceneCommand::new(
-            "playground-sidescroller",
-            "playground-sidescroller-player",
-            Vec2::new(20.0, 30.0),
-            Vec2::new(0.0, 1.0),
-            "player",
-            vec!["world".to_owned(), "trigger".to_owned()],
-        ),
-    )));
-    commands.submit(SceneCommand::plugin(trigger_2d_plugin_scene_command(
-        Trigger2dSceneCommand::new(
-            "playground-sidescroller",
-            "playground-sidescroller-coin",
-            Vec2::new(16.0, 16.0),
-            Vec2::ZERO,
-            "trigger",
-            vec!["player".to_owned()],
-            Some("coin.collected".to_owned()),
-        ),
-    )));
-    commands.submit(SceneCommand::plugin(
-        motion_controller_2d_plugin_scene_command(MotionController2dSceneCommand::new(
-            "playground-sidescroller",
-            "playground-sidescroller-player",
-            180.0,
-            900.0,
-            1200.0,
-            500.0,
-            900.0,
-            -360.0,
-            720.0,
-        )),
-    ));
     commands.submit(SceneCommand::plugin(
         tilemap_marker_2d_plugin_scene_command(TileMapMarker2dSceneCommand::new(
             "playground-sidescroller",
@@ -130,24 +91,8 @@ fn queues_domain_scene_commands() {
             Vec2::new(0.0, 8.0),
         )),
     ));
-    commands.submit(SceneCommand::plugin(mesh_3d_plugin_scene_command(
-        Mesh3dSceneCommand::new(
-            "playground-3d",
-            "playground-3d-probe",
-            AssetKey::new("playground-3d/meshes/probe"),
-        ),
-    )));
-    commands.submit(SceneCommand::plugin(material_3d_plugin_scene_command(
-        Material3dSceneCommand::new(
-            "playground-3d",
-            "playground-3d-probe",
-            "debug-surface",
-            Some(AssetKey::new("playground-3d/materials/debug-surface")),
-        ),
-    )));
-
-    assert_eq!(commands.pending().len(), 11);
-    assert_eq!(commands.drain().len(), 11);
+    assert_eq!(commands.pending().len(), 5);
+    assert_eq!(commands.drain().len(), 5);
 }
 
 #[test]

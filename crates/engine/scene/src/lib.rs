@@ -18,6 +18,7 @@ mod component_metadata_provider;
 mod component_schema_registry;
 /// Authored scene document structures and loading entry points.
 mod document;
+mod document_hydrator;
 /// Service contracts that other engine domains expose to the scene layer.
 mod domain_services;
 /// Effective editor-property access semantics.
@@ -30,10 +31,10 @@ mod error;
 mod graph;
 /// Hydration pipeline that expands documents into runtime work.
 mod hydration;
+/// Shared document-to-runtime conversion helpers for hydrating components.
+pub mod hydration_support;
 /// Declarative metadata traits used by engine, backend DTOs, editor UI, and tools.
 mod metadata_traits;
-/// Commands for the 2D motion domain.
-mod motion_commands;
 /// Commands for the particle domain.
 mod particle_commands;
 /// Runtime plugin wiring for the scene crate.
@@ -78,13 +79,13 @@ pub use component_metadata_domains::*;
 pub use component_metadata_provider::*;
 pub use component_schema_registry::*;
 pub use document::*;
+pub use document_hydrator::*;
 pub use domain_services::*;
 pub use entity::*;
 pub use error::*;
 pub use graph::*;
 pub use hydration::*;
 pub use metadata_traits::*;
-pub use motion_commands::*;
 pub use particle_commands::*;
 pub use plugin::*;
 pub use plugin_command::*;

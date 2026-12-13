@@ -1,9 +1,7 @@
 use amigo_plugin_api::CandidateStatus;
 
-use crate::api::{
-    scene_velocity_target_id, temporal_exposure_target_id, MotionShutterCandidate2d,
-    MotionShutterSource2d,
-};
+use crate::api::{scene_velocity_target_id, temporal_exposure_target_id, MotionShutterCandidate2d};
+use amigo_camera::MotionShutterSource2d;
 
 pub fn resolve_motion_shutter_candidate_2d(
     source: &MotionShutterSource2d,

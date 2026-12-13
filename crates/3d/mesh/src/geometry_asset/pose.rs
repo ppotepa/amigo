@@ -115,7 +115,7 @@ impl GeometryDefinition {
                 frame.positions.push(point.to_array());
             }
             let mirrored = primitive.skin.is_none() && global[primitive.node].determinant() < 0.0;
-            for triangle in primitive.indices.chunks_exact(3) {
+            for triangle in primitive.indices.as_chunks::<3>().0 {
                 let mut indices = [
                     triangle[0] + offset,
                     triangle[1] + offset,

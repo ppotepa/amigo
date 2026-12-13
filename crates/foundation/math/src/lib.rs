@@ -75,6 +75,79 @@ impl Default for Transform3 {
     }
 }
 
+pub fn sub(left: Vec3, right: Vec3) -> Vec3 {
+    Vec3::new(left.x - right.x, left.y - right.y, left.z - right.z)
+}
+
+pub fn cross(left: Vec3, right: Vec3) -> Vec3 {
+    Vec3::new(
+        left.y * right.z - left.z * right.y,
+        left.z * right.x - left.x * right.z,
+        left.x * right.y - left.y * right.x,
+    )
+}
+
+pub fn dot(left: Vec3, right: Vec3) -> f32 {
+    left.x * right.x + left.y * right.y + left.z * right.z
+}
+
+/// Returns the unit vector, or `Vec3::ZERO` when the length is not above `f32::EPSILON`.
+pub fn normalize(value: Vec3) -> Vec3 {
+    let length = dot(value, value).sqrt();
+    if length <= f32::EPSILON {
+        Vec3::ZERO
+    } else {
+        Vec3::new(value.x / length, value.y / length, value.z / length)
+    }
+}
+
+pub fn rotate_x(point: Vec3, angle: f32) -> Vec3 {
+    let sin = angle.sin();
+    let cos = angle.cos();
+    Vec3::new(
+        point.x,
+        point.y * cos - point.z * sin,
+        point.y * sin + point.z * cos,
+    )
+}
+
+pub fn rotate_y(point: Vec3, angle: f32) -> Vec3 {
+    let sin = angle.sin();
+    let cos = angle.cos();
+    Vec3::new(
+        point.x * cos + point.z * sin,
+        point.y,
+        -point.x * sin + point.z * cos,
+    )
+}
+
+pub fn rotate_z(point: Vec3, angle: f32) -> Vec3 {
+    let sin = angle.sin();
+    let cos = angle.cos();
+    Vec3::new(
+        point.x * cos - point.y * sin,
+        point.x * sin + point.y * cos,
+        point.z,
+    )
+}
+
+/// Applies scale, then X/Y/Z euler rotation, then translation.
+pub fn transform_point_3d(point: Vec3, transform: Transform3) -> Vec3 {
+    let scaled = Vec3::new(
+        point.x * transform.scale.x,
+        point.y * transform.scale.y,
+        point.z * transform.scale.z,
+    );
+    let rotated_x = rotate_x(scaled, transform.rotation_euler.x);
+    let rotated_y = rotate_y(rotated_x, transform.rotation_euler.y);
+    let rotated_z = rotate_z(rotated_y, transform.rotation_euler.z);
+    Vec3::new(
+        rotated_z.x + transform.translation.x,
+        rotated_z.y + transform.translation.y,
+        rotated_z.z + transform.translation.z,
+    )
+}
+
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct ColorRgba {
     pub r: f32,

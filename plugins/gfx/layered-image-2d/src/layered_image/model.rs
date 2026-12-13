@@ -1,96 +1,58 @@
 use amigo_assets::AssetKey;
-use amigo_composite_plugin::PostFx2dStack;
-use amigo_math::{ColorRgba, Transform2, Vec2};
+use amigo_math::{Transform2, Vec2};
+use amigo_render_api::{LayeredImageBlendMode2d, LayeredImageViewportFit2d};
 use amigo_scene::SceneEntityId;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum LayeredImageBlendMode2d {
-    Alpha,
-    Additive,
-    Screen,
-    Multiply,
-    Lighten,
-}
-
-impl LayeredImageBlendMode2d {
-    pub fn parse(value: &str) -> Self {
-        Self::parse_strict(value).unwrap_or(Self::Alpha)
-    }
-
-    pub fn parse_strict(value: &str) -> Option<Self> {
-        match value.trim().to_ascii_lowercase().as_str() {
-            "alpha" => Some(Self::Alpha),
-            "add" | "additive" => Some(Self::Additive),
-            "screen" => Some(Self::Screen),
-            "multiply" => Some(Self::Multiply),
-            "lighten" => Some(Self::Lighten),
-            _ => None,
-        }
-    }
-
-    pub fn as_str(self) -> &'static str {
-        match self {
-            Self::Alpha => "alpha",
-            Self::Additive => "additive",
-            Self::Screen => "screen",
-            Self::Multiply => "multiply",
-            Self::Lighten => "lighten",
-        }
+pub fn parse_blend_mode_strict(value: &str) -> Option<LayeredImageBlendMode2d> {
+    match value.trim().to_ascii_lowercase().as_str() {
+        "alpha" => Some(LayeredImageBlendMode2d::Alpha),
+        "add" | "additive" => Some(LayeredImageBlendMode2d::Additive),
+        "screen" => Some(LayeredImageBlendMode2d::Screen),
+        "multiply" => Some(LayeredImageBlendMode2d::Multiply),
+        "lighten" => Some(LayeredImageBlendMode2d::Lighten),
+        _ => None,
     }
 }
 
-impl From<amigo_scene::LayeredImageBlendMode2dSceneCommand> for LayeredImageBlendMode2d {
-    fn from(value: amigo_scene::LayeredImageBlendMode2dSceneCommand) -> Self {
+pub fn blend_mode_name(mode: LayeredImageBlendMode2d) -> &'static str {
+    match mode {
+        LayeredImageBlendMode2d::Alpha => "alpha",
+        LayeredImageBlendMode2d::Additive => "additive",
+        LayeredImageBlendMode2d::Screen => "screen",
+        LayeredImageBlendMode2d::Multiply => "multiply",
+        LayeredImageBlendMode2d::Lighten => "lighten",
+    }
+}
+
+impl From<crate::LayeredImageBlendMode2dSceneCommand> for LayeredImageBlendMode2d {
+    fn from(value: crate::LayeredImageBlendMode2dSceneCommand) -> Self {
         match value {
-            amigo_scene::LayeredImageBlendMode2dSceneCommand::Alpha => Self::Alpha,
-            amigo_scene::LayeredImageBlendMode2dSceneCommand::Additive => Self::Additive,
-            amigo_scene::LayeredImageBlendMode2dSceneCommand::Screen => Self::Screen,
-            amigo_scene::LayeredImageBlendMode2dSceneCommand::Multiply => Self::Multiply,
-            amigo_scene::LayeredImageBlendMode2dSceneCommand::Lighten => Self::Lighten,
+            crate::LayeredImageBlendMode2dSceneCommand::Alpha => Self::Alpha,
+            crate::LayeredImageBlendMode2dSceneCommand::Additive => Self::Additive,
+            crate::LayeredImageBlendMode2dSceneCommand::Screen => Self::Screen,
+            crate::LayeredImageBlendMode2dSceneCommand::Multiply => Self::Multiply,
+            crate::LayeredImageBlendMode2dSceneCommand::Lighten => Self::Lighten,
         }
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum LayeredImageViewportFit2d {
-    Fixed,
-    Stretch,
-    Contain,
-    Cover,
-}
-
-impl From<amigo_scene::LayeredImageViewportFit2dSceneCommand> for LayeredImageViewportFit2d {
-    fn from(value: amigo_scene::LayeredImageViewportFit2dSceneCommand) -> Self {
-        match value {
-            amigo_scene::LayeredImageViewportFit2dSceneCommand::Fixed => Self::Fixed,
-            amigo_scene::LayeredImageViewportFit2dSceneCommand::Stretch => Self::Stretch,
-            amigo_scene::LayeredImageViewportFit2dSceneCommand::Contain => Self::Contain,
-            amigo_scene::LayeredImageViewportFit2dSceneCommand::Cover => Self::Cover,
+pub fn viewport_fit_from_scene_command(
+    value: amigo_2d_spatial::LayeredImageViewportFit2dSceneCommand,
+) -> LayeredImageViewportFit2d {
+    match value {
+        amigo_2d_spatial::LayeredImageViewportFit2dSceneCommand::Fixed => {
+            LayeredImageViewportFit2d::Fixed
+        }
+        amigo_2d_spatial::LayeredImageViewportFit2dSceneCommand::Stretch => {
+            LayeredImageViewportFit2d::Stretch
+        }
+        amigo_2d_spatial::LayeredImageViewportFit2dSceneCommand::Contain => {
+            LayeredImageViewportFit2d::Contain
+        }
+        amigo_2d_spatial::LayeredImageViewportFit2dSceneCommand::Cover => {
+            LayeredImageViewportFit2d::Cover
         }
     }
-}
-
-#[derive(Debug, Clone, PartialEq)]
-pub struct LayeredImageLayer {
-    pub id: String,
-    pub label: String,
-    pub image: String,
-    pub blend_mode: LayeredImageBlendMode2d,
-    pub opacity: f32,
-    pub color: Option<ColorRgba>,
-    pub animation_hint: Option<String>,
-    pub post_fx: Option<PostFx2dStack>,
-    pub enabled: bool,
-}
-
-#[derive(Debug, Clone, PartialEq)]
-pub struct LayeredImageAsset {
-    pub key: AssetKey,
-    pub label: Option<String>,
-    pub canvas_size: Vec2,
-    pub base_image: String,
-    pub layers: Vec<LayeredImageLayer>,
-    pub preview_image: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -99,7 +61,7 @@ pub struct LayeredImageLayerOverride {
     pub opacity: Option<f32>,
     pub enabled: Option<bool>,
     pub blend_mode: Option<LayeredImageBlendMode2d>,
-    pub visual_maps: Option<amigo_scene::VisualMaps2dSceneCommand>,
+    pub visual_maps: Option<amigo_material_api::VisualMaps2dSceneCommand>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -108,7 +70,7 @@ pub struct LayeredImageInstance {
     pub size: Vec2,
     pub base_opacity: f32,
     pub viewport_fit: LayeredImageViewportFit2d,
-    pub visual_maps: Option<amigo_scene::VisualMaps2dSceneCommand>,
+    pub visual_maps: Option<amigo_material_api::VisualMaps2dSceneCommand>,
     pub layer_overrides: Vec<LayeredImageLayerOverride>,
 }
 

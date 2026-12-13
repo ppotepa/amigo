@@ -158,7 +158,7 @@ impl WgpuSceneRenderer {
                     .device
                     .create_buffer_init(&wgpu::util::BufferInitDescriptor {
                         label: Some("amigo-render-color-vertices"),
-                        contents: vertices_as_bytes(&batch.vertices),
+                        contents: bytemuck::cast_slice(&batch.vertices),
                         usage: wgpu::BufferUsages::VERTEX,
                     })
             })
@@ -170,7 +170,7 @@ impl WgpuSceneRenderer {
                     .device
                     .create_buffer_init(&wgpu::util::BufferInitDescriptor {
                         label: Some("amigo-render-texture-vertices"),
-                        contents: texture_vertices_as_bytes(&batch.vertices),
+                        contents: bytemuck::cast_slice(&batch.vertices),
                         usage: wgpu::BufferUsages::VERTEX,
                     })
             })
@@ -182,7 +182,7 @@ impl WgpuSceneRenderer {
                     .device
                     .create_buffer_init(&wgpu::util::BufferInitDescriptor {
                         label: Some("amigo-render-ui-texture-vertices"),
-                        contents: texture_vertices_as_bytes(&batch.vertices),
+                        contents: bytemuck::cast_slice(&batch.vertices),
                         usage: wgpu::BufferUsages::VERTEX,
                     })
             })

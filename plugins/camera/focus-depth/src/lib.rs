@@ -11,3 +11,4 @@ pub mod scripting;
 
 pub use depth_map::*;
 pub use runtime::*;
+pub use scene::command::*;

@@ -7,4 +7,5 @@ pub mod scene;
 pub mod tilemap;
 
 pub use render::*;
+pub use scene::command::*;
 pub use tilemap::*;

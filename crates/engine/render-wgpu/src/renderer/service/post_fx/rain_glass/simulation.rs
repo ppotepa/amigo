@@ -259,7 +259,7 @@ impl RainGlassSimulation {
             let since_last_y = drop.y - drop.last_trail_y;
             let since_last = (since_last_x * since_last_x + since_last_y * since_last_y).sqrt();
 
-            let ribbon_step = cfg.trail_distance_min_px.min(8.0).max(3.0);
+            let ribbon_step = cfg.trail_distance_min_px.clamp(3.0, 8.0);
             if since_last < ribbon_step && dist < ribbon_step {
                 continue;
             }
@@ -693,6 +693,7 @@ fn reference_raw_trail_density(cfg: RainGlass2d) -> f32 {
 }
 
 impl RainGlassDrop {
+    #[allow(clippy::too_many_arguments)]
     fn new(
         id: u64,
         x: f32,

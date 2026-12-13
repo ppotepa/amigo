@@ -1,17 +1,13 @@
 use amigo_math::ColorRgba;
 use amigo_overlay_api::{
-    UiOverlayDocument, UiOverlayLayer, UiOverlayNode, UiOverlayNodeKind, UiOverlayStyle,
-    UiOverlayViewport, UiOverlayViewportScaling, UiViewportSize,
+    DebugOverlayRenderOutput, UiOverlayDocument, UiOverlayLayer, UiOverlayNode, UiOverlayNodeKind,
+    UiOverlayStyle, UiOverlayViewport, UiOverlayViewportScaling, UiViewportSize,
 };
 use amigo_session::ResolvedFrameClockStrategy;
 
 use crate::graph::build_frame_time_graph_nodes;
 use crate::theme::DebugOverlayTheme;
 use crate::{DebugOverlayCorner, DebugOverlayLayoutMode, DebugOverlayPanel, DebugOverlaySnapshot};
-
-pub trait DebugOverlayRenderOutput {
-    fn push_debug_overlay_document(&mut self, document: UiOverlayDocument);
-}
 
 pub struct DebugOverlayRenderExtractor;
 
@@ -569,6 +565,7 @@ fn body_line(content: impl Into<String>, color: ColorRgba) -> OverlayLine {
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn text_node(
     id: impl Into<String>,
     content: String,

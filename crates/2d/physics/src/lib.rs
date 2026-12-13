@@ -2,6 +2,7 @@
 //! It owns collider state, overlap queries, scene commands, and movement helpers shared by scripts and systems.
 
 /// Collision and trigger events produced by the physics domain.
+mod component_metadata;
 mod events;
 /// Shared physics data model for bodies, colliders, and rules.
 mod model;
@@ -11,6 +12,7 @@ mod plugin;
 mod registry;
 mod reset;
 mod runtime_capabilities;
+mod scene;
 mod scene_command;
 /// Scene command adapters for registering physics content from scenes.
 mod scene_commands;
@@ -22,22 +24,19 @@ mod service;
 mod simulation;
 mod systems;
 
+pub use component_metadata::*;
 pub use events::*;
 pub use model::*;
 pub use plugin::*;
 pub use reset::*;
 pub use runtime_capabilities::*;
+pub use scene::*;
 pub use scene_command::*;
 pub use scene_commands::*;
 pub use selectors::*;
 pub use service::*;
 pub use simulation::*;
 pub use systems::*;
-
-pub use amigo_scene::{
-    AabbCollider2dSceneCommand, CircleCollider2dSceneCommand, CollisionEventRule2dSceneCommand,
-    KinematicBody2dSceneCommand, StaticCollider2dSceneCommand, Trigger2dSceneCommand,
-};
 
 #[cfg(test)]
 mod tests;

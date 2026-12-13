@@ -4,7 +4,7 @@ use std::path::Path;
 use amigo_runtime::Runtime;
 use amigo_scene::{
     ComponentRegistry, EditorPropertyValueKind, SceneComponentDocument, SceneDocument,
-    SceneEntityDocument, component_registry_for_runtime, default_component_registry,
+    SceneEntityDocument, component_registry_for_runtime,
 };
 
 use crate::{ControlRange, ControlValueType, path::sanitize_console_segment};
@@ -48,14 +48,6 @@ impl RuntimeControlSceneMetadata {
     pub fn is_known_component(&self, component: &str) -> bool {
         self.known_components.contains(component)
     }
-}
-
-pub fn build_scene_metadata(
-    document: &SceneDocument,
-    relative_document_path: &Path,
-) -> RuntimeControlSceneMetadata {
-    let registry = default_component_registry();
-    build_scene_metadata_with_registry(document, relative_document_path, &registry)
 }
 
 pub fn build_scene_metadata_for_runtime(
@@ -201,11 +193,6 @@ fn sanitize_entity_lookup(value: &str) -> String {
 
 fn preferred_target_alias(entity: &SceneEntityDocument) -> Option<String> {
     let id_target = sanitize_entity_lookup(entity.id.as_str());
-    if let Some(layer) = primary_render_layer(entity) {
-        if layer.contains('.') {
-            return Some(layer);
-        }
-    }
     if let Some(suffix) = entity.id.strip_prefix("beacon-") {
         return Some(format!(
             "lighting.beacon.{}",
@@ -213,13 +200,6 @@ fn preferred_target_alias(entity: &SceneEntityDocument) -> Option<String> {
         ));
     }
     Some(id_target)
-}
-
-fn primary_render_layer(entity: &SceneEntityDocument) -> Option<String> {
-    entity
-        .components
-        .iter()
-        .find_map(|component| component.primary_render_layer().map(str::to_owned))
 }
 
 fn console_component_name(kind: &str) -> String {

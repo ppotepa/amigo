@@ -339,7 +339,7 @@ fn packet_svg(
                     .filter(|stroke| stroke.layer_id.as_deref() == Some(layer.id.as_str()))
                 {
                     let color = preview_color(layer, packet.stroke_color(stroke));
-                    for indices in stroke.indices.chunks_exact(3) {
+                    for indices in stroke.indices.as_chunks::<3>().0 {
                         let (Some(a), Some(b), Some(c)) = (
                             stroke.vertices.get(indices[0] as usize),
                             stroke.vertices.get(indices[1] as usize),

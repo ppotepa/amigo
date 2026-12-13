@@ -23,6 +23,7 @@ members = [
     "crates/engine/event-pipeline",
     "crates/engine/modding",
     "crates/engine/devtools",
+    "crates/engine/console-api",
     "crates/engine/runtime-control",
     "crates/engine/editor-api",
     "crates/engine/editor-session",
@@ -32,6 +33,7 @@ members = [
     "crates/engine/render-npr",
     "crates/engine/overlay-api",
     "crates/engine/render-wgpu",
+    "crates/engine/render-wgpu-npr",
     "crates/engine/session",
     "crates/platform/window-api",
     "crates/platform/window-winit",
@@ -41,6 +43,7 @@ members = [
     "crates/platform/input-winit",
     "crates/scripting/api",
     "crates/scripting/rhai",
+    "crates/scripting/rhai-api",
     "crates/2d/composition",
     "crates/2d/material-api",
     "crates/2d/spatial",
@@ -105,7 +108,7 @@ members = [
 [workspace.package]
 version = "0.1.0"
 edition = "2024"
-rust-version = "1.85"
+rust-version = "1.88"
 license = "MIT OR Apache-2.0"
 authors = ["Amigo Engine Team"]
 
@@ -134,6 +137,7 @@ amigo-behavior = { path = "plugins/gameplay/behavior" }
 amigo-event-pipeline = { path = "crates/engine/event-pipeline" }
 amigo-modding = { path = "crates/engine/modding" }
 amigo-devtools = { path = "crates/engine/devtools" }
+amigo-console-api = { path = "crates/engine/console-api" }
 amigo-camera-core-plugin = { path = "plugins/camera/camera-core" }
 amigo-codemap-plugin = { path = "plugins/devtools/codemap" }
 amigo-camera-optics-plugin = { path = "plugins/camera/camera-optics" }
@@ -171,6 +175,7 @@ amigo-render-api = { path = "crates/engine/render-api" }
 amigo-render-npr = { path = "crates/engine/render-npr" }
 amigo-overlay-api = { path = "crates/engine/overlay-api" }
 amigo-render-wgpu = { path = "crates/engine/render-wgpu" }
+amigo-render-wgpu-npr = { path = "crates/engine/render-wgpu-npr" }
 amigo-window-api = { path = "crates/platform/window-api" }
 amigo-window-winit = { path = "crates/platform/window-winit" }
 amigo-file-watch-api = { path = "crates/platform/file-watch-api" }
@@ -181,6 +186,7 @@ amigo-app-host-api = { path = "crates/platform/app-host-api" }
 amigo-app-host-winit = { path = "crates/platform/app-host-winit" }
 amigo-scripting-api = { path = "crates/scripting/api" }
 amigo-scripting-rhai = { path = "crates/scripting/rhai" }
+amigo-scripting-rhai-api = { path = "crates/scripting/rhai-api" }
 amigo-2d-composition = { path = "crates/2d/composition" }
 amigo-material-api = { path = "crates/2d/material-api" }
 amigo-2d-spatial = { path = "crates/2d/spatial" }
@@ -199,8 +205,8 @@ amigo-panel-api = { path = "crates/ui/panel-api" }
 amigo-panels = { path = "crates/ui/panels" }
 amigo-panel-egui = { path = "crates/ui/panel-egui" }
 serde_json = "1.0"
-amigo-runtime-bundles = { path = "crates/runtime/bundles" }
-amigo-app = { path = "crates/apps/app" }
+amigo-runtime-bundles = { path = "crates/runtime/bundles", default-features = false }
+amigo-app = { path = "crates/apps/app", default-features = false }
 amigo-symbol-explorer = { path = "crates/tools/amigo-symbol-explorer" }
 
 serde = { version = "1.0", features = ["derive"] }

@@ -1,16 +1,17 @@
 use std::sync::Arc;
 
 use amigo_assets::{AssetCatalog, PreparedAsset, PreparedAssetKind};
-use amigo_composite_plugin::RainGlass2d;
+use amigo_render_api::RainGlass2d;
 use amigo_runtime_control::{
     ControlRange, ControlValue, ControlValueType, RuntimeControlError, RuntimeControlProperty,
     RuntimeControlProvider, RuntimeControlRegistry, RuntimeControlTarget,
 };
 
-use crate::{
-    Camera2dRuntimeState, CameraExposureMode2d, CameraId, CameraQualityProfile2d, CameraService,
-    BUILTIN_FILM_STOCKS_2D, BUILTIN_LENS_PROFILES_2D,
-};
+use crate::CameraService;
+use amigo_camera::CameraId;
+use amigo_camera_optics_plugin::runtime::{Camera2dRuntimeState, CameraExposureMode2d};
+use amigo_camera_profiles_plugin::api::CameraQualityProfile2d;
+use amigo_camera_profiles_plugin::runtime::{BUILTIN_FILM_STOCKS_2D, BUILTIN_LENS_PROFILES_2D};
 
 pub struct Camera2dControlProvider {
     service: Arc<CameraService>,

@@ -1,14 +1,19 @@
 use amigo_assets::AssetKey;
 use amigo_camera::camera_optical_response_from_document;
-use amigo_math::{Transform2, Vec2};
+use amigo_camera::RenderContributions2dSceneCommand;
+use amigo_material_api::{
+    Material2dLightingSceneCommand, Material2dOpticalModeSceneCommand,
+    Material2dOpticalSceneCommand, Material2dSceneCommand, VisualMaps2dSceneCommand,
+};
+use amigo_scene::hydration_support::{transform2_for_entity, vec2_from_document};
 use amigo_scene::{
-    Material2dDocument, Material2dLightingSceneCommand, Material2dOpticalModeDocument,
-    Material2dOpticalModeSceneCommand, Material2dOpticalSceneCommand, Material2dSceneCommand,
-    PluginComponentHydrationContext, PluginComponentHydrator, RenderContributions2dSceneCommand,
-    SceneDocumentError, SceneDocumentResult, SceneSpriteAnimationDocument,
-    SceneSpriteSheetDocument, SceneTransform2Document, SceneTransform3Document, SceneVec2Document,
+    Material2dDocument, Material2dOpticalModeDocument, PluginComponentHydrationContext,
+    PluginComponentHydrator, SceneDocumentError, SceneDocumentResult, SceneSpriteAnimationDocument,
+    SceneSpriteSheetDocument, VisualMaps2dDocument,
+};
+
+use super::command::{
     Sprite2dSceneCommand, SpriteAnimation2dSceneOverride, SpriteSheet2dSceneCommand,
-    VisualMaps2dDocument, VisualMaps2dSceneCommand,
 };
 
 use crate::api::{Sprite2dRenderResponse, Sprite2dRenderableCandidate};
@@ -68,7 +73,7 @@ impl PluginComponentHydrator for Sprite2dPluginComponentHydrator {
                         .with_defaults(sprite_render_contribution_defaults())
                         .into_roles(),
                 },
-                material: material2d_scene_command(document.material.clone()),
+                material: material2d_scene_command(document.material),
                 z_index: document.z_index,
                 transform: transform2_for_entity(ctx.entity),
             }),
@@ -87,34 +92,6 @@ fn sprite_render_contribution_defaults() -> [(&'static str, bool); 6] {
         ("bloom.source", false),
         ("camera.fx_source", false),
     ]
-}
-
-fn transform2_for_entity(entity: &amigo_scene::SceneEntityDocument) -> Transform2 {
-    entity
-        .transform2
-        .map(transform2_from_document)
-        .or_else(|| entity.transform3.map(transform2_from_transform3_document))
-        .unwrap_or_default()
-}
-
-fn transform2_from_document(document: SceneTransform2Document) -> Transform2 {
-    Transform2 {
-        translation: vec2_from_document(document.translation),
-        rotation_radians: document.rotation_radians,
-        scale: vec2_from_document(document.scale),
-    }
-}
-
-fn transform2_from_transform3_document(document: SceneTransform3Document) -> Transform2 {
-    Transform2 {
-        translation: Vec2::new(document.translation.x, document.translation.y),
-        rotation_radians: document.rotation_euler.z,
-        scale: Vec2::new(document.scale.x, document.scale.y),
-    }
-}
-
-fn vec2_from_document(value: SceneVec2Document) -> Vec2 {
-    Vec2::new(value.x, value.y)
 }
 
 fn sprite_sheet_from_document(value: SceneSpriteSheetDocument) -> SpriteSheet2dSceneCommand {
@@ -183,6 +160,8 @@ fn material2d_scene_command(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use amigo_math::Vec2;
+    use amigo_scene::SceneVec2Document;
     use amigo_scene::{
         PluginComponentHydrationContext, RenderContributionsDocument, SceneCommand, SceneDocument,
         SceneEntityDocument, SceneMetadataDocument, SceneVisual2dDocument,

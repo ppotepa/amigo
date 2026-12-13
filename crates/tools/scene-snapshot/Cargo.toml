@@ -8,7 +8,7 @@ name = "amigo_tool_scene_snapshot"
 path = "src/lib.rs"
 
 [dependencies]
-amigo-app.workspace = true
+amigo-app = { workspace = true, features = ["full"] }
 amigo-modding.workspace = true
 image.workspace = true
 serde_yaml.workspace = true

@@ -1,4 +1,5 @@
 use super::*;
+#[cfg(feature = "devtools")]
 use amigo_input_api::InputModifiers;
 use amigo_runtime::SystemPhase;
 use amigo_runtime_bundles::{AudioOutputBackendService, AudioOutputStartStatus};
@@ -73,6 +74,7 @@ pub(crate) struct InteractiveRuntimeHostHandler {
     printed_console_lines: usize,
     last_hot_reload_poll: Option<std::time::Instant>,
     printed: bool,
+    #[cfg(feature = "devtools")]
     modifiers: InputModifiers,
     last_window_title_refresh: Option<std::time::Instant>,
     last_window_title: Option<String>,
@@ -113,6 +115,7 @@ impl InteractiveRuntimeHostHandler {
             scene_ids,
             printed: false,
             last_hot_reload_poll: None,
+            #[cfg(feature = "devtools")]
             modifiers: InputModifiers::default(),
             last_window_title_refresh: None,
             last_window_title: None,
@@ -207,12 +210,12 @@ impl InteractiveRuntimeHostHandler {
                 clock.mark_game_frame_rendered();
             }
 
+            #[cfg(feature = "devtools")]
             if let Ok(debug_overlay_service) =
                 required::<crate::debug_overlay::DebugOverlayService>(self.runtime())
+                && debug_overlay_service.is_enabled()
             {
-                if debug_overlay_service.is_enabled() {
-                    debug_overlay_service.record_frame_clock_snapshot(clock.snapshot());
-                }
+                debug_overlay_service.record_frame_clock_snapshot(clock.snapshot());
             }
 
             self.session.complete_render_present();
@@ -223,48 +226,45 @@ impl InteractiveRuntimeHostHandler {
             cache.width != surface_size.width || cache.height != surface_size.height
         });
 
-        if cache_invalid {
-            if let Some(surface) = &self.surface {
-                self.game_frame_cache = Some(CachedGameFrame {
-                    target: surface.create_compatible_offscreen_target(
-                        surface_size.width,
-                        surface_size.height,
-                        "amigo-cached-game-frame",
-                    ),
-                    width: surface_size.width,
-                    height: surface_size.height,
-                    frame_index: 0,
-                });
-                clock.mark_game_frame_cache_invalid();
-            }
+        if cache_invalid && let Some(surface) = &self.surface {
+            self.game_frame_cache = Some(CachedGameFrame {
+                target: surface.create_compatible_offscreen_target(
+                    surface_size.width,
+                    surface_size.height,
+                    "amigo-cached-game-frame",
+                ),
+                width: surface_size.width,
+                height: surface_size.height,
+                frame_index: 0,
+            });
+            clock.mark_game_frame_cache_invalid();
         }
 
         let should_render_game =
             !config.presentation.cache_game_frame || clock.should_render_game_frame();
 
-        if should_render_game {
-            if let (Some(cache), Some(renderer)) = (&mut self.game_frame_cache, &mut self.renderer)
-            {
-                crate::render_runtime::render_game_frame_to_cache(
-                    &self.session,
-                    &mut cache.target,
-                    renderer,
-                    matches!(
-                        config.presentation.game_ui,
-                        amigo_session::ResolvedPresentationLayerMode::Cached
-                    ),
-                )?;
-                cache.frame_index += 1;
-                clock.mark_game_frame_rendered();
-            }
+        if should_render_game
+            && let (Some(cache), Some(renderer)) = (&mut self.game_frame_cache, &mut self.renderer)
+        {
+            crate::render_runtime::render_game_frame_to_cache(
+                &self.session,
+                &mut cache.target,
+                renderer,
+                matches!(
+                    config.presentation.game_ui,
+                    amigo_session::ResolvedPresentationLayerMode::Cached
+                ),
+            )?;
+            cache.frame_index += 1;
+            clock.mark_game_frame_rendered();
         }
 
+        #[cfg(feature = "devtools")]
         if let Ok(debug_overlay_service) =
             required::<crate::debug_overlay::DebugOverlayService>(self.runtime())
+            && debug_overlay_service.is_enabled()
         {
-            if debug_overlay_service.is_enabled() {
-                debug_overlay_service.record_frame_clock_snapshot(clock.snapshot());
-            }
+            debug_overlay_service.record_frame_clock_snapshot(clock.snapshot());
         }
 
         let overlay_packet = if self.needs_live_host_overlay(&config) {
@@ -310,6 +310,7 @@ impl InteractiveRuntimeHostHandler {
         self.summary.startup_mod.as_deref() == Some("core-game") && self.scene_ids.len() > 1
     }
 
+    #[cfg(feature = "devtools")]
     fn handle_dev_console_input(&mut self, event: &InputEvent) -> AmigoResult<bool> {
         let mut modifiers = self.modifiers;
         let outcome = amigo_devtools::DevConsoleInputController::handle_event(
@@ -437,10 +438,10 @@ impl HostHandler for SummaryHostHandler {
     }
 
     fn on_window_event(&mut self, event: WindowEvent) -> AmigoResult<HostControl> {
-        if let WindowEvent::Resized(size) = event {
-            if let Some(surface) = &mut self.surface {
-                surface.resize(size);
-            }
+        if let WindowEvent::Resized(size) = event
+            && let Some(surface) = &mut self.surface
+        {
+            surface.resize(size);
         }
 
         if matches!(event, WindowEvent::CloseRequested) {
@@ -479,25 +480,32 @@ impl HostHandler for SummaryHostHandler {
 
 impl HostHandler for InteractiveRuntimeHostHandler {
     fn primary_window_enabled(&self) -> bool {
-        !self
-            .runtime()
-            .resolve::<amigo_runtime_bundles::PlaygroundCompanionService>()
-            .is_some_and(|service| service.owns_primary_window())
+        #[cfg(feature = "playground")]
+        {
+            !self
+                .runtime()
+                .resolve::<amigo_runtime_bundles::PlaygroundCompanionService>()
+                .is_some_and(|service| service.owns_primary_window())
+        }
+        #[cfg(not(feature = "playground"))]
+        {
+            true
+        }
     }
 
     fn on_background_tick(&mut self) -> AmigoResult<HostControl> {
         self.tick_host_frame(std::time::Instant::now())?;
         self.clear_host_frame_transients();
+        #[cfg(feature = "playground")]
         if let Some(service) = self
             .runtime()
             .resolve::<amigo_runtime_bundles::PlaygroundCompanionService>()
+            && service.primary_window_closed()
         {
-            if service.primary_window_closed() {
-                if let Some(error) = service.error() {
-                    return Err(amigo_core::AmigoError::Message(error));
-                }
-                return Ok(HostControl::Exit);
+            if let Some(error) = service.error() {
+                return Err(amigo_core::AmigoError::Message(error));
             }
+            return Ok(HostControl::Exit);
         }
         Ok(HostControl::Continue)
     }
@@ -571,10 +579,12 @@ impl HostHandler for InteractiveRuntimeHostHandler {
     }
 
     fn on_input_event(&mut self, event: InputEvent) -> AmigoResult<HostControl> {
+        #[cfg(feature = "devtools")]
         if self.handle_dev_console_input(&event)? {
             return Ok(HostControl::Continue);
         }
 
+        #[cfg(feature = "editor")]
         if amigo_editor_ingame::handle_editor_input(self.runtime(), &event, self.modifiers)? {
             return Ok(HostControl::Continue);
         }
@@ -680,7 +690,7 @@ impl HostHandler for InteractiveRuntimeHostHandler {
     fn on_window_ready(&mut self, handles: WindowSurfaceHandles) -> AmigoResult<HostControl> {
         let backend = WgpuRenderBackend::default();
         let surface = backend.initialize_for_window(handles)?;
-        let renderer = WgpuSceneRenderer::new(&surface);
+        let renderer = amigo_runtime_bundles::create_scene_renderer(&surface)?;
 
         println!(
             "render init: backend={} adapter={} adapter_backend={} device_type={} queue_ready={}",

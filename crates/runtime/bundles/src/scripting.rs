@@ -39,7 +39,7 @@ const PROVIDERS: &[(&str, &str, &[&str])] = &[
     ("amigo.lighting.light-2d", "light2d", &["light2d"]),
     ("amigo.render.2d", "render2d", &["render2d"]),
     ("amigo.state", "state", &["state"]),
-    ("amigo.gfx.vector-2d", "vector2d", &["vector2d"]),
+    ("amigo.gfx.vector-2d", "vector", &["vector"]),
     ("amigo.gfx.text-2d", "text2d", &["text2d"]),
     ("amigo.mesh.3d", "mesh3d", &["mesh3d"]),
     ("amigo.material.3d", "material3d", &["material3d"]),

@@ -10,7 +10,7 @@ impl RuntimePlugin for DevtoolsPlugin {
 
     fn register(&self, registry: &mut ServiceRegistry) -> AmigoResult<()> {
         registry.register(crate::DebugOverlayService::default())?;
-        let emergency_notices = crate::EmergencyNoticeService::default();
+        let emergency_notices = amigo_overlay_api::EmergencyNoticeService::default();
         if let Some(run_log) = registry.resolve::<amigo_scripting_api::RunLogService>() {
             emergency_notices.attach_run_log(run_log);
         }

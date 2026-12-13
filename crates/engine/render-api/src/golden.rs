@@ -59,7 +59,12 @@ pub fn compare_golden_rgba8(
 
     let mut mismatched_pixels = 0usize;
     let mut max_channel_delta = 0u8;
-    for (expected_pixel, observed_pixel) in expected.chunks_exact(4).zip(observed.chunks_exact(4)) {
+    for (expected_pixel, observed_pixel) in expected
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .zip(observed.as_chunks::<4>().0.iter())
+    {
         let mut pixel_delta = 0u8;
         for channel in 0..4 {
             pixel_delta =

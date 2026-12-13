@@ -1,18 +1,14 @@
-use crate::{ConsoleCommandDescriptor, ConsoleCommandSchema};
+pub(super) use crate::{
+    ConsoleCommandDescriptor, ConsoleCommandSchema, ConsoleCompletionContext,
+    ConsoleCompletionEdit, ConsoleCompletionKind, ConsoleCompletionSnapshot,
+    ConsoleCompletionSuggestion, ConsoleRhaiSymbol, ConsoleRhaiValueKind,
+};
 
 mod commands;
-mod model;
-mod provider;
 mod resources;
 mod rhai;
 mod state;
 
-pub use model::{
-    ConsoleCompletionContext, ConsoleCompletionEdit, ConsoleCompletionKind,
-    ConsoleCompletionSnapshot, ConsoleCompletionSuggestion, ConsoleRhaiSymbol,
-    ConsoleRhaiValueKind,
-};
-pub use provider::{ConsoleCompletionProvider, ConsoleCompletionProviderRegistry};
 pub use rhai::collect_console_rhai_symbols_from_source;
 pub use state::ConsoleCompletionState;
 
@@ -115,10 +111,11 @@ pub fn accept_completion_tab(
         return Some(apply_suggestion(input, snapshot, &snapshot.suggestions[0]));
     }
 
-    if let Some(prefix) = common_insert_prefix(&snapshot.suggestions) {
-        if prefix.len() > replacement.len() && prefix.starts_with(replacement) {
-            return Some(apply_insert_text(input, snapshot, &prefix, false));
-        }
+    if let Some(prefix) = common_insert_prefix(&snapshot.suggestions)
+        && prefix.len() > replacement.len()
+        && prefix.starts_with(replacement)
+    {
+        return Some(apply_insert_text(input, snapshot, &prefix, false));
     }
 
     snapshot
@@ -166,6 +163,7 @@ fn clamp_to_char_boundary(input: &str, mut index: usize) -> usize {
     index
 }
 
+#[allow(clippy::too_many_arguments)]
 fn complete_values(
     input: &str,
     cursor_index: usize,

@@ -8,6 +8,24 @@ use crate::WgpuOffscreenTarget;
 use crate::renderer::TextureVertex;
 use crate::renderer::service::WgpuSceneRenderer;
 
+use super::executor::effect_executor;
+
+pub(super) struct ShutterBlurExecutor;
+
+effect_executor!(
+    ShutterBlurExecutor,
+    crate::renderer::service::POST_FX_EXECUTOR_SHUTTER_BLUR,
+    into_shutter_blur,
+    |renderer, ctx, effect| execute_shutter_blur(
+        renderer,
+        ctx.host_id,
+        ctx.effect_id,
+        effect,
+        ctx.input_view,
+        ctx.output,
+    )
+);
+
 #[derive(Default)]
 pub(crate) struct ShutterBlurRuntime {
     history_a: Option<ShutterBlurHistory>,
@@ -26,7 +44,7 @@ struct ShutterBlurHistory {
 }
 
 #[repr(C)]
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, bytemuck::Pod, bytemuck::Zeroable)]
 struct ShutterBlurUniform {
     resolution: [f32; 2],
     opacity: f32,
@@ -46,7 +64,7 @@ struct ShutterBlurUniform {
 }
 
 #[repr(C)]
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, bytemuck::Pod, bytemuck::Zeroable)]
 struct DownscaleUniform {
     resolution: [f32; 2],
     factor: f32,
@@ -192,7 +210,7 @@ impl ShutterBlurRuntime {
             .device
             .create_buffer_init(&wgpu::util::BufferInitDescriptor {
                 label: Some("amigo-shutter-blur-uniform-buffer"),
-                contents: bytes_of(&uniforms),
+                contents: bytemuck::bytes_of(&uniforms),
                 usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
             });
         let uniform_bind_group = output.device.create_bind_group(&wgpu::BindGroupDescriptor {
@@ -209,7 +227,7 @@ impl ShutterBlurRuntime {
             .device
             .create_buffer_init(&wgpu::util::BufferInitDescriptor {
                 label: Some("amigo-shutter-blur-vertex-buffer"),
-                contents: bytes_of_slice(&vertices),
+                contents: bytemuck::cast_slice(&vertices),
                 usage: wgpu::BufferUsages::VERTEX,
             });
 
@@ -253,7 +271,7 @@ impl ShutterBlurRuntime {
                 .device
                 .create_buffer_init(&wgpu::util::BufferInitDescriptor {
                     label: Some("amigo-shutter-blur-history-store-uniform-buffer"),
-                    contents: bytes_of(&history_uniforms),
+                    contents: bytemuck::bytes_of(&history_uniforms),
                     usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
                 });
         let history_uniform_bind_group =
@@ -447,12 +465,21 @@ fn texture_vertex(x: f32, y: f32, u: f32, v: f32) -> TextureVertex {
     }
 }
 
-fn bytes_of<T>(value: &T) -> &[u8] {
-    unsafe {
-        std::slice::from_raw_parts((value as *const T) as *const u8, std::mem::size_of::<T>())
-    }
-}
+#[cfg(test)]
+mod gpu_layout_tests {
+    use super::*;
 
-fn bytes_of_slice<T>(slice: &[T]) -> &[u8] {
-    unsafe { std::slice::from_raw_parts(slice.as_ptr() as *const u8, std::mem::size_of_val(slice)) }
+    #[test]
+    fn gpu_struct_sizes_are_stable() {
+        assert_eq!(
+            std::mem::size_of::<ShutterBlurUniform>(),
+            64,
+            "ShutterBlurUniform"
+        );
+        assert_eq!(
+            std::mem::size_of::<DownscaleUniform>(),
+            16,
+            "DownscaleUniform"
+        );
+    }
 }

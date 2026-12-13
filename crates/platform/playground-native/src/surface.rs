@@ -43,6 +43,11 @@ pub struct NativeSurface {
 }
 impl NativeSurface {
     pub fn new(parent: HWND, sender: mpsc::Sender<NativeInput>) -> Result<Self, String> {
+        // SAFETY: the class name is a `w!` static, the WNDCLASSW is a local, and `window_proc`
+        // has the required signature; `parent` is the caller's live window. The creation
+        // parameter is a pointer to the heap allocation inside `input` (`Box`), whose address
+        // stays stable because the Box is moved into `Self` and is only dropped after `Drop`
+        // has destroyed the window.
         unsafe {
             let instance = GetModuleHandleW(None).map_err(|e| e.to_string())?;
             let class = w!("AmigoPlaygroundViewport");
@@ -83,6 +88,8 @@ impl NativeSurface {
             return Err("invalid native viewport rectangle".into());
         }
         self.input.dpr = rect.dpr;
+        // SAFETY: `self.hwnd` was created by `new` and is destroyed only in Drop, so it is a
+        // live window; all other arguments are plain values.
         unsafe {
             SetWindowPos(
                 self.hwnd,
@@ -104,6 +111,9 @@ impl NativeSurface {
 }
 impl Drop for NativeSurface {
     fn drop(&mut self) {
+        // SAFETY: `self.hwnd` was created by `new` and is destroyed only here, once, on the
+        // thread that owns the surface; the result is ignored because the window may already
+        // be gone with its parent.
         unsafe {
             let _ = DestroyWindow(self.hwnd);
         }
@@ -116,6 +126,11 @@ unsafe extern "system" fn window_proc(
     wparam: WPARAM,
     lparam: LPARAM,
 ) -> LRESULT {
+    // SAFETY: Windows calls this with a valid `hwnd` and message parameters. For WM_NCCREATE
+    // `lparam` points to a CREATESTRUCTW whose `lpCreateParams` is the Box<InputState> pointer
+    // passed in `new`; it is stored in GWLP_USERDATA and later read back. That InputState
+    // outlives the window (NativeSurface destroys the window before dropping the Box), and the
+    // procedure runs on the window's thread and only takes shared references to it.
     unsafe {
         if message == WM_NCCREATE {
             let create = &*(lparam.0 as *const CREATESTRUCTW);
@@ -164,8 +179,8 @@ unsafe extern "system" fn window_proc(
                     event.ctrl = GetKeyState(VK_CONTROL.0 as i32) < 0;
                     event.shift = GetKeyState(VK_SHIFT.0 as i32) < 0;
                     event.alt = GetKeyState(VK_MENU.0 as i32) < 0;
-                    event.meta = GetKeyState(VK_LWIN.0 as i32) < 0
-                        || GetKeyState(VK_RWIN.0 as i32) < 0;
+                    event.meta =
+                        GetKeyState(VK_LWIN.0 as i32) < 0 || GetKeyState(VK_RWIN.0 as i32) < 0;
                     event.repeat = lparam.0 & (1 << 30) != 0;
                 }
                 WM_KILLFOCUS | WM_CAPTURECHANGED => event.kind = "cancel",

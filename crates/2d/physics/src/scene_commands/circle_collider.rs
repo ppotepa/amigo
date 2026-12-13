@@ -1,5 +1,6 @@
-use amigo_scene::{CircleCollider2dSceneCommand, SceneEntityId, SceneService};
+use amigo_scene::{SceneEntityId, SceneService};
 
+use crate::CircleCollider2dSceneCommand;
 use crate::Physics2dSceneService;
 use crate::model::{CircleCollider2d, CircleCollider2dCommand};
 

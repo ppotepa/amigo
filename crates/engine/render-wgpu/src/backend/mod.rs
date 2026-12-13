@@ -3,10 +3,10 @@
 
 mod helpers;
 mod readback;
-#[cfg(windows)]
+#[cfg(all(windows, feature = "playground"))]
 mod shared_texture;
 pub use readback::{WgpuReadbackFrame, WgpuReadbackPool};
-#[cfg(windows)]
+#[cfg(all(windows, feature = "playground"))]
 pub use shared_texture::WgpuSharedTextures;
 mod surface;
 mod types;

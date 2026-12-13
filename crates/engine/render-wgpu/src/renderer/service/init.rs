@@ -72,8 +72,7 @@ impl WgpuSceneRenderer {
             wet_reflections_texture_bind_group_layout,
             wet_reflections_uniform_bind_group_layout,
             pipelines,
-            npr: crate::renderer::npr::WgpuNprRenderer::new(device, format),
-            npr_stroke_history: crate::renderer::NprStrokeHistory::default(),
+            world_pass_extensions: Vec::new(),
             post_fx_executors:
                 crate::renderer::service::post_fx::default_wgpu_screen_effect_executors(),
             shutter_blur_runtimes: BTreeMap::new(),
@@ -82,6 +81,7 @@ impl WgpuSceneRenderer {
             lightmap_2d_image_cache: BTreeMap::new(),
             font_atlas_cache: BTreeMap::new(),
             font_missing_glyph_warnings: BTreeSet::new(),
+            font_glyph_coverage: BTreeMap::new(),
             frame_graph_executor: crate::renderer::graph::WgpuFrameGraphExecutor::default(),
             emergency_overlay_lines: Vec::new(),
             visual_source_targets_2d: crate::renderer::service::WgpuVisualSourceTargets2d::default(

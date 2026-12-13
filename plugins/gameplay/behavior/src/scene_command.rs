@@ -1,17 +1,15 @@
 use amigo_core::{AmigoError, AmigoResult};
-use amigo_scene::{
-    BehaviorKindSceneCommand, ParticleProfileBurstSceneCommand, ParticleProfileCurve4SceneCommand,
-    ParticleProfilePhaseSceneCommand, ParticleProfileScalarSceneCommand,
-    ParticleProfileVelocityModeSceneCommand, SceneCommand, SceneEvent, SceneEventQueue,
-    SceneService, format_scene_command,
-};
+use amigo_scene::{SceneCommand, SceneEvent, SceneEventQueue, SceneService, format_scene_command};
 
 use crate::{
-    BehaviorCommand, BehaviorCondition, BehaviorKind, BehaviorSceneService,
-    CameraFollowModeControllerBehavior, FreeflightInputControllerBehavior,
-    MenuNavigationControllerBehavior, ParticleIntensityControllerBehavior, ParticleProfileBurst,
-    ParticleProfileControllerBehavior, ParticleProfileCurve4, ParticleProfilePhase,
-    ParticleProfileScalar, ParticleProfileVelocityMode, ProjectileFireControllerBehavior,
+    BehaviorCommand, BehaviorCondition, BehaviorKind, BehaviorKindSceneCommand,
+    BehaviorSceneCommand, BehaviorSceneService, CameraFollowModeControllerBehavior,
+    FreeflightInputControllerBehavior, MenuNavigationControllerBehavior,
+    ParticleIntensityControllerBehavior, ParticleProfileBurst, ParticleProfileBurstSceneCommand,
+    ParticleProfileControllerBehavior, ParticleProfileCurve4, ParticleProfileCurve4SceneCommand,
+    ParticleProfilePhase, ParticleProfilePhaseSceneCommand, ParticleProfileScalar,
+    ParticleProfileScalarSceneCommand, ParticleProfileVelocityMode,
+    ParticleProfileVelocityModeSceneCommand, ProjectileFireControllerBehavior,
     SceneAutoTransitionControllerBehavior, SceneTransitionControllerBehavior,
     SetStateOnActionControllerBehavior, ToggleStateControllerBehavior, UiThemeSwitcherBehavior,
 };
@@ -33,7 +31,7 @@ pub fn can_handle_behavior_scene_command(command: &SceneCommand) -> bool {
     matches!(
         command,
         SceneCommand::Plugin { command }
-            if command.command_type == amigo_scene::BEHAVIOR_PLUGIN_SCENE_COMMAND_TYPE
+            if command.command_type == crate::BEHAVIOR_PLUGIN_SCENE_COMMAND_TYPE
     )
 }
 
@@ -43,10 +41,10 @@ pub fn handle_behavior_scene_command(
 ) -> AmigoResult<BehaviorSceneCommandOutcome> {
     match command {
         SceneCommand::Plugin { command }
-            if command.command_type == amigo_scene::BEHAVIOR_PLUGIN_SCENE_COMMAND_TYPE =>
+            if command.command_type == crate::BEHAVIOR_PLUGIN_SCENE_COMMAND_TYPE =>
         {
             let command = command
-                .payload_as::<amigo_scene::BehaviorSceneCommand>()
+                .payload_as::<BehaviorSceneCommand>()
                 .ok_or_else(|| {
                     AmigoError::Message(
                         "behavior plugin scene command payload type mismatch".to_owned(),
@@ -64,7 +62,7 @@ pub fn handle_behavior_scene_command(
 
 fn handle_behavior_command(
     ctx: BehaviorSceneCommandContext<'_>,
-    command: amigo_scene::BehaviorSceneCommand,
+    command: BehaviorSceneCommand,
 ) -> AmigoResult<BehaviorSceneCommandOutcome> {
     let entity = ctx
         .scene_service

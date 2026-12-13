@@ -131,15 +131,16 @@ impl BrushMedium {
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case", tag = "kind")]
+#[derive(Default)]
 pub enum GeometryTarget {
+    #[default]
     All,
-    Objects { objects: Vec<String> },
-    SurfaceFeatures { features: Vec<String> },
-}
-impl Default for GeometryTarget {
-    fn default() -> Self {
-        Self::All
-    }
+    Objects {
+        objects: Vec<String>,
+    },
+    SurfaceFeatures {
+        features: Vec<String>,
+    },
 }
 
 impl GeometryTarget {
@@ -156,7 +157,9 @@ impl GeometryTarget {
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case", tag = "kind")]
+#[derive(Default)]
 pub enum CoverageMask {
+    #[default]
     None,
     ToneRange {
         min: f32,
@@ -181,11 +184,6 @@ pub enum CoverageMask {
     Multiply {
         masks: Vec<CoverageMask>,
     },
-}
-impl Default for CoverageMask {
-    fn default() -> Self {
-        Self::None
-    }
 }
 impl CoverageMask {
     /// Conservative exclusion test: an unsampled narrow band must not be

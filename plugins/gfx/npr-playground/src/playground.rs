@@ -2,7 +2,7 @@
 use crate::{
     NprPlaygroundState, authoring,
     documents::*,
-    state::{MODELS, ObjectSettings, Settings},
+    state::{ObjectSettings, Settings},
 };
 use amigo_playground_api::*;
 use amigo_render_npr::{ComicInk, NprStyleLayers};
@@ -15,10 +15,17 @@ use std::{
     time::{Duration, Instant},
 };
 
+mod catalog;
+mod session;
+
+use catalog::{load_looks, load_model_defaults, look_catalog_entry, tracked_look};
+pub(crate) use catalog::{resolve_preview_brushes, resolve_preview_look};
+
 pub type NprPlaygroundActionError = PlaygroundActionError;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
+#[allow(clippy::large_enum_variant)]
 pub enum NprPlaygroundIntent {
     BeginCameraGesture {
         gesture_id: u64,
@@ -249,6 +256,7 @@ struct HistoryEntry {
     active_look: Option<String>,
 }
 
+#[allow(clippy::type_complexity)]
 pub struct NprPlaygroundService {
     state: Arc<NprPlaygroundState>,
     session: Mutex<Session>,
@@ -328,263 +336,6 @@ impl NprPlaygroundService {
                 drafts: BTreeMap::new(),
             }),
         }
-    }
-
-    pub fn attach_runtime(
-        &self,
-        assets: Arc<amigo_assets::AssetCatalog>,
-        render: Arc<crate::NprPlaygroundRenderService>,
-    ) {
-        *self.assets.lock().unwrap() = Some(assets);
-        *self.render.lock().unwrap() = Some(render);
-    }
-
-    pub fn open_scene(&self, root: &Path, relative: &Path) -> Result<(), String> {
-        let path = authored_path(root, relative)?;
-        let tracked = NprTrackedDocument::open(path, true)?;
-        let profile: NprSceneProfileDocument =
-            serde_yaml::from_slice(&tracked.pending).map_err(|e| e.to_string())?;
-        let looks = load_looks(root, profile.active_look.as_deref())?;
-        let settings = profile.resolve(
-            &looks,
-            &load_model_defaults(root, &profile)?,
-            &NprLookPatch::default(),
-        )?;
-        let mut restored_variants = BTreeMap::new();
-        for (id, patch) in &profile.variants {
-            let resolved = resolve_look(
-                &BTreeMap::new(),
-                &NprLookPatch::default(),
-                None,
-                patch,
-                &NprLookPatch::default(),
-                &NprLookPatch::default(),
-            )?;
-            let mut variant = settings.clone();
-            variant.global = resolved.style;
-            variant.style_layers = resolved.layers;
-            restored_variants.insert(id.clone(), variant);
-        }
-        let look = profile
-            .active_look
-            .as_deref()
-            .map(|id| {
-                NprTrackedDocument::open(
-                    authored_path(root, Path::new(&format!("npr/looks/{id}.npr-look.yml")))?,
-                    true,
-                )
-            })
-            .transpose()?;
-        let catalog_path = authored_path(root, Path::new("npr/catalogs.yml"))?;
-        let catalogs: crate::sources::NprCatalogsDocument = if catalog_path.exists() {
-            serde_yaml::from_slice(&std::fs::read(catalog_path).map_err(|e| e.to_string())?)
-                .map_err(|e| e.to_string())?
-        } else {
-            Default::default()
-        };
-        *self.catalogs.lock().unwrap() = catalogs
-            .catalogs
-            .into_iter()
-            .map(|endpoint| NprCatalogSource {
-                endpoint,
-                state: "unloaded".into(),
-                models: vec![],
-                error: None,
-            })
-            .collect();
-        self.catalog_updates.lock().unwrap().clear();
-        self.imports.lock().unwrap().clear();
-        self.thumbnails.lock().unwrap().clear();
-        self.thumbnail_updates.lock().unwrap().clear();
-        self.look_thumbnails.lock().unwrap().clear();
-        self.look_thumbnail_errors.lock().unwrap().clear();
-        self.look_thumbnail_retries.lock().unwrap().clear();
-        self.look_thumbnail_updates.lock().unwrap().clear();
-        self.brush_thumbnails.lock().unwrap().clear();
-        self.brush_thumbnail_errors.lock().unwrap().clear();
-        self.brush_thumbnail_retries.lock().unwrap().clear();
-        self.brush_thumbnail_updates.lock().unwrap().clear();
-        if let (Some(assets), Some(render)) = (
-            self.assets.lock().unwrap().clone(),
-            self.render.lock().unwrap().clone(),
-        ) {
-            // Register the built-in catalog before the companion handshake.
-            // Scene activation and the transport can complete in the same host
-            // frame; waiting for the next Update would otherwise expose only
-            // asynchronously rediscovered mod assets in the initial snapshot.
-            crate::asset_browser::register_models(&assets, root);
-            for model in crate::sources::imported_models(root)? {
-                let key =
-                    amigo_assets::AssetKey::new(format!("npr-playground/models/{}", model.id));
-                assets.register_manifest(amigo_assets::AssetManifest {
-                    key: key.clone(),
-                    source: amigo_assets::AssetSourceKind::Mod(
-                        root.file_name()
-                            .unwrap_or_default()
-                            .to_string_lossy()
-                            .into_owned(),
-                    ),
-                    tags: vec!["mesh-3d".into(), "npr-model".into()],
-                });
-                assets.begin_external_load(key.clone());
-                let (tx, rx) = std::sync::mpsc::channel();
-                self.imports.lock().unwrap().push(rx);
-                let root = root.to_owned();
-                let assets = assets.clone();
-                let render = render.clone();
-                std::thread::spawn(move || {
-                    let result = render.load_model(&model.id, &model.path).map(|_| {
-                        crate::asset_browser::register_imported(&assets, &root, &model);
-                        model
-                    });
-                    if let Err(error) = &result {
-                        assets.mark_failed(key, error);
-                    }
-                    let _ = tx.send(result);
-                });
-            }
-        }
-        let mut session = self.session.lock().unwrap();
-        session.revision += 1;
-        session.authored = settings.clone();
-        session.baseline = settings.clone();
-        session.undo.clear();
-        session.redo.clear();
-        session.root = Some(root.to_owned());
-        session.profile = Some(tracked);
-        session.look = look;
-        session.baseline_look = profile.active_look.clone();
-        session.active_look = profile.active_look;
-        session.look_baselines.clear();
-        if let Some(id) = session.active_look.clone() {
-            session
-                .look_baselines
-                .insert(id.clone(), resolve_preview_look(root, &id)?);
-        }
-        session.preview_layer = None;
-        session.events.clear();
-        session.locked_layers.clear();
-        session.available_looks = available_looks(root)?;
-        session.model_fingerprint = None;
-        session.variants = restored_variants;
-        session.drafts = load_drafts(root)?;
-        session.camera_gesture = None;
-        *self.zoom.lock().unwrap() = Default::default();
-        *self.state.settings.lock().unwrap() = settings;
-        self.state.set_build_up(1.0);
-        self.state.set_solo_layer(None);
-        Ok(())
-    }
-
-    pub fn metadata() -> Value {
-        static METADATA: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
-        METADATA.get_or_init(Self::build_metadata).clone()
-    }
-    fn build_metadata() -> Value {
-        // Drawing Studio owns the authoring surface. These controls describe
-        // real document operations; generic clients must not recreate a second
-        // global style editor from renderer implementation fields.
-        json!({
-            "views": [
-                "Sources", "Brushes", "Drawing", "Layers", "Layer Inspector",
-                "Paper & Palette", "Drafts & Variants"
-            ],
-            "presentation_modes": ["native_gpu", "local_rgba", "jpeg"],
-            "transient_preview": ["build_up", "solo_layer"],
-            "controls": [
-                {"id":"source.select","label":"Select source model","readonly":false,"disabled":false},
-                {"id":"layer.add","label":"Add layer","readonly":false,"disabled":false},
-                {"id":"layer.edit","label":"Replace selected layer","readonly":false,"disabled":false},
-                {"id":"layer.enabled","label":"Enable or disable layer","readonly":false,"disabled":false},
-                {"id":"layer.duplicate","label":"Duplicate layer","readonly":false,"disabled":false},
-                {"id":"layer.delete","label":"Delete layer","readonly":false,"disabled":false},
-                {"id":"layer.move","label":"Move layer","readonly":false,"disabled":false},
-                {"id":"layer.solo","label":"Solo selected layer","readonly":false,"disabled":false},
-                {"id":"layer.build-up","label":"Preview layer build-up","readonly":false,"disabled":false},
-                {"id":"brush.assign","label":"Assign pinned brush version","readonly":false,"disabled":false},
-                {"id":"brush.save","label":"Save brush version","readonly":false,"disabled":false},
-                {"id":"look.apply","label":"Apply saved preset","readonly":false,"disabled":false},
-                {"id":"drawing.reset-view","label":"Reset view","readonly":false,"disabled":false}
-            ]
-        })
-    }
-
-    /// Keep every source-changing intent on the same validation path.  The
-    /// companion has both the source picker and typed object updates;
-    /// accepting an arbitrary model through the latter would bypass the former.
-    fn validate_source_model(&self, model: &str) -> Result<(), String> {
-        if let Some(assets) = self.assets.lock().unwrap().as_ref() {
-            if !crate::asset_browser::model_descriptors(assets)
-                .iter()
-                .any(|candidate| candidate.id == model && candidate.state == "ready")
-            {
-                return Err("model is not ready".into());
-            }
-        } else if !MODELS.contains(&model) {
-            return Err(format!("unknown built-in source model `{model}`"));
-        }
-        Ok(())
-    }
-
-    pub fn domain_snapshot(&self) -> NprPlaygroundSnapshot {
-        let s = self.session.lock().unwrap();
-        let metadata = Self::metadata();
-        NprPlaygroundSnapshot {
-            revision: s.revision,
-            settings: s.authored.clone(),
-            dirty: s.authored != s.baseline || s.active_look != s.baseline_look,
-            look_dirty: s
-                .active_look
-                .as_ref()
-                .and_then(|id| s.look_baselines.get(id))
-                .is_some_and(|saved| {
-                    saved.style != s.authored.global || saved.layers != s.authored.style_layers
-                }),
-            preview_layer: s.preview_layer.as_ref().map(|layer| layer.id.clone()),
-            can_undo: !s.undo.is_empty(),
-            can_redo: !s.redo.is_empty(),
-            scene: s
-                .profile
-                .as_ref()
-                .and_then(|p| p.path.parent())
-                .and_then(|p| p.file_name())
-                .map(|p| p.to_string_lossy().into_owned()),
-            active_look: s.active_look.clone(),
-            available_looks: s.available_looks.clone(),
-            included_looks: s
-                .look
-                .as_ref()
-                .and_then(|doc| serde_yaml::from_slice::<NprLookDocument>(&doc.pending).ok())
-                .map(|look| look.includes)
-                .unwrap_or_default(),
-            locked_layers: s.locked_layers.clone(),
-            metadata,
-            brushes: s.authored.brushes.clone(),
-            variants: s.variants.clone(),
-            drafts: s.drafts.clone(),
-            layer_diagnostics: self
-                .render
-                .lock()
-                .unwrap()
-                .as_ref()
-                .map(|render| render.layer_diagnostics())
-                .unwrap_or_default(),
-            build_up: (*self.state.build_up.lock().unwrap()).clamp(0.0, 1.0),
-            solo_layer: self.state.solo_layer.lock().unwrap().clone(),
-        }
-    }
-
-    pub fn advance_camera(&self, seconds: f32) {
-        let session = self.session.lock().unwrap();
-        if session.profile.is_none() {
-            return;
-        }
-        let mut runtime = self.state.settings.lock().unwrap();
-        let distance = runtime.camera_distance;
-        let next = self.zoom.lock().unwrap().advance(distance, 0.0, seconds);
-        // Interpolation is presentation state. The authored target/revision
-        // changes only for a user action, so easing cannot reject queued input.
-        runtime.camera_distance = next;
     }
 
     pub fn dispatch_intent(
@@ -721,10 +472,10 @@ impl NprPlaygroundService {
                     record = false;
                 }
                 NprPlaygroundIntent::SetSoloLayer { layer } => {
-                    if let Some(layer_id) = &layer {
-                        if s.authored.style_layers.layer(layer_id).is_none() {
-                            return Err(format!("unknown layer `{layer_id}`"));
-                        }
+                    if let Some(layer_id) = &layer
+                        && s.authored.style_layers.layer(layer_id).is_none()
+                    {
+                        return Err(format!("unknown layer `{layer_id}`"));
                     }
                     self.state.set_solo_layer(layer);
                     record = false;
@@ -775,7 +526,10 @@ impl NprPlaygroundService {
                     if s.locked_layers.contains(&layer) {
                         return Err(format!("layer is locked: {layer}"));
                     }
-                    let old = current.brush.as_ref().map(|instance| instance.brush.clone());
+                    let old = current
+                        .brush
+                        .as_ref()
+                        .map(|instance| instance.brush.clone());
                     next.brushes.add_version(brush.clone())?;
                     let reference = amigo_render_npr::BrushReference {
                         id: brush.id,
@@ -1572,10 +1326,8 @@ impl NprPlaygroundService {
             if !recorded {
                 s.undo.push(history_before);
             }
-            if navigation {
-                if let Some((_, recorded)) = &mut s.camera_gesture {
-                    *recorded = true;
-                }
+            if navigation && let Some((_, recorded)) = &mut s.camera_gesture {
+                *recorded = true;
             }
             if s.undo.len() > 128 {
                 s.undo.remove(0);
@@ -1617,31 +1369,30 @@ impl NprPlaygroundService {
                 .objects
                 .get(id)
                 .is_some_and(|old| old.rotation == object.rotation)
+                && let Some(live) = runtime_settings.objects.get(id)
             {
-                if let Some(live) = runtime_settings.objects.get(id) {
-                    object.rotation = live.rotation;
-                }
+                object.rotation = live.rotation;
             }
         }
-        if let Some(layer) = layer_preview {
-            if let Some(target) = next.style_layers.layer_mut(&layer.id) {
-                *target = layer;
-            }
+        if let Some(layer) = layer_preview
+            && let Some(target) = next.style_layers.layer_mut(&layer.id)
+        {
+            *target = layer;
         }
-        if let Some(playback) = next.playback.as_mut() {
-            if let Some(object) = next.objects.get_mut(&next.selected) {
-                if explicit_pose.as_ref() == Some(&next.selected)
-                    || before
-                        .objects
-                        .get(&next.selected)
-                        .zip(s.authored.objects.get(&next.selected))
-                        .is_some_and(|(a, b)| a.rotation != b.rotation)
-                {
-                    playback.rebase_rotation(object.rotation, object.angular_speed);
-                }
-                if playback.source == crate::playback::PlaybackSource::Turntable {
-                    object.rotation = playback.rotation(object.angular_speed);
-                }
+        if let Some(playback) = next.playback.as_mut()
+            && let Some(object) = next.objects.get_mut(&next.selected)
+        {
+            if explicit_pose.as_ref() == Some(&next.selected)
+                || before
+                    .objects
+                    .get(&next.selected)
+                    .zip(s.authored.objects.get(&next.selected))
+                    .is_some_and(|(a, b)| a.rotation != b.rotation)
+            {
+                playback.rebase_rotation(object.rotation, object.angular_speed);
+            }
+            if playback.source == crate::playback::PlaybackSource::Turntable {
+                object.rotation = playback.rotation(object.angular_speed);
             }
         }
         *runtime_settings = next;
@@ -1653,192 +1404,6 @@ impl NprPlaygroundService {
         }
         Ok(s.revision)
     }
-}
-
-fn tracked_look(
-    root: Option<&Path>,
-    id: Option<&str>,
-) -> Result<Option<NprTrackedDocument>, String> {
-    id.map(|id| {
-        NprTrackedDocument::open(
-            authored_path(
-                root.ok_or("no active mod")?,
-                Path::new(&format!("npr/looks/{id}.npr-look.yml")),
-            )?,
-            true,
-        )
-    })
-    .transpose()
-}
-
-fn load_model_defaults(
-    root: &Path,
-    profile: &NprSceneProfileDocument,
-) -> Result<BTreeMap<String, NprLookPatch>, String> {
-    let mut defaults = BTreeMap::new();
-    for object in profile.objects.values() {
-        validate_document_id(&object.model)?;
-        if defaults.contains_key(&object.model) {
-            continue;
-        }
-        let path = authored_path(
-            root,
-            Path::new(&format!("assets/models/{}/npr.model.yml", object.model)),
-        )?;
-        if path.exists() {
-            let document: NprModelOverrideDocument =
-                serde_yaml::from_slice(&std::fs::read(path).map_err(|e| e.to_string())?)
-                    .map_err(|e| e.to_string())?;
-            defaults.insert(object.model.clone(), document.look);
-        }
-    }
-    Ok(defaults)
-}
-
-fn load_drafts(root: &Path) -> Result<BTreeMap<String, crate::documents::NprDrawingDraft>, String> {
-    let folder = authored_path(root, Path::new("npr/drafts"))?;
-    if !folder.exists() {
-        return Ok(BTreeMap::new());
-    }
-    let mut drafts = BTreeMap::new();
-    for entry in std::fs::read_dir(&folder).map_err(|error| error.to_string())? {
-        let entry = entry.map_err(|error| error.to_string())?;
-        let path = entry.path();
-        if path.extension().and_then(|value| value.to_str()) != Some("yml") {
-            continue;
-        }
-        let draft: crate::documents::NprDrawingDraft =
-            serde_yaml::from_slice(&std::fs::read(&path).map_err(|error| error.to_string())?)
-                .map_err(|error| format!("{}: {error}", path.display()))?;
-        draft.validate()?;
-        if drafts.insert(draft.source_model.clone(), draft).is_some() {
-            return Err(format!(
-                "duplicate NPR drawing draft in {}",
-                folder.display()
-            ));
-        }
-    }
-    Ok(drafts)
-}
-
-fn available_looks(root: &Path) -> Result<Vec<String>, String> {
-    let folder = authored_path(root, Path::new("npr/looks"))?;
-    if !folder.exists() {
-        return Ok(vec![]);
-    }
-    let mut ids = Vec::new();
-    for file in std::fs::read_dir(folder).map_err(|e| e.to_string())? {
-        let file = file.map_err(|e| e.to_string())?;
-        if let Some(id) = file
-            .file_name()
-            .to_str()
-            .and_then(|name| name.strip_suffix(".npr-look.yml"))
-        {
-            validate_document_id(id)?;
-            ids.push(id.to_owned());
-        }
-    }
-    ids.sort();
-    Ok(ids)
-}
-
-fn load_looks(
-    root: &Path,
-    active: Option<&str>,
-) -> Result<BTreeMap<String, NprLookDocument>, String> {
-    fn visit(
-        root: &Path,
-        id: &str,
-        looks: &mut BTreeMap<String, NprLookDocument>,
-    ) -> Result<(), String> {
-        validate_document_id(id)?;
-        if looks.contains_key(id) {
-            return Ok(());
-        }
-        if looks.len() >= 256 {
-            return Err("too many included looks".into());
-        }
-        let path = authored_path(root, Path::new(&format!("npr/looks/{id}.npr-look.yml")))?;
-        let look: NprLookDocument =
-            serde_yaml::from_slice(&std::fs::read(path).map_err(|e| e.to_string())?)
-                .map_err(|e| e.to_string())?;
-        let includes = look.includes.clone();
-        looks.insert(id.into(), look);
-        for include in includes {
-            visit(root, &include, looks)?;
-        }
-        Ok(())
-    }
-    let mut looks = BTreeMap::new();
-    if let Some(id) = active {
-        visit(root, id, &mut looks)?;
-    }
-    Ok(looks)
-}
-
-/// Resolves a reusable Look without a scene document.  Preview generation uses
-/// this exact authoring path, so includes, pinned brushes and layer ordering
-/// cannot diverge between a card and the drawing viewport.
-pub(crate) fn resolve_preview_look(
-    root: &Path,
-    id: &str,
-) -> Result<crate::documents::NprResolvedLook, String> {
-    let looks = load_looks(root, Some(id))?;
-    resolve_look(
-        &looks,
-        &NprLookPatch::default(),
-        Some(id),
-        &NprLookPatch::default(),
-        &NprLookPatch::default(),
-        &NprLookPatch::default(),
-    )
-}
-
-pub(crate) fn resolve_preview_brushes(
-    root: &Path,
-    id: &str,
-    base: &amigo_render_npr::BrushLibrary,
-) -> Result<amigo_render_npr::BrushLibrary, String> {
-    let mut library = base.clone();
-    for look in load_looks(root, Some(id))?.values() {
-        library.merge(&look.look.brushes)?;
-    }
-    Ok(library)
-}
-
-fn look_catalog_entry(
-    root: &Path,
-    id: &str,
-    preview: Option<String>,
-    preview_error: Option<String>,
-) -> Result<LookCatalogEntry, String> {
-    let looks = load_looks(root, Some(id))?;
-    let includes = looks
-        .get(id)
-        .ok_or_else(|| format!("missing look: {id}"))?
-        .includes
-        .clone();
-    let resolved_layers = resolve_preview_look(root, id)?.layers;
-    let mut brush_references = Vec::new();
-    for layer in &resolved_layers.layers {
-        let Some(reference) = layer.brush.as_ref().map(|instance| instance.brush.clone()) else {
-            continue;
-        };
-        if !brush_references
-            .iter()
-            .any(|existing| existing == &reference)
-        {
-            brush_references.push(reference);
-        }
-    }
-    Ok(LookCatalogEntry {
-        id: id.into(),
-        includes,
-        preview,
-        preview_error,
-        resolved_layers,
-        brush_references,
-    })
 }
 
 impl PlaygroundProvider for NprPlaygroundService {
@@ -2098,20 +1663,19 @@ impl PlaygroundProvider for NprPlaygroundService {
                 .is_some_and(|retry| *retry <= Instant::now());
             if (!previews.contains_key(id) || retry_ready)
                 && self.look_thumbnail_updates.lock().unwrap().len() < 2
+                && let Some(root) = root.clone()
             {
-                if let Some(root) = root.clone() {
-                    previews.insert(id.clone(), None);
-                    errors.remove(id);
-                    retries.remove(id);
-                    let id = id.clone();
-                    let brushes = snapshot.brushes.clone();
-                    let (tx, rx) = std::sync::mpsc::channel();
-                    self.look_thumbnail_updates.lock().unwrap().push(rx);
-                    std::thread::spawn(move || {
-                        let thumbnail = crate::asset_browser::look_thumbnail(&root, &id, &brushes);
-                        let _ = tx.send((id, thumbnail));
-                    });
-                }
+                previews.insert(id.clone(), None);
+                errors.remove(id);
+                retries.remove(id);
+                let id = id.clone();
+                let brushes = snapshot.brushes.clone();
+                let (tx, rx) = std::sync::mpsc::channel();
+                self.look_thumbnail_updates.lock().unwrap().push(rx);
+                std::thread::spawn(move || {
+                    let thumbnail = crate::asset_browser::look_thumbnail(&root, &id, &brushes);
+                    let _ = tx.send((id, thumbnail));
+                });
             }
         }
         let look_previews = previews.clone();
@@ -2155,19 +1719,18 @@ impl PlaygroundProvider for NprPlaygroundService {
                 .is_some_and(|retry| *retry <= Instant::now());
             if (!brush_previews.contains_key(&key) || retry_ready)
                 && self.brush_thumbnail_updates.lock().unwrap().len() < 2
+                && let Some(root) = root.clone()
             {
-                if let Some(root) = root.clone() {
-                    brush_previews.insert(key.clone(), None);
-                    brush_errors.remove(&key);
-                    brush_retries.remove(&key);
-                    let brush = brush.clone();
-                    let (tx, rx) = std::sync::mpsc::channel();
-                    self.brush_thumbnail_updates.lock().unwrap().push(rx);
-                    std::thread::spawn(move || {
-                        let thumbnail = crate::asset_browser::brush_thumbnail(&root, &brush);
-                        let _ = tx.send((key, thumbnail));
-                    });
-                }
+                brush_previews.insert(key.clone(), None);
+                brush_errors.remove(&key);
+                brush_retries.remove(&key);
+                let brush = brush.clone();
+                let (tx, rx) = std::sync::mpsc::channel();
+                self.brush_thumbnail_updates.lock().unwrap().push(rx);
+                std::thread::spawn(move || {
+                    let thumbnail = crate::asset_browser::brush_thumbnail(&root, &brush);
+                    let _ = tx.send((key, thumbnail));
+                });
             }
         }
         let brush_preview_values = brush_previews.clone();
@@ -2180,27 +1743,26 @@ impl PlaygroundProvider for NprPlaygroundService {
             if model.state == "ready"
                 && !thumbnails.contains_key(&model.id)
                 && self.thumbnail_updates.lock().unwrap().len() < 2
+                && let Some(root) = root.clone()
             {
-                if let Some(root) = root.clone() {
-                    let id = model.id.clone();
-                    thumbnails.insert(id.clone(), None);
-                    let path = assets
-                        .as_ref()
-                        .and_then(|a| {
-                            a.prepared_asset(&amigo_assets::AssetKey::new(format!(
-                                "npr-playground/models/{id}"
-                            )))
-                        })
-                        .filter(|a| a.format.as_deref() == Some("gltf"))
-                        .map(|a| a.resolved_path);
-                    let (tx, rx) = std::sync::mpsc::channel();
-                    self.thumbnail_updates.lock().unwrap().push(rx);
-                    std::thread::spawn(move || {
-                        let thumbnail =
-                            crate::asset_browser::thumbnail(&root, &id, path.as_deref()).ok();
-                        let _ = tx.send((id, thumbnail));
-                    });
-                }
+                let id = model.id.clone();
+                thumbnails.insert(id.clone(), None);
+                let path = assets
+                    .as_ref()
+                    .and_then(|a| {
+                        a.prepared_asset(&amigo_assets::AssetKey::new(format!(
+                            "npr-playground/models/{id}"
+                        )))
+                    })
+                    .filter(|a| a.format.as_deref() == Some("gltf"))
+                    .map(|a| a.resolved_path);
+                let (tx, rx) = std::sync::mpsc::channel();
+                self.thumbnail_updates.lock().unwrap().push(rx);
+                std::thread::spawn(move || {
+                    let thumbnail =
+                        crate::asset_browser::thumbnail(&root, &id, path.as_deref()).ok();
+                    let _ = tx.send((id, thumbnail));
+                });
             }
             model.thumbnail = thumbnails.get(&model.id).cloned().flatten();
         }
@@ -2224,11 +1786,9 @@ impl PlaygroundProvider for NprPlaygroundService {
             values: BTreeMap::from([
                 ("playback".into(), {
                     let runtime = self.state.snapshot();
-                    json!(
-                        runtime.playback.as_ref().cloned().unwrap_or_else(|| {
-                            crate::playback::ModelPlayback::for_settings(&runtime)
-                        })
-                    )
+                    json!(runtime.playback.as_ref().cloned().unwrap_or_else(|| {
+                        crate::playback::ModelPlayback::for_settings(&runtime)
+                    }))
                 }),
                 ("animation_clips".into(), {
                     let clips = snapshot

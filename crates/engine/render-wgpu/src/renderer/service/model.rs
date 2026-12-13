@@ -3,7 +3,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use amigo_math::Vec2;
 
 use crate::renderer::service::pipeline_registry::WgpuPipelineRegistry;
-use crate::renderer::service::{CachedFontAtlas, WgpuEmergencyOverlayLine};
+use crate::renderer::service::{CachedFontAtlas, FontGlyphCoverage, WgpuEmergencyOverlayLine};
 use crate::renderer::{CachedLightMap2dImage, CachedTextureResource};
 
 pub(crate) const POST_FX_EXECUTOR_BLUR: &str = "screen_space.blur";
@@ -35,8 +35,7 @@ pub struct WgpuSceneRenderer {
     pub(crate) wet_reflections_texture_bind_group_layout: wgpu::BindGroupLayout,
     pub(crate) wet_reflections_uniform_bind_group_layout: wgpu::BindGroupLayout,
     pub(crate) pipelines: WgpuPipelineRegistry,
-    pub(crate) npr: crate::renderer::npr::WgpuNprRenderer,
-    pub(crate) npr_stroke_history: crate::renderer::NprStrokeHistory,
+    pub(crate) world_pass_extensions: Vec<Box<dyn crate::WgpuWorldPassExtension>>,
     pub(crate) post_fx_executors: crate::renderer::service::post_fx::WgpuPostFxExecutorRegistry,
     pub(crate) shutter_blur_runtimes: BTreeMap<
         crate::renderer::service::post_fx::runtime_key::PostFxRuntimeKey,
@@ -50,6 +49,7 @@ pub struct WgpuSceneRenderer {
     pub(crate) lightmap_2d_image_cache: BTreeMap<String, CachedLightMap2dImage>,
     pub(crate) font_atlas_cache: BTreeMap<String, CachedFontAtlas>,
     pub(crate) font_missing_glyph_warnings: BTreeSet<String>,
+    pub(crate) font_glyph_coverage: BTreeMap<String, FontGlyphCoverage>,
     pub(crate) frame_graph_executor: crate::renderer::graph::WgpuFrameGraphExecutor,
     pub(crate) emergency_overlay_lines: Vec<WgpuEmergencyOverlayLine>,
     pub(crate) visual_source_targets_2d: crate::renderer::service::WgpuVisualSourceTargets2d,
@@ -60,6 +60,26 @@ pub struct WgpuSceneRenderer {
 }
 
 impl WgpuSceneRenderer {
+    /// Adds an extension to the 3D world pass. Extensions run in registration
+    /// order; each id may be registered once.
+    pub fn register_world_pass_extension(
+        &mut self,
+        extension: Box<dyn crate::WgpuWorldPassExtension>,
+    ) -> amigo_core::AmigoResult<()> {
+        if self
+            .world_pass_extensions
+            .iter()
+            .any(|registered| registered.id() == extension.id())
+        {
+            return Err(amigo_core::AmigoError::Message(format!(
+                "world pass extension `{}` is already registered",
+                extension.id()
+            )));
+        }
+        self.world_pass_extensions.push(extension);
+        Ok(())
+    }
+
     pub(crate) fn pipeline(&self, id: &str) -> &wgpu::RenderPipeline {
         self.pipelines.required(id)
     }

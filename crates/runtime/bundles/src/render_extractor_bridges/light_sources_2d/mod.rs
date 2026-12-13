@@ -1,4 +1,4 @@
-use amigo_camera_optics_plugin::api::{
+use amigo_camera::{
     CameraOpticalCandidate2d, CameraOpticalEmitterKind2d, CameraOpticalSource2d,
     CameraOpticalSourceStatus2d,
 };

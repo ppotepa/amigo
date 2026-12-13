@@ -1,7 +1,9 @@
 use amigo_core::{AmigoError, AmigoResult};
 use amigo_scene::{RuntimeSceneCommandHandler, SceneCommand, format_scene_command};
 
-use crate::{LensDroplets2dCertificationReport, PostFx2dService, ScopedPostFx2dStack};
+use amigo_render_api::{LensDroplets2dCertificationReport, ScopedPostFx2dStack};
+
+use crate::PostFx2dService;
 
 pub struct PostFxSceneCommandContext<'a> {
     pub post_fx2d_service: &'a PostFx2dService,

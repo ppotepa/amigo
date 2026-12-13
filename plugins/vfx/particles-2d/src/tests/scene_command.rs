@@ -14,8 +14,8 @@ use super::*;
 fn particles_scene_command_handler_queues_emitter_and_event() {
     let scene = SceneService::default();
     let particles = Particle2dSceneService::default();
-    let global_lights = amigo_light_2d_plugin::GlobalLight2dSceneService::default();
-    let lightmaps = amigo_light_2d_plugin::LightMap2dSceneService::default();
+    let light_receiver_catalogs =
+        amigo_material_api::LightReceiverSourceCatalog2dRegistry::default();
     let events = SceneEventQueue::default();
     let command = particle_emitter_command();
 
@@ -27,8 +27,7 @@ fn particles_scene_command_handler_queues_emitter_and_event() {
         ParticlesSceneCommandContext {
             scene_service: &scene,
             particle2d_scene_service: &particles,
-            global_light2d_scene_service: &global_lights,
-            lightmap2d_scene_service: &lightmaps,
+            light_receiver_catalogs: &light_receiver_catalogs,
             scene_event_queue: &events,
         },
         SceneCommand::plugin(particle_emitter_2d_plugin_scene_command(command)),

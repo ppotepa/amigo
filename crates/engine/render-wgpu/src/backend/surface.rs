@@ -45,6 +45,9 @@ impl WgpuRenderBackend {
         handles: WindowSurfaceHandles,
     ) -> AmigoResult<WgpuSurfaceState> {
         let instance = wgpu::Instance::default();
+        // SAFETY: `handles` are the raw display/window handles of the host window, valid at
+        // call time; create_surface_unsafe requires that the window outlives the surface, which
+        // is the caller's obligation (the host keeps its window for the lifetime of the app).
         let surface = unsafe {
             instance.create_surface_unsafe(wgpu::SurfaceTargetUnsafe::RawHandle {
                 raw_display_handle: handles.raw_display_handle,
@@ -160,6 +163,10 @@ fn preferred_present_mode(available: &[wgpu::PresentMode]) -> Option<wgpu::Prese
 }
 
 impl WgpuSurfaceState {
+    pub fn format(&self) -> wgpu::TextureFormat {
+        self.config.format
+    }
+
     pub fn size(&self) -> WindowSize {
         WindowSize {
             width: self.config.width,

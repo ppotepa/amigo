@@ -1,31 +1,24 @@
+use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use amigo_2d_physics::Physics2dSceneService;
 use amigo_assets::AssetCatalog;
-use amigo_camera_core_plugin::{CameraFocusTarget2dService, CameraService};
-use amigo_composite_plugin::PostFx2dService;
 use amigo_core::{LaunchSelection, RuntimeDiagnostics};
 use amigo_editor_api::{InspectRequest, InspectRequestService};
 use amigo_input_actions::InputActionService;
 use amigo_input_api::InputState;
 use amigo_modding::ModCatalog;
-use amigo_particles_2d_plugin::{Particle2dSceneService, ParticlePreset2dService};
 use amigo_scene::{EntityPoolSceneService, LifetimeSceneService, SceneService};
 use amigo_scripting_api::{
     DevConsoleQueue, ScriptCommandQueue, ScriptEventQueue, ScriptTraceService,
 };
-use amigo_shutter_motion_plugin::Motion2dSceneService;
-use amigo_sprite_2d_plugin::SpriteSceneService;
 use amigo_state::{SceneStateService, SceneTimerService, SessionStateService};
 use amigo_ui::UiThemeService;
-use amigo_vector_2d_plugin::VectorSceneService;
 
 use crate::bindings::actions::ActionsApi;
-use crate::bindings::arcade::ArcadeApi;
 use crate::bindings::assets::AssetsApi;
 use crate::bindings::audio::AudioApi;
 use crate::bindings::beacon2d::Beacon2dApi;
-use crate::bindings::camera::CameraApi;
 use crate::bindings::debug::DebugApi;
 use crate::bindings::entities::EntitiesApi;
 use crate::bindings::input::InputApi;
@@ -34,19 +27,14 @@ use crate::bindings::light2d::Light2dApi;
 use crate::bindings::material3d::Material3dApi;
 use crate::bindings::mesh3d::Mesh3dApi;
 use crate::bindings::mod_api::ModApi;
-use crate::bindings::motion::MotionApi;
-use crate::bindings::particles::ParticlesApi;
 use crate::bindings::physics::PhysicsApi;
 use crate::bindings::physics3d::Physics3dApi;
 use crate::bindings::pools::PoolsApi;
-use crate::bindings::postfx::PostFxApi;
-use crate::bindings::projectiles::ProjectilesApi;
 use crate::bindings::random::{RandomApi, ScriptRandomState};
 use crate::bindings::render2d::Render2dApi;
 use crate::bindings::runtime::RuntimeApi;
 use crate::bindings::scene::SceneApi;
 use crate::bindings::session::SessionApi;
-use crate::bindings::sprite2d::Sprite2dApi;
 use crate::bindings::state::StateApi;
 use crate::bindings::text2d::Text2dApi;
 use crate::bindings::text3d::Text3dApi;
@@ -54,7 +42,6 @@ use crate::bindings::time::{ScriptTimeState, TimeApi};
 use crate::bindings::timers::TimersApi;
 use crate::bindings::trace::TraceApi;
 use crate::bindings::ui::UiApi;
-use crate::bindings::vector2d::Vector2dApi;
 
 #[derive(Clone)]
 pub struct WorldApi {
@@ -66,24 +53,16 @@ pub struct WorldApi {
     render2d: Render2dApi,
     light2d: Light2dApi,
     actions: ActionsApi,
-    arcade: ArcadeApi,
-    camera: CameraApi,
     physics: PhysicsApi,
     physics3d: Physics3dApi,
-    postfx: PostFxApi,
     pools: PoolsApi,
-    projectiles: ProjectilesApi,
     random: RandomApi,
     time: TimeApi,
     assets: AssetsApi,
     audio: AudioApi,
     mod_api: ModApi,
-    motion: MotionApi,
-    particles: ParticlesApi,
-    sprite2d: Sprite2dApi,
     state: StateApi,
     session: SessionApi,
-    vector2d: Vector2dApi,
     text2d: Text2dApi,
     mesh3d: Mesh3dApi,
     material3d: Material3dApi,
@@ -94,21 +73,14 @@ pub struct WorldApi {
     debug: DebugApi,
     runtime: RuntimeApi,
     pub inspect_requests: Option<Arc<InspectRequestService>>,
+    domains: Arc<BTreeMap<String, rhai::Dynamic>>,
 }
 
 impl WorldApi {
     #[allow(clippy::too_many_arguments)]
     pub fn new(
         scene: Option<Arc<SceneService>>,
-        sprite_scene: Option<Arc<SpriteSceneService>>,
-        vector_scene: Option<Arc<VectorSceneService>>,
-        motion_scene: Option<Arc<Motion2dSceneService>>,
-        particle_scene: Option<Arc<Particle2dSceneService>>,
-        particle_preset_scene: Option<Arc<ParticlePreset2dService>>,
         physics_scene: Option<Arc<Physics2dSceneService>>,
-        post_fx: Option<Arc<PostFx2dService>>,
-        camera_service: Option<Arc<CameraService>>,
-        focus_targets_2d: Option<Arc<CameraFocusTarget2dService>>,
         pool_scene: Option<Arc<EntityPoolSceneService>>,
         lifetime_scene: Option<Arc<LifetimeSceneService>>,
         state_service: Option<Arc<SceneStateService>>,
@@ -157,17 +129,6 @@ impl WorldApi {
                 actions: input_actions.clone(),
                 input_state: input_state.clone(),
             },
-            arcade: ArcadeApi {
-                actions: input_actions,
-                input_state: input_state.clone(),
-                motion: motion_scene.clone(),
-                particles: particle_scene.clone(),
-            },
-            camera: CameraApi {
-                camera_service,
-                focus_targets_2d,
-                asset_catalog: asset_catalog.clone(),
-            },
             physics: PhysicsApi {
                 scene: scene.clone(),
                 physics_scene: physics_scene.clone(),
@@ -176,18 +137,10 @@ impl WorldApi {
                 launch_selection: launch_selection.clone(),
                 command_queue: command_queue.clone(),
             },
-            postfx: PostFxApi { post_fx },
             pools: PoolsApi {
                 scene: scene.clone(),
                 pools: pool_scene.clone(),
                 lifetimes: lifetime_scene.clone(),
-            },
-            projectiles: ProjectilesApi {
-                scene: scene.clone(),
-                motion_scene: motion_scene.clone(),
-                physics_scene,
-                pools: pool_scene,
-                lifetimes: lifetime_scene,
             },
             random: RandomApi {
                 state: Arc::new(ScriptRandomState::default()),
@@ -204,23 +157,12 @@ impl WorldApi {
                 launch_selection: launch_selection.clone(),
                 mod_catalog,
             },
-            motion: MotionApi { motion_scene },
-            particles: ParticlesApi {
-                particles: particle_scene,
-                presets: particle_preset_scene,
-            },
-            sprite2d: Sprite2dApi {
-                sprite_scene,
-                launch_selection: launch_selection.clone(),
-                command_queue: command_queue.clone(),
-            },
             state: StateApi {
                 state: state_service,
             },
             session: SessionApi {
                 session: session_service,
             },
-            vector2d: Vector2dApi { vector_scene },
             text2d: Text2dApi {
                 launch_selection: launch_selection.clone(),
                 command_queue: command_queue.clone(),
@@ -257,6 +199,7 @@ impl WorldApi {
                 diagnostics,
             },
             inspect_requests,
+            domains: Arc::new(BTreeMap::new()),
         }
     }
 
@@ -292,14 +235,6 @@ impl WorldApi {
         self.actions.clone()
     }
 
-    pub fn arcade(&mut self) -> ArcadeApi {
-        self.arcade.clone()
-    }
-
-    pub fn camera(&mut self) -> CameraApi {
-        self.camera.clone()
-    }
-
     pub fn physics(&mut self) -> PhysicsApi {
         self.physics.clone()
     }
@@ -308,16 +243,8 @@ impl WorldApi {
         self.physics3d.clone()
     }
 
-    pub fn postfx(&mut self) -> PostFxApi {
-        self.postfx.clone()
-    }
-
     pub fn pools(&mut self) -> PoolsApi {
         self.pools.clone()
-    }
-
-    pub fn projectiles(&mut self) -> ProjectilesApi {
-        self.projectiles.clone()
     }
 
     pub fn random(&mut self) -> RandomApi {
@@ -340,28 +267,12 @@ impl WorldApi {
         self.mod_api.clone()
     }
 
-    pub fn motion(&mut self) -> MotionApi {
-        self.motion.clone()
-    }
-
-    pub fn particles(&mut self) -> ParticlesApi {
-        self.particles.clone()
-    }
-
-    pub fn sprite2d(&mut self) -> Sprite2dApi {
-        self.sprite2d.clone()
-    }
-
     pub fn state(&mut self) -> StateApi {
         self.state.clone()
     }
 
     pub fn session(&mut self) -> SessionApi {
         self.session.clone()
-    }
-
-    pub fn vector2d(&mut self) -> Vector2dApi {
-        self.vector2d.clone()
     }
 
     pub fn text2d(&mut self) -> Text2dApi {
@@ -408,8 +319,36 @@ impl WorldApi {
         true
     }
 
+    /// Attaches the world.<namespace> values contributed by registered domain bindings.
+    pub(crate) fn with_domains(mut self, domains: BTreeMap<String, rhai::Dynamic>) -> Self {
+        self.domains = Arc::new(domains);
+        self
+    }
+
+    pub(crate) fn domain_value(
+        &self,
+        namespace: &str,
+    ) -> Result<rhai::Dynamic, Box<rhai::EvalAltResult>> {
+        self.domains.get(namespace).cloned().ok_or_else(|| {
+            format!("world.{namespace} is not available: the domain is inactive").into()
+        })
+    }
+
     pub(crate) fn runtime_capabilities(&self) -> Vec<String> {
         crate::bindings::runtime::runtime_capabilities(self.runtime.diagnostics.as_ref())
+    }
+}
+
+/// Exposes world.<namespace> for every domain-registered namespace.
+pub(crate) fn register_domain_getters<'a>(
+    engine: &mut rhai::Engine,
+    namespaces: impl IntoIterator<Item = &'a str>,
+) {
+    for namespace in namespaces {
+        let name = namespace.to_owned();
+        engine.register_get(namespace, move |world: &mut WorldApi| {
+            world.domain_value(&name)
+        });
     }
 }
 
@@ -424,24 +363,16 @@ pub(crate) fn register_api(engine: &mut rhai::Engine) {
         .register_get("render2d", WorldApi::render2d)
         .register_get("light2d", WorldApi::light2d)
         .register_get("actions", WorldApi::actions)
-        .register_get("arcade", WorldApi::arcade)
-        .register_get("camera", WorldApi::camera)
         .register_get("physics", WorldApi::physics)
         .register_get("physics3d", WorldApi::physics3d)
-        .register_get("postfx", WorldApi::postfx)
         .register_get("pools", WorldApi::pools)
-        .register_get("projectiles", WorldApi::projectiles)
         .register_get("random", WorldApi::random)
         .register_get("time", WorldApi::time)
         .register_get("assets", WorldApi::assets)
         .register_get("audio", WorldApi::audio)
         .register_get("mod", WorldApi::game_mod)
-        .register_get("motion", WorldApi::motion)
-        .register_get("particles", WorldApi::particles)
-        .register_get("sprite2d", WorldApi::sprite2d)
         .register_get("state", WorldApi::state)
         .register_get("session", WorldApi::session)
-        .register_get("vector", WorldApi::vector2d)
         .register_get("text2d", WorldApi::text2d)
         .register_get("mesh3d", WorldApi::mesh3d)
         .register_get("material3d", WorldApi::material3d)

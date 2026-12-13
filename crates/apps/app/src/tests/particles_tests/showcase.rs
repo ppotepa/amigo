@@ -300,12 +300,6 @@ fn particles_showcase_hydrates_emitters() {
     let dev_console_state = runtime
         .resolve::<amigo_scripting_api::DevConsoleState>()
         .expect("dev console state should exist");
-    let dev_console_completion = runtime
-        .resolve::<amigo_devtools::ConsoleCompletionState>()
-        .expect("dev console completion should exist");
-    let debug_overlay_service = runtime
-        .resolve::<crate::debug_overlay::DebugOverlayService>()
-        .expect("debug overlay service should exist");
     let post_fx_service = runtime
         .resolve::<PostFx2dService>()
         .expect("post-fx service should exist");
@@ -331,8 +325,6 @@ fn particles_showcase_hydrates_emitters() {
         &light_route2d_scene_service,
         &light_group2d_scene_service,
         &dev_console_state,
-        &dev_console_completion,
-        &debug_overlay_service,
         &post_fx_service,
         &ui_viewport_state,
     );

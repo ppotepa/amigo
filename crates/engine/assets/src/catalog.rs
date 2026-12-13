@@ -46,16 +46,23 @@ impl AssetCatalog {
         keys.extend(state.loaded_assets.keys().cloned());
         keys.extend(state.prepared_assets.keys().cloned());
         keys.extend(state.failed_assets.keys().cloned());
-        let completed_assets = keys.iter().filter(|key| {
-            state.loaded_assets.contains_key(*key) || state.prepared_assets.contains_key(*key)
-        }).count();
+        let completed_assets = keys
+            .iter()
+            .filter(|key| {
+                state.loaded_assets.contains_key(*key) || state.prepared_assets.contains_key(*key)
+            })
+            .count();
         AssetCatalogLoadingSummary {
             total_assets: keys.len(),
             completed_assets,
             pending_assets: state.pending_loads.len(),
             external_loading_assets: state.external_loads.len(),
             failed_assets: state.failed_assets.len(),
-            current_asset: state.pending_loads.keys().next().cloned()
+            current_asset: state
+                .pending_loads
+                .keys()
+                .next()
+                .cloned()
                 .or_else(|| state.external_loads.iter().next().cloned()),
         }
     }
@@ -77,7 +84,11 @@ impl AssetCatalog {
     }
 
     pub fn external_loading_keys(&self) -> BTreeSet<AssetKey> {
-        self.state.lock().expect("asset catalog mutex poisoned").external_loads.clone()
+        self.state
+            .lock()
+            .expect("asset catalog mutex poisoned")
+            .external_loads
+            .clone()
     }
 
     pub fn register(&self, key: AssetKey) -> bool {
@@ -350,6 +361,6 @@ impl AssetCatalog {
             .state
             .lock()
             .expect("asset catalog mutex should not be poisoned");
-        state.events.drain(..).collect()
+        std::mem::take(&mut state.events)
     }
 }

@@ -26,7 +26,7 @@ pub fn find_layout_node<'a, T>(node: &'a LayoutNode<T>, path: &str) -> Option<&'
     None
 }
 
-pub fn flatten_layout<'a, T>(node: &'a LayoutNode<T>) -> Vec<&'a LayoutNode<T>> {
+pub fn flatten_layout<T>(node: &LayoutNode<T>) -> Vec<&LayoutNode<T>> {
     let mut out = Vec::new();
     flatten_inner(node, &mut out);
     out

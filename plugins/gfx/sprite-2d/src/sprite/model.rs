@@ -1,5 +1,5 @@
 use amigo_assets::AssetKey;
-use amigo_material_2d_plugin::Material2d;
+use amigo_material_api::Material2d;
 use amigo_math::{Transform2, Vec2};
 use amigo_render_api::RenderContributionSet;
 use amigo_scene::SceneEntityId;
@@ -36,7 +36,7 @@ pub struct Sprite {
     pub sheet: Option<SpriteSheet>,
     pub sheet_is_explicit: bool,
     pub animation_override: Option<SpriteAnimationOverride>,
-    pub visual_maps: Option<amigo_scene::VisualMaps2dSceneCommand>,
+    pub visual_maps: Option<amigo_material_api::VisualMaps2dSceneCommand>,
     pub frame_index: u32,
     pub frame_elapsed: f32,
 }

@@ -24,6 +24,7 @@ pub enum ComponentDomain {
     Render2D,
     Render3D,
     Physics2D,
+    Physics3D,
     Motion2D,
     Scripting,
     Audio,

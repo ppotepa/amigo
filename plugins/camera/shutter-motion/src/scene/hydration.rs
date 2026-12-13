@@ -1,4 +1,4 @@
-use crate::api::MotionShutterResponse2d;
+use amigo_camera::MotionShutterResponse2d;
 
 use super::MotionShutterResponse2dDocument;
 

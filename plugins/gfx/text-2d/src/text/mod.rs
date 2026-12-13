@@ -1,20 +1,22 @@
 //! 2D text scene service for labels and HUD-style content.
 //! It queues world-space text state that the renderer consumes for captions and lightweight UI.
 
+use amigo_material_api::{
+    Material2d, Material2dLighting, Material2dOptical, Material2dOpticalMode,
+    Material2dOpticalModeSceneCommand, Material2dSceneCommand,
+};
 use std::sync::Mutex;
 
 use amigo_assets::AssetKey;
-use amigo_camera_optics_plugin::api::CameraOpticalResponse2d;
+use amigo_camera::CameraOpticalResponse2d;
 use amigo_capabilities::{register_domain_plugin, DEFAULT_CAPABILITY_VERSION};
-use amigo_composite_plugin::PostFxHost2dId;
-use amigo_material_2d_plugin::{
-    Material2d, Material2dLighting, Material2dOptical, Material2dOpticalMode,
-};
 use amigo_math::{ColorRgba, Transform2, Vec2};
+use amigo_render_api::PostFxHost2dId;
 use amigo_render_api::{render_contribution_roles, RenderContributionSet};
 use amigo_runtime::{RuntimePlugin, ServiceRegistry};
-use amigo_scene::{
-    Material2dOpticalModeSceneCommand, Material2dSceneCommand, SceneEntityId, SceneService,
+use amigo_scene::{SceneEntityId, SceneService};
+
+use crate::{
     Text2dAlignSceneCommand, Text2dBlendModeSceneCommand, Text2dSceneCommand,
     Text2dStyleSceneCommand,
 };
@@ -167,6 +169,10 @@ impl RuntimePlugin for Text2dPlugin {
 
     fn register(&self, registry: &mut ServiceRegistry) -> amigo_core::AmigoResult<()> {
         registry.register(Text2dSceneService::default())?;
+        amigo_2d_composition::register_render_layer_participant_provider_2d(
+            registry,
+            crate::render_layer_participants::Text2dRenderLayerParticipants,
+        )?;
         amigo_scene::register_scene_reset_handler(registry, Text2dSceneResetHandler)?;
         amigo_scene::register_scene_component_plugin_spec::<crate::scene::Text2dSceneComponentSpec>(
             registry,

@@ -1,7 +1,7 @@
 impl RhaiScriptRuntime {
+    #[allow(clippy::too_many_arguments)]
     pub fn new(
         scene: Option<Arc<SceneService>>,
-        sprite_scene: Option<Arc<SpriteSceneService>>,
         asset_catalog: Option<Arc<AssetCatalog>>,
         input_state: Option<Arc<InputState>>,
         launch_selection: Option<Arc<LaunchSelection>>,
@@ -13,40 +13,7 @@ impl RhaiScriptRuntime {
     ) -> Self {
         Self::new_with_motion(
             scene,
-            sprite_scene,
             None,
-            None,
-            asset_catalog,
-            input_state,
-            launch_selection,
-            mod_catalog,
-            diagnostics,
-            command_queue,
-            event_queue,
-            console_queue,
-        )
-    }
-
-    pub fn new_with_motion(
-        scene: Option<Arc<SceneService>>,
-        sprite_scene: Option<Arc<SpriteSceneService>>,
-        motion_scene: Option<Arc<Motion2dSceneService>>,
-        physics_scene: Option<Arc<Physics2dSceneService>>,
-        asset_catalog: Option<Arc<AssetCatalog>>,
-        input_state: Option<Arc<InputState>>,
-        launch_selection: Option<Arc<LaunchSelection>>,
-        mod_catalog: Option<Arc<ModCatalog>>,
-        diagnostics: Option<Arc<RuntimeDiagnostics>>,
-        command_queue: Option<Arc<ScriptCommandQueue>>,
-        event_queue: Option<Arc<ScriptEventQueue>>,
-        console_queue: Option<Arc<DevConsoleQueue>>,
-    ) -> Self {
-        Self::new_with_motion_and_vector(
-            scene,
-            sprite_scene,
-            None,
-            motion_scene,
-            physics_scene,
             asset_catalog,
             input_state,
             launch_selection,
@@ -59,11 +26,8 @@ impl RhaiScriptRuntime {
     }
 
     #[allow(clippy::too_many_arguments)]
-    pub fn new_with_motion_and_vector(
+    pub fn new_with_motion(
         scene: Option<Arc<SceneService>>,
-        sprite_scene: Option<Arc<SpriteSceneService>>,
-        vector_scene: Option<Arc<VectorSceneService>>,
-        motion_scene: Option<Arc<Motion2dSceneService>>,
         physics_scene: Option<Arc<Physics2dSceneService>>,
         asset_catalog: Option<Arc<AssetCatalog>>,
         input_state: Option<Arc<InputState>>,
@@ -76,10 +40,6 @@ impl RhaiScriptRuntime {
     ) -> Self {
         Self::new_with_services(
             scene,
-            sprite_scene,
-            vector_scene,
-            motion_scene,
-            None,
             physics_scene,
             None,
             None,
@@ -100,10 +60,6 @@ impl RhaiScriptRuntime {
     #[allow(clippy::too_many_arguments)]
     fn new_with_services(
         scene: Option<Arc<SceneService>>,
-        sprite_scene: Option<Arc<SpriteSceneService>>,
-        vector_scene: Option<Arc<VectorSceneService>>,
-        motion_scene: Option<Arc<Motion2dSceneService>>,
-        particle_scene: Option<Arc<Particle2dSceneService>>,
         physics_scene: Option<Arc<Physics2dSceneService>>,
         pool_scene: Option<Arc<EntityPoolSceneService>>,
         lifetime_scene: Option<Arc<LifetimeSceneService>>,
@@ -121,10 +77,6 @@ impl RhaiScriptRuntime {
     ) -> Self {
         Self::new_with_services_and_ui_theme(
             scene,
-            sprite_scene,
-            vector_scene,
-            motion_scene,
-            particle_scene,
             physics_scene,
             pool_scene,
             lifetime_scene,
@@ -146,10 +98,6 @@ impl RhaiScriptRuntime {
     #[allow(clippy::too_many_arguments)]
     fn new_with_services_and_ui_theme(
         scene: Option<Arc<SceneService>>,
-        sprite_scene: Option<Arc<SpriteSceneService>>,
-        vector_scene: Option<Arc<VectorSceneService>>,
-        motion_scene: Option<Arc<Motion2dSceneService>>,
-        particle_scene: Option<Arc<Particle2dSceneService>>,
         physics_scene: Option<Arc<Physics2dSceneService>>,
         pool_scene: Option<Arc<EntityPoolSceneService>>,
         lifetime_scene: Option<Arc<LifetimeSceneService>>,
@@ -168,15 +116,7 @@ impl RhaiScriptRuntime {
     ) -> Self {
         Self::new_with_services_and_ui_theme_and_particle_presets_with_post_fx(
             scene,
-            sprite_scene,
-            vector_scene,
-            motion_scene,
-            particle_scene,
-            None,
             physics_scene,
-            None,
-            None,
-            None,
             pool_scene,
             lifetime_scene,
             state_service,
@@ -196,6 +136,7 @@ impl RhaiScriptRuntime {
             None,
             None,
             Vec::new(),
+            Default::default(),
         )
     }
 
@@ -203,11 +144,6 @@ impl RhaiScriptRuntime {
     #[allow(clippy::too_many_arguments)]
     fn new_with_services_and_ui_theme_and_particle_presets(
         scene: Option<Arc<SceneService>>,
-        sprite_scene: Option<Arc<SpriteSceneService>>,
-        vector_scene: Option<Arc<VectorSceneService>>,
-        motion_scene: Option<Arc<Motion2dSceneService>>,
-        particle_scene: Option<Arc<Particle2dSceneService>>,
-        particle_preset_scene: Option<Arc<ParticlePreset2dService>>,
         physics_scene: Option<Arc<Physics2dSceneService>>,
         pool_scene: Option<Arc<EntityPoolSceneService>>,
         lifetime_scene: Option<Arc<LifetimeSceneService>>,
@@ -228,15 +164,7 @@ impl RhaiScriptRuntime {
     ) -> Self {
         Self::new_with_services_and_ui_theme_and_particle_presets_with_post_fx(
             scene,
-            sprite_scene,
-            vector_scene,
-            motion_scene,
-            particle_scene,
-            particle_preset_scene,
             physics_scene,
-            None,
-            None,
-            None,
             pool_scene,
             lifetime_scene,
             state_service,
@@ -256,21 +184,14 @@ impl RhaiScriptRuntime {
             None,
             None,
             Vec::new(),
+            Default::default(),
         )
     }
 
     #[allow(clippy::too_many_arguments)]
     fn new_with_services_and_ui_theme_and_particle_presets_with_post_fx(
         scene: Option<Arc<SceneService>>,
-        sprite_scene: Option<Arc<SpriteSceneService>>,
-        vector_scene: Option<Arc<VectorSceneService>>,
-        motion_scene: Option<Arc<Motion2dSceneService>>,
-        particle_scene: Option<Arc<Particle2dSceneService>>,
-        particle_preset_scene: Option<Arc<ParticlePreset2dService>>,
         physics_scene: Option<Arc<Physics2dSceneService>>,
-        post_fx: Option<Arc<PostFx2dService>>,
-        camera_service: Option<Arc<CameraService>>,
-        focus_targets_2d: Option<Arc<CameraFocusTarget2dService>>,
         pool_scene: Option<Arc<EntityPoolSceneService>>,
         lifetime_scene: Option<Arc<LifetimeSceneService>>,
         state_service: Option<Arc<SceneStateService>>,
@@ -290,6 +211,7 @@ impl RhaiScriptRuntime {
         inspect_requests: Option<Arc<amigo_editor_api::InspectRequestService>>,
         runtime_control: Option<Arc<amigo_runtime_control::RuntimeControlService>>,
         mut binding_namespaces: Vec<String>,
+        domains: amigo_scripting_rhai_api::ResolvedRhaiDomains,
     ) -> Self {
         if binding_namespaces.is_empty() {
             // Direct/test construction has no provider registry. Keep the
@@ -304,15 +226,7 @@ impl RhaiScriptRuntime {
         let timer_service = timer_service.unwrap_or_else(|| Arc::new(SceneTimerService::default()));
         let world = WorldApi::new(
             scene.clone(),
-            sprite_scene.clone(),
-            vector_scene.clone(),
-            motion_scene.clone(),
-            particle_scene.clone(),
-            particle_preset_scene.clone(),
             physics_scene.clone(),
-            post_fx.clone(),
-            camera_service.clone(),
-            focus_targets_2d.clone(),
             pool_scene.clone(),
             lifetime_scene.clone(),
             Some(state_service.clone()),
@@ -331,7 +245,8 @@ impl RhaiScriptRuntime {
             console_queue.clone(),
             trace_service,
             inspect_requests,
-        );
+        )
+        .with_domains(domains.values.clone());
         let source_context = Arc::new(Mutex::new(None));
         Self {
             engine: build_engine(
@@ -339,6 +254,7 @@ impl RhaiScriptRuntime {
                 source_context.clone(),
                 runtime_control,
                 binding_namespaces,
+                &domains,
             ),
             scripts: Mutex::new(BTreeMap::new()),
             console_scopes: Mutex::new(BTreeMap::new()),

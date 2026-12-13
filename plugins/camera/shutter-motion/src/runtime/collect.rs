@@ -1,4 +1,5 @@
-use crate::api::{MotionShutterCandidate2d, MotionShutterSource2d};
+use crate::api::MotionShutterCandidate2d;
+use amigo_camera::MotionShutterSource2d;
 
 pub fn collect_motion_shutter_candidates_2d(
     sources: &[MotionShutterSource2d],

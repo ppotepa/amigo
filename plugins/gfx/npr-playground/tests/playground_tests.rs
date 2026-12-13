@@ -8,7 +8,10 @@ fn active_playground_snapshot_publishes_renderer_generated_preview_channels() {
         std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../mods/npr-playground");
     let service = NprPlaygroundService::new(Arc::new(NprPlaygroundState::default()));
     service
-        .open_scene(&root, std::path::Path::new("scenes/drawing-studio/npr.scene.yml"))
+        .open_scene(
+            &root,
+            std::path::Path::new("scenes/drawing-studio/npr.scene.yml"),
+        )
         .unwrap();
     let mut received = false;
     for _ in 0..40 {
@@ -19,7 +22,9 @@ fn active_playground_snapshot_publishes_renderer_generated_preview_channels() {
             .and_then(serde_json::Value::as_object)
             .is_some_and(|items| {
                 items.values().any(|entry| {
-                    entry.get("preview").is_some_and(serde_json::Value::is_string)
+                    entry
+                        .get("preview")
+                        .is_some_and(serde_json::Value::is_string)
                         && entry.get("resolved_layers").is_some()
                 })
             });
@@ -161,10 +166,15 @@ fn build_up_is_editor_state_and_variants_are_undoable() {
             22,
             service.revision(),
             "solo".into(),
-            NprPlaygroundIntent::SetSoloLayer { layer: Some("contours".into()) },
+            NprPlaygroundIntent::SetSoloLayer {
+                layer: Some("contours".into()),
+            },
         )
         .unwrap();
-    assert_eq!(service.domain_snapshot().solo_layer.as_deref(), Some("contours"));
+    assert_eq!(
+        service.domain_snapshot().solo_layer.as_deref(),
+        Some("contours")
+    );
     let mut changed = state.snapshot();
     changed.style_layers.layer_mut("contours").unwrap().opacity = 0.42;
     service
@@ -304,7 +314,10 @@ fn granular_layer_authoring_generates_ids_and_keeps_paper_pinned() {
                 source: amigo_render_npr::NprGeometrySource::Silhouette,
                 label: Some("Second contour".into()),
                 brush: Some(amigo_render_npr::BrushInstance {
-                    brush: amigo_render_npr::BrushReference { id: "ink-liner".into(), version: 1 },
+                    brush: amigo_render_npr::BrushReference {
+                        id: "ink-liner".into(),
+                        version: 1,
+                    },
                     ..Default::default()
                 }),
                 target: Some(amigo_render_npr::GeometryTarget::All),
@@ -320,15 +333,22 @@ fn granular_layer_authoring_generates_ids_and_keeps_paper_pinned() {
     assert!(snapshot.settings.style_layers.layer("paper").is_some());
 
     let revision = service.revision();
-    assert!(service
-        .dispatch_intent(
-            2,
-            revision,
-            "layer.delete".into(),
-            NprPlaygroundIntent::DeleteLayer { layer: "paper".into() },
-        )
-        .is_err());
-    assert_eq!(service.domain_snapshot().settings.style_layers.layers.len(), initial + 1);
+    assert!(
+        service
+            .dispatch_intent(
+                2,
+                revision,
+                "layer.delete".into(),
+                NprPlaygroundIntent::DeleteLayer {
+                    layer: "paper".into()
+                },
+            )
+            .is_err()
+    );
+    assert_eq!(
+        service.domain_snapshot().settings.style_layers.layers.len(),
+        initial + 1
+    );
 }
 
 #[test]
@@ -339,21 +359,43 @@ fn granular_layer_edit_is_atomic_and_respects_locks() {
             1,
             0,
             "lock".into(),
-            NprPlaygroundIntent::SetLayerLock { layer: "contours".into(), locked: true },
+            NprPlaygroundIntent::SetLayerLock {
+                layer: "contours".into(),
+                locked: true,
+            },
         )
         .unwrap();
-    let before = service.domain_snapshot().settings.style_layers.layer("contours").unwrap().clone();
+    let before = service
+        .domain_snapshot()
+        .settings
+        .style_layers
+        .layer("contours")
+        .unwrap()
+        .clone();
     let mut replacement = before.clone();
     replacement.opacity = 0.2;
-    assert!(service
-        .dispatch_intent(
-            2,
-            service.revision(),
-            "replace".into(),
-            NprPlaygroundIntent::ReplaceLayer { layer: "contours".into(), value: replacement },
-        )
-        .is_err());
-    assert_eq!(service.domain_snapshot().settings.style_layers.layer("contours").unwrap(), &before);
+    assert!(
+        service
+            .dispatch_intent(
+                2,
+                service.revision(),
+                "replace".into(),
+                NprPlaygroundIntent::ReplaceLayer {
+                    layer: "contours".into(),
+                    value: replacement
+                },
+            )
+            .is_err()
+    );
+    assert_eq!(
+        service
+            .domain_snapshot()
+            .settings
+            .style_layers
+            .layer("contours")
+            .unwrap(),
+        &before
+    );
 }
 
 #[test]
@@ -370,25 +412,34 @@ fn layer_brush_assignment_is_granular_and_undoable() {
             },
         )
         .unwrap();
-    assert!(service
-        .domain_snapshot()
-        .settings
-        .style_layers
-        .layer("contours")
-        .unwrap()
-        .brush
-        .is_none());
+    assert!(
+        service
+            .domain_snapshot()
+            .settings
+            .style_layers
+            .layer("contours")
+            .unwrap()
+            .brush
+            .is_none()
+    );
     service
-        .dispatch_intent(2, service.revision(), "history".into(), NprPlaygroundIntent::Undo)
+        .dispatch_intent(
+            2,
+            service.revision(),
+            "history".into(),
+            NprPlaygroundIntent::Undo,
+        )
         .unwrap();
-    assert!(service
-        .domain_snapshot()
-        .settings
-        .style_layers
-        .layer("contours")
-        .unwrap()
-        .brush
-        .is_some());
+    assert!(
+        service
+            .domain_snapshot()
+            .settings
+            .style_layers
+            .layer("contours")
+            .unwrap()
+            .brush
+            .is_some()
+    );
 }
 
 #[test]
@@ -433,13 +484,15 @@ fn custom_brush_version_survives_draft_checkpoint_and_restore() {
         )
         .unwrap();
     let draft = &service.domain_snapshot().drafts["cube"].settings;
-    assert!(draft
-        .brushes
-        .resolve(&amigo_render_npr::BrushReference {
-            id: "ink-liner".into(),
-            version: 2,
-        })
-        .is_ok());
+    assert!(
+        draft
+            .brushes
+            .resolve(&amigo_render_npr::BrushReference {
+                id: "ink-liner".into(),
+                version: 2,
+            })
+            .is_ok()
+    );
     service
         .dispatch_intent(
             4,
@@ -450,14 +503,16 @@ fn custom_brush_version_survives_draft_checkpoint_and_restore() {
             },
         )
         .unwrap();
-    assert!(state
-        .snapshot()
-        .brushes
-        .resolve(&amigo_render_npr::BrushReference {
-            id: "ink-liner".into(),
-            version: 2,
-        })
-        .is_ok());
+    assert!(
+        state
+            .snapshot()
+            .brushes
+            .resolve(&amigo_render_npr::BrushReference {
+                id: "ink-liner".into(),
+                version: 2,
+            })
+            .is_ok()
+    );
 }
 
 #[test]
@@ -502,8 +557,17 @@ fn brush_lab_save_and_pin_is_one_atomic_history_operation() {
         .as_ref()
         .unwrap()
         .brush;
-    assert_eq!(pinned, &amigo_render_npr::BrushReference { id: brush.id.clone(), version: brush.version });
-    assert_eq!(after.brushes.resolve(pinned).unwrap().name, "Brush Lab atomic");
+    assert_eq!(
+        pinned,
+        &amigo_render_npr::BrushReference {
+            id: brush.id.clone(),
+            version: brush.version
+        }
+    );
+    assert_eq!(
+        after.brushes.resolve(pinned).unwrap().name,
+        "Brush Lab atomic"
+    );
     assert_eq!(
         after
             .settings
@@ -538,7 +602,15 @@ fn brush_lab_save_and_pin_is_one_atomic_history_operation() {
             .brush,
         old_reference
     );
-    assert!(undone.brushes.resolve(&amigo_render_npr::BrushReference { id: brush.id, version: brush.version }).is_err());
+    assert!(
+        undone
+            .brushes
+            .resolve(&amigo_render_npr::BrushReference {
+                id: brush.id,
+                version: brush.version
+            })
+            .is_err()
+    );
 }
 
 #[test]
@@ -581,14 +653,16 @@ fn custom_brush_version_survives_save_and_reload() {
             NprPlaygroundIntent::Reload,
         )
         .unwrap();
-    assert!(service
-        .domain_snapshot()
-        .brushes
-        .resolve(&amigo_render_npr::BrushReference {
-            id: "ink-liner".into(),
-            version: 2,
-        })
-        .is_ok());
+    assert!(
+        service
+            .domain_snapshot()
+            .brushes
+            .resolve(&amigo_render_npr::BrushReference {
+                id: "ink-liner".into(),
+                version: 2,
+            })
+            .is_ok()
+    );
 }
 
 #[test]
@@ -918,7 +992,12 @@ fn scene_model_browser_replaces_the_single_viewer_object() {
 fn selecting_a_model_preserves_the_drawing_document() {
     let state = Arc::new(NprPlaygroundState::default());
     let service = NprPlaygroundService::new(state.clone());
-    let mut layer = state.snapshot().style_layers.layer("contours").unwrap().clone();
+    let mut layer = state
+        .snapshot()
+        .style_layers
+        .layer("contours")
+        .unwrap()
+        .clone();
     layer.opacity = 0.42;
     service
         .dispatch_intent(
@@ -960,7 +1039,10 @@ fn selecting_a_model_preserves_the_drawing_document() {
     assert_eq!(after.settings.style_layers, before.settings.style_layers);
     assert_eq!(after.settings.brushes, before.settings.brushes);
     assert_eq!(after.locked_layers, before.locked_layers);
-    assert_eq!(after.settings.objects["sphere"].rotating, before.settings.objects["cube"].rotating);
+    assert_eq!(
+        after.settings.objects["sphere"].rotating,
+        before.settings.objects["cube"].rotating
+    );
 }
 
 #[test]
@@ -969,18 +1051,20 @@ fn source_selection_rejects_unknown_models_without_an_asset_catalog() {
     let service = NprPlaygroundService::new(state.clone());
     let before = state.snapshot();
 
-    assert!(service
-        .dispatch_intent(
-            1,
-            0,
-            "models".into(),
-            NprPlaygroundIntent::SelectModel {
-                model: "not-a-source".into(),
-            },
-        )
-        .unwrap_err()
-        .message
-        .contains("unknown built-in source model"));
+    assert!(
+        service
+            .dispatch_intent(
+                1,
+                0,
+                "models".into(),
+                NprPlaygroundIntent::SelectModel {
+                    model: "not-a-source".into(),
+                },
+            )
+            .unwrap_err()
+            .message
+            .contains("unknown built-in source model")
+    );
     assert_eq!(state.snapshot(), before);
 }
 
@@ -992,19 +1076,21 @@ fn object_updates_cannot_bypass_basic_source_selection() {
     let mut settings = before.objects["cube"].clone();
     settings.model = "not-a-source".into();
 
-    assert!(service
-        .dispatch_intent(
-            1,
-            0,
-            "object.model".into(),
-            NprPlaygroundIntent::SetObject {
-                object: "cube".into(),
-                settings,
-            },
-        )
-        .unwrap_err()
-        .message
-        .contains("SelectModel"));
+    assert!(
+        service
+            .dispatch_intent(
+                1,
+                0,
+                "object.model".into(),
+                NprPlaygroundIntent::SetObject {
+                    object: "cube".into(),
+                    settings,
+                },
+            )
+            .unwrap_err()
+            .message
+            .contains("SelectModel")
+    );
     assert_eq!(state.snapshot(), before);
 }
 
@@ -1135,8 +1221,7 @@ fn opening_a_draft_restores_its_model_bound_layer_stack() {
 #[test]
 fn model_browser_never_accumulates_objects_from_an_empty_drawing_profile() {
     let state = Arc::new(NprPlaygroundState::default());
-    *state.settings.lock().unwrap() =
-        amigo_npr_playground_plugin::state::Settings::empty_scene();
+    *state.settings.lock().unwrap() = amigo_npr_playground_plugin::state::Settings::empty_scene();
     let service = NprPlaygroundService::new(state.clone());
     service
         .dispatch_intent(

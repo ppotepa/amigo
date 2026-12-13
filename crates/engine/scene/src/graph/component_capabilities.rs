@@ -1,3 +1,4 @@
+use crate::ComponentGraphProviderRegistry;
 use crate::document::{SceneComponentDocument, SceneComponentSemanticClass};
 use crate::metadata_traits::MetadataTraitKind;
 
@@ -5,10 +6,31 @@ use crate::metadata_traits::MetadataTraitKind;
 ///
 /// Runtime can still hydrate components manually, but editor/diagnostics use
 /// this table as the shared semantic contract.
-pub fn component_2d_traits(component: &SceneComponentDocument) -> Vec<MetadataTraitKind> {
+pub fn component_2d_traits(
+    component: &SceneComponentDocument,
+    graph_providers: Option<&ComponentGraphProviderRegistry>,
+) -> Vec<MetadataTraitKind> {
+    component_class_traits(component_semantic_class(component, graph_providers))
+}
+
+/// Semantic class of a component: plugin components declare theirs in their
+/// spec (registered with the graph provider); engine-owned ones are generic.
+pub fn component_semantic_class(
+    component: &SceneComponentDocument,
+    graph_providers: Option<&ComponentGraphProviderRegistry>,
+) -> SceneComponentSemanticClass {
+    match component {
+        SceneComponentDocument::Plugin { component_type, .. } => graph_providers
+            .and_then(|providers| providers.semantic_class(component_type))
+            .unwrap_or(SceneComponentSemanticClass::Plugin),
+        _ => SceneComponentSemanticClass::Generic2d,
+    }
+}
+
+pub fn component_class_traits(class: SceneComponentSemanticClass) -> Vec<MetadataTraitKind> {
     use MetadataTraitKind::*;
 
-    match component.semantic_class() {
+    match class {
         SceneComponentSemanticClass::Sprite2d => vec![
             Component2D,
             UsesTransform2D,
@@ -113,12 +135,4 @@ pub fn component_2d_traits(component: &SceneComponentDocument) -> Vec<MetadataTr
             vec![Component2D]
         }
     }
-}
-
-pub fn component_is_renderable_2d(component: &SceneComponentDocument) -> bool {
-    component_2d_traits(component).contains(&MetadataTraitKind::Renderable2D)
-}
-
-pub fn component_uses_transform_2d(component: &SceneComponentDocument) -> bool {
-    component_2d_traits(component).contains(&MetadataTraitKind::UsesTransform2D)
 }

@@ -27,7 +27,7 @@ pub fn can_handle_tilemap_scene_command(command: &SceneCommand) -> bool {
     matches!(
         command,
         SceneCommand::Plugin { command }
-            if command.command_type == amigo_scene::TILEMAP_2D_PLUGIN_SCENE_COMMAND_TYPE
+            if command.command_type == crate::scene::TILEMAP_2D_PLUGIN_SCENE_COMMAND_TYPE
     )
 }
 
@@ -37,10 +37,10 @@ pub fn handle_tilemap_scene_command(
 ) -> AmigoResult<TileMapSceneCommandOutcome> {
     match command {
         SceneCommand::Plugin { command }
-            if command.command_type == amigo_scene::TILEMAP_2D_PLUGIN_SCENE_COMMAND_TYPE =>
+            if command.command_type == crate::scene::TILEMAP_2D_PLUGIN_SCENE_COMMAND_TYPE =>
         {
             let command = command
-                .payload_as::<amigo_scene::TileMap2dSceneCommand>()
+                .payload_as::<crate::scene::TileMap2dSceneCommand>()
                 .ok_or_else(|| {
                     AmigoError::Message(
                         "tilemap plugin scene command payload type mismatch".to_owned(),

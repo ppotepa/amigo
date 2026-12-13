@@ -1,6 +1,6 @@
 use std::path::PathBuf;
 
-use amigo_math::{ColorRgba, Transform3, Vec3};
+use amigo_math::Transform3;
 
 use super::super::{
     build_scene_hydration_plan, entity_selector_from_document, scene_key_from_document,
@@ -103,111 +103,70 @@ impl PluginComponentHydrator for TestPluginSpriteHydrator {
     }
 }
 
-fn sprite_command(command: &SceneCommand) -> Option<&crate::Sprite2dSceneCommand> {
+fn sprite_command(command: &SceneCommand) -> Option<&crate::PluginSceneCommand> {
     match command {
-        SceneCommand::Plugin { command } => command.payload_as::<crate::Sprite2dSceneCommand>(),
-        _ => None,
-    }
-}
-
-fn text_command(command: &SceneCommand) -> Option<&crate::Text2dSceneCommand> {
-    match command {
-        SceneCommand::Plugin { command } => command.payload_as::<crate::Text2dSceneCommand>(),
-        _ => None,
-    }
-}
-
-fn vector_command(command: &SceneCommand) -> Option<&crate::VectorShape2dSceneCommand> {
-    match command {
-        SceneCommand::Plugin { command } => {
-            command.payload_as::<crate::VectorShape2dSceneCommand>()
+        SceneCommand::Plugin { command }
+            if command.command_type == "amigo.gfx.sprite-2d.scene-command.Sprite2D" =>
+        {
+            Some(command)
         }
         _ => None,
     }
 }
 
-fn camera_command(command: &SceneCommand) -> Option<&crate::Camera2dSceneCommand> {
+fn text_command(command: &SceneCommand) -> Option<&crate::PluginSceneCommand> {
     match command {
-        SceneCommand::Plugin { command } => command.payload_as::<crate::Camera2dSceneCommand>(),
-        _ => None,
-    }
-}
-
-fn beacon_command(command: &SceneCommand) -> Option<&crate::BeaconLight2dSceneCommand> {
-    match command {
-        SceneCommand::Plugin { command } => {
-            command.payload_as::<crate::BeaconLight2dSceneCommand>()
+        SceneCommand::Plugin { command }
+            if command.command_type == "amigo.gfx.text-2d.scene-command.Text2D" =>
+        {
+            Some(command)
         }
         _ => None,
     }
 }
 
-fn layered_image_command(command: &SceneCommand) -> Option<&crate::LayeredImage2dSceneCommand> {
+fn vector_command(command: &SceneCommand) -> Option<&crate::PluginSceneCommand> {
     match command {
-        SceneCommand::Plugin { command } => {
-            command.payload_as::<crate::LayeredImage2dSceneCommand>()
+        SceneCommand::Plugin { command }
+            if command.command_type == "amigo.gfx.vector-2d.scene-command.VectorShape2D" =>
+        {
+            Some(command)
         }
         _ => None,
     }
 }
 
-fn collision_event_rule_command(
-    command: &SceneCommand,
-) -> Option<&crate::CollisionEventRule2dSceneCommand> {
+fn camera_command(command: &SceneCommand) -> Option<&crate::PluginSceneCommand> {
     match command {
-        SceneCommand::Plugin { command } => {
-            command.payload_as::<crate::CollisionEventRule2dSceneCommand>()
+        SceneCommand::Plugin { command }
+            if command.command_type == "amigo.camera.camera-core.scene-command.Camera2d" =>
+        {
+            Some(command)
         }
         _ => None,
     }
 }
 
-fn mesh_command(command: &SceneCommand) -> Option<&crate::Mesh3dSceneCommand> {
+fn beacon_command(command: &SceneCommand) -> Option<&crate::PluginSceneCommand> {
     match command {
-        SceneCommand::Plugin { command } => command.payload_as::<crate::Mesh3dSceneCommand>(),
-        _ => None,
-    }
-}
-
-fn material_command(command: &SceneCommand) -> Option<&crate::Material3dSceneCommand> {
-    match command {
-        SceneCommand::Plugin { command } => command.payload_as::<crate::Material3dSceneCommand>(),
-        _ => None,
-    }
-}
-
-fn text3d_command(command: &SceneCommand) -> Option<&crate::Text3dSceneCommand> {
-    match command {
-        SceneCommand::Plugin { command } => command.payload_as::<crate::Text3dSceneCommand>(),
-        _ => None,
-    }
-}
-
-fn static_box_collider3d_command(
-    command: &SceneCommand,
-) -> Option<&crate::StaticBoxCollider3dSceneCommand> {
-    match command {
-        SceneCommand::Plugin { command } => {
-            command.payload_as::<crate::StaticBoxCollider3dSceneCommand>()
+        SceneCommand::Plugin { command }
+            if command.command_type
+                == "amigo.lighting.beacon-light-2d.scene-command.BeaconLight2d" =>
+        {
+            Some(command)
         }
         _ => None,
     }
 }
 
-fn physics_spawner3d_command(
-    command: &SceneCommand,
-) -> Option<&crate::PhysicsSpawner3dSceneCommand> {
+fn layered_image_command(command: &SceneCommand) -> Option<&crate::PluginSceneCommand> {
     match command {
-        SceneCommand::Plugin { command } => {
-            command.payload_as::<crate::PhysicsSpawner3dSceneCommand>()
+        SceneCommand::Plugin { command }
+            if command.command_type
+                == "amigo.gfx.layered-image-2d.scene-command.LayeredImage2d" =>
+        {
+            Some(command)
         }
-        _ => None,
-    }
-}
-
-fn ui_command(command: &SceneCommand) -> Option<&crate::UiSceneCommand> {
-    match command {
-        SceneCommand::Plugin { command } => command.payload_as::<crate::UiSceneCommand>(),
         _ => None,
     }
 }
@@ -242,7 +201,7 @@ entities:
     let plan = build_scene_hydration_plan("playground-2d", &document).expect("plan should build");
 
     assert_eq!(scene_key_from_document(&document).as_str(), "sprite-lab");
-    assert_eq!(plan.commands.len(), 5);
+    assert_eq!(plan.commands.len(), 4);
     assert!(plan.commands.iter().any(|command| matches!(
         command,
         SceneCommand::SpawnNamedEntity {
@@ -281,11 +240,12 @@ entities:
     )
     .expect("scene document should parse");
 
-    let plan = super::super::build_scene_hydration_plan_with_component_hydrators(
+    let plan = super::super::build_scene_hydration_plan_with_registries(
         "test",
         &document,
         Some(&hydrators),
         Some(&schemas),
+        None,
     )
     .expect("plan should build");
 
@@ -578,76 +538,6 @@ fn converts_selector_documents_to_runtime_selectors() {
 }
 
 #[test]
-fn builds_hydration_plan_for_collision_event_rules() {
-    let document = load_scene_document_from_str(
-        r#"
-version: 1
-scene:
-  id: collision-preview
-collision_events:
-  - id: projectile-hits-target
-    source:
-      kind: tag
-      value: projectile
-    target:
-      kind: group
-      value: targets
-    event: collision.hit
-    once_per_overlap: true
-entities: []
-"#,
-    )
-    .expect("scene document should parse");
-
-    let plan =
-        build_scene_hydration_plan("collision-preview", &document).expect("plan should build");
-
-    assert!(plan.commands.iter().any(|command| {
-        collision_event_rule_command(command).is_some_and(|command| {
-            command.id == "projectile-hits-target"
-                && command.source == EntitySelector::Tag("projectile".to_owned())
-                && command.target == EntitySelector::Group("targets".to_owned())
-                && command.event == "collision.hit"
-                && command.once_per_overlap
-        })
-    }));
-}
-
-#[test]
-fn builds_hydration_plan_for_material_scene_document() {
-    let workspace_root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .parent()
-        .and_then(|path| path.parent())
-        .and_then(|path| path.parent())
-        .expect("workspace root should exist")
-        .to_path_buf();
-
-    let document = load_scene_document_from_path(
-        workspace_root.join("mods/playground-3d/scenes/material-lab/scene.yml"),
-    )
-    .expect("material lab scene should parse");
-
-    let plan = build_scene_hydration_plan("playground-3d", &document).expect("plan should build");
-
-    assert!(plan.commands.iter().any(|command| matches!(
-        command,
-        SceneCommand::SpawnNamedEntity {
-            name,
-            transform: Some(Transform3 { translation, scale, .. })
-        } if name == "playground-3d-material-probe"
-            && *translation == Vec3::ZERO
-            && *scale == Vec3::ONE
-    )));
-    assert!(plan.commands.iter().any(|command| {
-        material_command(command).is_some_and(|command| {
-            command.entity_name == "playground-3d-material-probe"
-                && command.label == "debug-surface"
-                && command.albedo == ColorRgba::WHITE
-        })
-    }));
-}
-
-#[test]
 fn builds_hydration_plan_for_playground_2d_main_scene() {
     let workspace_root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .parent()
@@ -670,87 +560,104 @@ fn builds_hydration_plan_for_playground_2d_main_scene() {
     );
 }
 
-#[test]
-fn builds_hydration_plan_for_playground_3d_main_scene() {
-    let workspace_root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .parent()
-        .and_then(|path| path.parent())
-        .and_then(|path| path.parent())
-        .expect("workspace root should exist")
-        .to_path_buf();
+struct TestDocumentHydrator {
+    id: &'static str,
+    order: i32,
+    entity_name: &'static str,
+}
 
-    let document = load_scene_document_from_path(
-        workspace_root.join("mods/playground-3d/scenes/hello-world-cube/scene.yml"),
-    )
-    .expect("playground 3d main scene should parse");
+impl crate::SceneDocumentHydrator for TestDocumentHydrator {
+    fn id(&self) -> &'static str {
+        self.id
+    }
 
-    let plan = build_scene_hydration_plan("playground-3d", &document).expect("plan should build");
+    fn order(&self) -> i32 {
+        self.order
+    }
 
-    assert!(plan.commands.iter().any(|command| {
-        mesh_command(command).is_some_and(|command| command.entity_name == "playground-3d-cube")
-    }));
-    assert!(plan.commands.iter().any(|command| {
-        material_command(command).is_some_and(|command| command.entity_name == "playground-3d-cube")
-    }));
-    assert!(plan.commands.iter().any(|command| {
-        text3d_command(command).is_some_and(|command| command.entity_name == "playground-3d-hello")
-    }));
+    fn hydrate_document(
+        &self,
+        ctx: &mut crate::SceneDocumentHydrationContext<'_>,
+    ) -> crate::SceneDocumentResult<()> {
+        ctx.commands.push(SceneCommand::SpawnNamedEntity {
+            name: self.entity_name.to_owned(),
+            transform: None,
+        });
+        Ok(())
+    }
 }
 
 #[test]
-fn builds_hydration_plan_for_playground_3d_physics_scene() {
-    let workspace_root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .parent()
-        .and_then(|path| path.parent())
-        .and_then(|path| path.parent())
-        .expect("workspace root should exist")
-        .to_path_buf();
-
-    let document = load_scene_document_from_path(
-        workspace_root.join("mods/playground-3d/scenes/physics-cubes/scene.yml"),
+fn document_hydrators_run_in_order_then_id_before_entity_commands() {
+    let document = load_scene_document_from_str(
+        r#"
+version: 1
+scene:
+  id: document-hydrators
+entities:
+  - id: probe
+    name: probe
+    components: []
+"#,
     )
-    .expect("playground 3d physics scene should parse");
+    .expect("scene document should parse");
 
-    let plan = build_scene_hydration_plan("playground-3d", &document).expect("plan should build");
-
-    assert!(plan.commands.iter().any(|command| {
-        mesh_command(command).is_some_and(|command| command.entity_name == "playground-3d-ground")
-    }));
-    assert!(plan.commands.iter().any(|command| {
-        static_box_collider3d_command(command)
-            .is_some_and(|command| command.entity_name == "playground-3d-ground")
-    }));
-    assert!(plan.commands.iter().any(|command| {
-        physics_spawner3d_command(command).is_some_and(|command| {
-            command.entity_name == "playground-3d-cube-spawner"
-                && command.entity_prefix == "playground-3d-cube"
+    let registry = crate::SceneDocumentHydratorRegistry::default();
+    registry
+        .register(TestDocumentHydrator {
+            id: "second",
+            order: 20,
+            entity_name: "doc-second",
         })
-    }));
-}
-
-#[test]
-fn builds_hydration_plan_for_playground_2d_screen_space_preview() {
-    let workspace_root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .parent()
-        .and_then(|path| path.parent())
-        .and_then(|path| path.parent())
-        .expect("workspace root should exist")
-        .to_path_buf();
-
-    let document = load_scene_document_from_path(
-        workspace_root.join("mods/playground-2d/scenes/screen-space-preview/scene.yml"),
-    )
-    .expect("screen-space preview scene should parse");
-
-    let plan = build_scene_hydration_plan("playground-2d", &document)
-        .expect("screen-space preview plan should build");
-
+        .expect("register second");
+    registry
+        .register(TestDocumentHydrator {
+            id: "zeta",
+            order: 10,
+            entity_name: "doc-zeta",
+        })
+        .expect("register zeta");
+    registry
+        .register(TestDocumentHydrator {
+            id: "alpha",
+            order: 10,
+            entity_name: "doc-alpha",
+        })
+        .expect("register alpha");
     assert!(
-        plan.commands
-            .iter()
-            .all(|command| sprite_command(command).is_none())
+        registry
+            .register(TestDocumentHydrator {
+                id: "alpha",
+                order: 0,
+                entity_name: "dup",
+            })
+            .is_err(),
+        "duplicate id must be rejected regardless of order"
     );
-    assert!(plan.commands.iter().any(|command| {
-        ui_command(command).is_some_and(|command| command.entity_name == "playground-2d-ui-preview")
-    }));
+    assert_eq!(registry.ids(), ["alpha", "zeta", "second"]);
+
+    let plan = super::super::build_scene_hydration_plan_with_registries(
+        "test",
+        &document,
+        None,
+        None,
+        Some(&registry),
+    )
+    .expect("plan should build");
+
+    let spawned: Vec<&str> = plan
+        .commands
+        .iter()
+        .filter_map(|command| match command {
+            SceneCommand::SpawnNamedEntity { name, .. } => Some(name.as_str()),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(spawned, ["doc-alpha", "doc-zeta", "doc-second", "probe"]);
+
+    let without_registry = build_scene_hydration_plan("test", &document).expect("plan");
+    assert!(!without_registry.commands.iter().any(|command| matches!(
+        command,
+        SceneCommand::SpawnNamedEntity { name, .. } if name.starts_with("doc-")
+    )));
 }

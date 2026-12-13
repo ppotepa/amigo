@@ -9,10 +9,21 @@ use crate::WgpuOffscreenTarget;
 use crate::renderer::TextureVertex;
 use crate::renderer::service::WgpuSceneRenderer;
 
+use super::executor::effect_executor;
+
+pub(super) struct ScanOutputExecutor;
+
+effect_executor!(
+    ScanOutputExecutor,
+    crate::renderer::service::POST_FX_EXECUTOR_SCAN_OUTPUT,
+    into_scan_output,
+    |renderer, ctx, effect| execute_scan_output(renderer, effect, ctx.input_view, ctx.output)
+);
+
 static SCAN_OUTPUT_FRAME_COUNTER: AtomicU32 = AtomicU32::new(0);
 
 #[repr(C)]
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, bytemuck::Pod, bytemuck::Zeroable)]
 struct ScanOutputUniform {
     resolution: [f32; 2],
     time_seconds: f32,
@@ -138,7 +149,7 @@ pub(crate) fn execute_scan_output(
     };
     let uniform_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
         label: Some("amigo-scan-output-uniform-buffer"),
-        contents: bytes_of(&uniforms),
+        contents: bytemuck::bytes_of(&uniforms),
         usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
     });
     let uniform_bind_group = device.create_bind_group(&wgpu::BindGroupDescriptor {
@@ -153,7 +164,7 @@ pub(crate) fn execute_scan_output(
     let vertices = fullscreen_vertices();
     let vertex_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
         label: Some("amigo-scan-output-vertex-buffer"),
-        contents: bytes_of_slice(&vertices),
+        contents: bytemuck::cast_slice(&vertices),
         usage: wgpu::BufferUsages::VERTEX,
     });
 
@@ -208,12 +219,16 @@ fn fullscreen_vertices() -> [TextureVertex; 6] {
     ]
 }
 
-fn bytes_of<T>(value: &T) -> &[u8] {
-    unsafe {
-        std::slice::from_raw_parts((value as *const T) as *const u8, std::mem::size_of::<T>())
-    }
-}
+#[cfg(test)]
+mod gpu_layout_tests {
+    use super::*;
 
-fn bytes_of_slice<T>(slice: &[T]) -> &[u8] {
-    unsafe { std::slice::from_raw_parts(slice.as_ptr() as *const u8, std::mem::size_of_val(slice)) }
+    #[test]
+    fn gpu_struct_sizes_are_stable() {
+        assert_eq!(
+            std::mem::size_of::<ScanOutputUniform>(),
+            144,
+            "ScanOutputUniform"
+        );
+    }
 }

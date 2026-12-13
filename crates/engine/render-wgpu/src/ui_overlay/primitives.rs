@@ -257,6 +257,7 @@ fn append_preview_triangles(layout: &UiLayoutNode, primitives: &mut Vec<UiDrawPr
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn push_text_with_effects(
     primitives: &mut Vec<UiDrawPrimitive>,
     rect: UiRect,
@@ -357,6 +358,7 @@ fn push_text_with_effects(
     );
 }
 
+#[allow(clippy::too_many_arguments)]
 fn push_text_primitive(
     primitives: &mut Vec<UiDrawPrimitive>,
     rect: UiRect,

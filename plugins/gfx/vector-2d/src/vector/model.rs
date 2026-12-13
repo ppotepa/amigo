@@ -1,4 +1,4 @@
-use amigo_material_2d_plugin::Material2d;
+use amigo_material_api::Material2d;
 use amigo_math::{ColorRgba, Vec2};
 use amigo_render_api::RenderContributionSet;
 

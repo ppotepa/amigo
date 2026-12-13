@@ -343,13 +343,10 @@ fn chain_segments(segments: Vec<ContourSegment>, id_namespace: u32) -> Vec<Smoot
         let mut points = vec![endpoint_point(segment, start)];
         let component = segment.component;
         let mut discriminator = u32::MAX;
-        loop {
-            let Some(&index) = adjacency[&(component, current.0, current.1)]
-                .iter()
-                .find(|index| remaining.contains(index))
-            else {
-                break;
-            };
+        while let Some(&index) = adjacency[&(component, current.0, current.1)]
+            .iter()
+            .find(|index| remaining.contains(index))
+        {
             remaining.remove(&index);
             let segment = &segments[index];
             for (edge, _) in segment.endpoints {
@@ -391,7 +388,7 @@ fn chain_segments(segments: Vec<ContourSegment>, id_namespace: u32) -> Vec<Smoot
 }
 
 fn contour_component_id(component: u32, id_namespace: u32) -> u32 {
-    id_namespace | component.wrapping_mul(0x45d9_f3b) & 0x0fff_ffff
+    id_namespace | component.wrapping_mul(0x045d_9f3b) & 0x0fff_ffff
 }
 
 fn endpoint_point(segment: &ContourSegment, edge: (u32, u32)) -> Vec3 {

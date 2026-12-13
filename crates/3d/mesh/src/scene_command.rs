@@ -25,7 +25,7 @@ pub fn can_handle_mesh_scene_command(command: &SceneCommand) -> bool {
     matches!(
         command,
         SceneCommand::Plugin { command }
-            if command.command_type == amigo_scene::MESH_3D_PLUGIN_SCENE_COMMAND_TYPE
+            if command.command_type == crate::MESH_3D_PLUGIN_SCENE_COMMAND_TYPE
     )
 }
 
@@ -35,12 +35,9 @@ pub fn handle_mesh_scene_command(
 ) -> AmigoResult<MeshSceneCommandOutcome> {
     match command {
         SceneCommand::Plugin { command }
-            if command.command_type == amigo_scene::MESH_3D_PLUGIN_SCENE_COMMAND_TYPE =>
+            if command.command_type == crate::MESH_3D_PLUGIN_SCENE_COMMAND_TYPE =>
         {
-            let Some(command) = command
-                .payload_as::<amigo_scene::Mesh3dSceneCommand>()
-                .cloned()
-            else {
+            let Some(command) = command.payload_as::<crate::Mesh3dSceneCommand>().cloned() else {
                 return Err(AmigoError::Message(
                     "mesh-3d plugin command payload mismatch".to_owned(),
                 ));
@@ -68,8 +65,8 @@ pub fn handle_mesh_scene_command(
 impl amigo_scene::RuntimeSceneCommandHandler for Mesh3dSceneCommandHandler {
     fn can_handle(&self, command: &SceneCommand) -> bool {
         matches!(command, SceneCommand::Plugin { command }
-            if command.command_type == amigo_scene::MESH_3D_PLUGIN_SCENE_COMMAND_TYPE
-            || command.command_type == amigo_scene::MESH_ANIMATION_3D_PLUGIN_SCENE_COMMAND_TYPE)
+            if command.command_type == crate::MESH_3D_PLUGIN_SCENE_COMMAND_TYPE
+            || command.command_type == crate::MESH_ANIMATION_3D_PLUGIN_SCENE_COMMAND_TYPE)
     }
 
     fn handle(&self, runtime: &amigo_runtime::Runtime, command: SceneCommand) -> AmigoResult<()> {
@@ -77,33 +74,33 @@ impl amigo_scene::RuntimeSceneCommandHandler for Mesh3dSceneCommandHandler {
             command: plugin_command,
         } = &command
         {
-            if let Some(animation) = plugin_command
-                .payload_as::<amigo_scene::MeshAnimation3dSceneCommand>()
+            if let Some(animation) =
+                plugin_command.payload_as::<crate::MeshAnimation3dSceneCommand>()
             {
                 let meshes = runtime.required::<MeshSceneService>()?;
-                meshes.play_animation_sampled(
-                    animation.entity_name.clone(),
-                    animation.clip.clone(),
-                    animation.speed,
-                    animation.looped,
-                    animation.sample_fps,
-                ).map_err(AmigoError::Message)?;
+                meshes
+                    .play_animation_sampled(
+                        animation.entity_name.clone(),
+                        animation.clip.clone(),
+                        animation.speed,
+                        animation.looped,
+                        animation.sample_fps,
+                    )
+                    .map_err(AmigoError::Message)?;
                 return Ok(());
             }
-            if let Some(mesh_command) =
-                plugin_command.payload_as::<amigo_scene::Mesh3dSceneCommand>()
+            if let Some(mesh_command) = plugin_command.payload_as::<crate::Mesh3dSceneCommand>()
+                && let Some(asset_catalog) = runtime.resolve::<AssetCatalog>()
             {
-                if let Some(asset_catalog) = runtime.resolve::<AssetCatalog>() {
-                    asset_catalog.register_manifest(AssetManifest {
-                        key: mesh_command.mesh_asset.clone(),
-                        source: AssetSourceKind::Mod(mesh_command.source_mod.clone()),
-                        tags: vec!["mesh-3d".to_owned(), "gltf".to_owned()],
-                    });
-                    asset_catalog.request_load(AssetLoadRequest::new(
-                        mesh_command.mesh_asset.clone(),
-                        AssetLoadPriority::Interactive,
-                    ));
-                }
+                asset_catalog.register_manifest(AssetManifest {
+                    key: mesh_command.mesh_asset.clone(),
+                    source: AssetSourceKind::Mod(mesh_command.source_mod.clone()),
+                    tags: vec!["mesh-3d".to_owned(), "gltf".to_owned()],
+                });
+                asset_catalog.request_load(AssetLoadRequest::new(
+                    mesh_command.mesh_asset.clone(),
+                    AssetLoadPriority::Interactive,
+                ));
             }
         }
         let scene_service = runtime.required::<SceneService>()?;

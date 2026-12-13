@@ -1,5 +1,7 @@
 //! WGPU-based renderer and overlay implementation.
 //! This crate owns GPU setup, scene rendering, and the immediate UI overlay used by tooling and diagnostics.
+#![deny(unsafe_op_in_unsafe_fn)]
+#![warn(clippy::undocumented_unsafe_blocks)]
 
 /// GPU backend bootstrap, surfaces, and platform-facing WGPU helpers.
 mod backend;
@@ -11,11 +13,12 @@ mod renderable_adapters;
 mod renderer;
 /// Immediate overlay model, layout, and drawing primitives for tools.
 mod ui_overlay;
+mod world_pass_extension;
 
 pub use amigo_render_api::{RenderSpace2d, Renderable2dItem};
 pub use backend::WgpuRenderBackend;
 pub use backend::WgpuRenderPlugin;
-#[cfg(windows)]
+#[cfg(all(windows, feature = "playground"))]
 pub use backend::WgpuSharedTextures;
 pub use backend::{WgpuHeadlessContext, WgpuOffscreenTarget, WgpuSurfaceState};
 pub use backend::{WgpuReadbackFrame, WgpuReadbackPool};
@@ -23,7 +26,11 @@ pub use frame_packet::{WgpuRenderFramePacket, WgpuVisualSourceFlags2d};
 pub use plugin_pass::*;
 pub(crate) use renderable_adapter::*;
 pub(crate) use renderable_adapters::*;
-pub use renderer::npr::WgpuNprRenderer;
+pub use renderer::{
+    ColorBatch, ColorVertex, ProjectedPoint, ProjectedTriangle, Viewport, WgpuTriangleDecoration,
+    append_mesh_triangles, force_opaque, project_point_with_camera, projected_triangle_is_sane,
+    triangle_center,
+};
 pub use renderer::{
     WgpuEmergencyOverlayLevel, WgpuEmergencyOverlayLine, WgpuFrameRenderRequest,
     WgpuFrameRenderTarget, WgpuGameViewportPlacement, WgpuSceneRenderer, WgpuSurfaceRect,
@@ -35,4 +42,8 @@ pub use ui_overlay::{
     UiOverlayTextOutline, UiOverlayTextShadow, UiOverlayViewport, UiOverlayViewportScaling, UiRect,
     UiTextAnchor, UiViewportSize, build_ui_layout_tree, build_ui_overlay_primitives,
     tab_view_tab_from_mouse,
+};
+pub use world_pass_extension::{
+    WgpuWorldOverlayContext, WgpuWorldPassExtension, WgpuWorldStrokeContext,
+    WgpuWorldTriangleContext,
 };

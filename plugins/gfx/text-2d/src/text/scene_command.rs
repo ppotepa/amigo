@@ -5,10 +5,13 @@ use amigo_assets::AssetKey;
 use amigo_core::{AmigoError, AmigoResult};
 use amigo_scene::{
     format_scene_command, PluginSceneCommand, PluginSceneCommandPayload, SceneCommand, SceneEvent,
-    SceneEventQueue, SceneService, Text2dSceneCommand,
+    SceneEventQueue, SceneService,
 };
 
-use crate::{queue_text2d_scene_command, Text2dSceneService};
+use crate::{
+    queue_text2d_scene_command, Text2dSceneCommand, Text2dSceneService,
+    TEXT_2D_PLUGIN_SCENE_COMMAND_TYPE,
+};
 
 pub struct Text2dSceneCommandHandler;
 
@@ -17,7 +20,7 @@ pub struct Text2dPluginCommandPayload(pub Text2dSceneCommand);
 
 impl PluginSceneCommandPayload for Text2dPluginCommandPayload {
     fn command_type(&self) -> &'static str {
-        "amigo.gfx.text-2d.scene-command.Text2D"
+        TEXT_2D_PLUGIN_SCENE_COMMAND_TYPE
     }
 
     fn command_as_any(&self) -> &dyn Any {
@@ -63,7 +66,7 @@ pub fn can_handle_text_scene_command(command: &SceneCommand) -> bool {
     matches!(
         command,
         SceneCommand::Plugin { command }
-            if command.command_type == "amigo.gfx.text-2d.scene-command.Text2D"
+            if command.command_type == TEXT_2D_PLUGIN_SCENE_COMMAND_TYPE
     )
 }
 

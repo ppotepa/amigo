@@ -1,7 +1,6 @@
 mod behavior;
 mod plans;
 mod runtime;
-mod ui;
 
 fn plugin_payload<T: 'static>(command: &crate::SceneCommand) -> Option<&T> {
     match command {

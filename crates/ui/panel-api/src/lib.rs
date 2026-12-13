@@ -1,7 +1,7 @@
 //! Transport-independent scene panel contracts. No UI backend or domain dependencies.
 use amigo_runtime_control::{ControlRange, ControlValue, ControlValueType};
 use amigo_scene::SceneUiNodeComponentDocument;
-use serde::{de::DeserializeOwned, Deserialize, Serialize};
+use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use std::{
     collections::{BTreeMap, BTreeSet},
     io::{self, Read, Write},
@@ -246,10 +246,10 @@ impl PanelDocument {
                     return Err(format!("{path} must be boolean"));
                 }
             }
-            if let Some(path) = &node.options_bind {
-                if registry.property(path).unwrap().value_type != ControlValueType::String {
-                    return Err(format!("{path} must be a newline-separated string"));
-                }
+            if let Some(path) = &node.options_bind
+                && registry.property(path).unwrap().value_type != ControlValueType::String
+            {
+                return Err(format!("{path} must be a newline-separated string"));
             }
             if let Some(path) = &node.value_bind {
                 use amigo_scene::SceneUiNodeTypeComponentDocument as K;
@@ -393,6 +393,7 @@ pub enum ClientMessage {
     Close,
 }
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[allow(clippy::large_enum_variant)]
 pub enum ServerMessage {
     Document {
         version: u32,

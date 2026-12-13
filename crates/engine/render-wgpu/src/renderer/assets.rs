@@ -153,15 +153,13 @@ fn infer_derived_tile_render_info(
 ) -> BTreeMap<u32, DerivedTileRenderInfo> {
     let mut variant_names = Vec::new();
     for key in prepared.metadata.keys() {
-        if let Some(rest) = key.strip_prefix("derived_variants.") {
-            if let Some((variant_name, _)) = rest.split_once('.') {
-                if !variant_names
-                    .iter()
-                    .any(|name: &String| name == variant_name)
-                {
-                    variant_names.push(variant_name.to_owned());
-                }
-            }
+        if let Some(rest) = key.strip_prefix("derived_variants.")
+            && let Some((variant_name, _)) = rest.split_once('.')
+            && !variant_names
+                .iter()
+                .any(|name: &String| name == variant_name)
+        {
+            variant_names.push(variant_name.to_owned());
         }
     }
 

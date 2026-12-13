@@ -15,7 +15,9 @@ fn sprite_sheet_to_primitive(sheet: SpriteSheet) -> TexturedQuad2dSheet {
     }
 }
 
-fn visual_maps_to_primitive(maps: &amigo_scene::VisualMaps2dSceneCommand) -> VisualMaps2dPrimitive {
+fn visual_maps_to_primitive(
+    maps: &amigo_material_api::VisualMaps2dSceneCommand,
+) -> VisualMaps2dPrimitive {
     VisualMaps2dPrimitive {
         normal: maps.normal.clone(),
         wetness: maps.wetness.clone(),

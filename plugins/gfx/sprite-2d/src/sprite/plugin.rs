@@ -18,6 +18,10 @@ impl RuntimePlugin for SpritePlugin {
 
     fn register(&self, registry: &mut ServiceRegistry) -> amigo_core::AmigoResult<()> {
         registry.register(SpriteSceneService::default())?;
+        amigo_2d_composition::register_render_layer_participant_provider_2d(
+            registry,
+            crate::render_layer_participants::SpriteRenderLayerParticipants,
+        )?;
         amigo_scene::register_scene_reset_handler(
             registry,
             super::reset::Sprite2dSceneResetHandler,
@@ -56,6 +60,11 @@ impl RuntimePlugin for SpritePlugin {
                 ScriptBindingProviderDescriptor::new("amigo.gfx.sprite-2d", "sprite2d")
                     .with_binding("sprite2d"),
             )?;
+
+        amigo_scripting_rhai_api::register_rhai_domain_bindings(
+            registry,
+            crate::scripting::rhai_api::Sprite2dRhaiBindings,
+        )?;
 
         let scene_handlers =
             registry.required::<amigo_scene::RuntimeSceneCommandHandlerRegistry>()?;

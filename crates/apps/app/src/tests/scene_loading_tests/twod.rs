@@ -1,5 +1,6 @@
 use super::super::*;
-use amigo_camera_core_plugin::{CameraId, CameraService};
+use amigo_camera::CameraId;
+use amigo_camera_core_plugin::CameraService;
 use amigo_layered_image_2d_plugin::LayeredImageSceneService;
 use amigo_particles_2d_plugin::Particle2dSceneService;
 use amigo_render_api::VisualSourceKind2d;
@@ -456,7 +457,7 @@ fn rotten_club_timeline_drives_weather_camera_lighting_and_title() {
             .emitter("rotten-club-rain-near")
             .is_some_and(|emitter| {
                 emitter.emitter.material.lighting_mode
-                    == amigo_light_2d_plugin::Material2dLightingMode::LightGroupSampled
+                    == amigo_material_api::Material2dLightingMode::LightGroupSampled
                     && emitter
                         .emitter
                         .material
@@ -758,7 +759,9 @@ fn rotten_club_main_menu_preview_is_not_black_after_warmup() {
         .expect("rotten club preview should render");
     let non_black_pixels = frame
         .pixels_rgba8
-        .chunks_exact(4)
+        .as_chunks::<4>()
+        .0
+        .iter()
         .filter(|pixel| pixel[0] > 8 || pixel[1] > 8 || pixel[2] > 8)
         .count();
 
@@ -768,6 +771,7 @@ fn rotten_club_main_menu_preview_is_not_black_after_warmup() {
     );
 }
 
+#[cfg(feature = "devtools")]
 #[test]
 fn playground_2d_scene_selection_rehydrates_document_content() {
     let (runtime, _summary) = bootstrap_with_options(
@@ -851,7 +855,7 @@ fn playground_2d_screen_space_preview_bootstraps() {
             .expect("loaded scene document should exist")
             .component_kinds
             .iter()
-            .any(|kind| kind == "UiDocument x1")
+            .any(|kind| kind == "amigo.ui.UiDocument x1")
     );
     assert!(
         summary

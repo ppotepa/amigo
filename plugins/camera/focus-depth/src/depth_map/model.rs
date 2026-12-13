@@ -10,13 +10,13 @@ pub enum DepthMapViewportFit2d {
     Cover,
 }
 
-impl From<amigo_scene::DepthMapViewportFit2dSceneCommand> for DepthMapViewportFit2d {
-    fn from(value: amigo_scene::DepthMapViewportFit2dSceneCommand) -> Self {
+impl From<crate::scene::DepthMapViewportFit2dSceneCommand> for DepthMapViewportFit2d {
+    fn from(value: crate::scene::DepthMapViewportFit2dSceneCommand) -> Self {
         match value {
-            amigo_scene::DepthMapViewportFit2dSceneCommand::Fixed => Self::Fixed,
-            amigo_scene::DepthMapViewportFit2dSceneCommand::Stretch => Self::Stretch,
-            amigo_scene::DepthMapViewportFit2dSceneCommand::Contain => Self::Contain,
-            amigo_scene::DepthMapViewportFit2dSceneCommand::Cover => Self::Cover,
+            crate::scene::DepthMapViewportFit2dSceneCommand::Fixed => Self::Fixed,
+            crate::scene::DepthMapViewportFit2dSceneCommand::Stretch => Self::Stretch,
+            crate::scene::DepthMapViewportFit2dSceneCommand::Contain => Self::Contain,
+            crate::scene::DepthMapViewportFit2dSceneCommand::Cover => Self::Cover,
         }
     }
 }
@@ -58,8 +58,8 @@ impl Default for DepthAuxMap2dChannels {
     }
 }
 
-impl From<amigo_scene::DepthAuxMap2dChannelsSceneCommand> for DepthAuxMap2dChannels {
-    fn from(value: amigo_scene::DepthAuxMap2dChannelsSceneCommand) -> Self {
+impl From<crate::scene::DepthAuxMap2dChannelsSceneCommand> for DepthAuxMap2dChannels {
+    fn from(value: crate::scene::DepthAuxMap2dChannelsSceneCommand) -> Self {
         Self {
             r: value.r,
             g: value.g,

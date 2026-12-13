@@ -1,7 +1,8 @@
+use crate::{Mesh3dSceneCommand, MeshAnimation3dSceneCommand};
 use amigo_assets::AssetKey;
 use amigo_core::AmigoResult;
 use amigo_runtime::Runtime;
-use amigo_scene::{Mesh3dSceneCommand, MeshAnimation3dSceneCommand, SceneCommand};
+use amigo_scene::SceneCommand;
 use amigo_scripting_api::{RuntimeScriptCommandHandler, ScriptCommand};
 
 pub struct Mesh3dScriptCommandContext<'a> {
@@ -21,7 +22,7 @@ pub fn handle_mesh3d_script_command(
     match (command.name.as_str(), command.arguments.as_slice()) {
         ("spawn", [source_mod, entity_name, mesh_key]) => {
             Mesh3dScriptCommandOutcome::Submit(SceneCommand::Plugin {
-                command: amigo_scene::mesh_3d_plugin_scene_command(Mesh3dSceneCommand::new(
+                command: crate::mesh_3d_plugin_scene_command(Mesh3dSceneCommand::new(
                     source_mod.clone(),
                     entity_name.clone(),
                     AssetKey::new(mesh_key.clone()),
@@ -30,7 +31,7 @@ pub fn handle_mesh3d_script_command(
         }
         ("spawn", [entity_name, mesh_key]) => {
             Mesh3dScriptCommandOutcome::Submit(SceneCommand::Plugin {
-                command: amigo_scene::mesh_3d_plugin_scene_command(Mesh3dSceneCommand::new(
+                command: crate::mesh_3d_plugin_scene_command(Mesh3dSceneCommand::new(
                     ctx.selected_mod.to_owned(),
                     entity_name.clone(),
                     AssetKey::new(mesh_key.clone()),
@@ -38,22 +39,44 @@ pub fn handle_mesh3d_script_command(
             })
         }
         ("play_animation", [entity_name, clip, speed, looped]) => {
-            let Ok(speed) = speed.parse::<f32>() else { return Mesh3dScriptCommandOutcome::Unhandled; };
-            let Ok(looped) = looped.parse::<bool>() else { return Mesh3dScriptCommandOutcome::Unhandled; };
-            Mesh3dScriptCommandOutcome::Submit(SceneCommand::Plugin { command:
-                amigo_scene::mesh_animation_3d_plugin_scene_command(MeshAnimation3dSceneCommand {
-                    source_mod: ctx.selected_mod.to_owned(), entity_name: entity_name.clone(), clip: clip.clone(), speed, looped, sample_fps: None,
-                })
+            let Ok(speed) = speed.parse::<f32>() else {
+                return Mesh3dScriptCommandOutcome::Unhandled;
+            };
+            let Ok(looped) = looped.parse::<bool>() else {
+                return Mesh3dScriptCommandOutcome::Unhandled;
+            };
+            Mesh3dScriptCommandOutcome::Submit(SceneCommand::Plugin {
+                command: crate::mesh_animation_3d_plugin_scene_command(
+                    MeshAnimation3dSceneCommand {
+                        source_mod: ctx.selected_mod.to_owned(),
+                        entity_name: entity_name.clone(),
+                        clip: clip.clone(),
+                        speed,
+                        looped,
+                        sample_fps: None,
+                    },
+                ),
             })
         }
         ("play_animation", [entity_name, clip, speed, looped, sample_fps]) => {
             let (Ok(speed), Ok(looped), Ok(sample_fps)) = (
-                speed.parse::<f32>(), looped.parse::<bool>(), sample_fps.parse::<f32>()
-            ) else { return Mesh3dScriptCommandOutcome::Unhandled; };
-            Mesh3dScriptCommandOutcome::Submit(SceneCommand::Plugin { command:
-                amigo_scene::mesh_animation_3d_plugin_scene_command(MeshAnimation3dSceneCommand {
-                    source_mod: ctx.selected_mod.to_owned(), entity_name: entity_name.clone(), clip: clip.clone(), speed, looped, sample_fps: Some(sample_fps),
-                })
+                speed.parse::<f32>(),
+                looped.parse::<bool>(),
+                sample_fps.parse::<f32>(),
+            ) else {
+                return Mesh3dScriptCommandOutcome::Unhandled;
+            };
+            Mesh3dScriptCommandOutcome::Submit(SceneCommand::Plugin {
+                command: crate::mesh_animation_3d_plugin_scene_command(
+                    MeshAnimation3dSceneCommand {
+                        source_mod: ctx.selected_mod.to_owned(),
+                        entity_name: entity_name.clone(),
+                        clip: clip.clone(),
+                        speed,
+                        looped,
+                        sample_fps: Some(sample_fps),
+                    },
+                ),
             })
         }
         _ => Mesh3dScriptCommandOutcome::Unhandled,
@@ -68,8 +91,9 @@ impl RuntimeScriptCommandHandler for Mesh3dScriptCommandHandler {
     }
 
     fn can_handle(&self, command: &ScriptCommand) -> bool {
-        command.namespace == "3d.mesh" && ((command.name == "spawn" && command.arguments.len() == 3)
-            || (command.name == "play_animation" && matches!(command.arguments.len(), 4 | 5)))
+        command.namespace == "3d.mesh"
+            && ((command.name == "spawn" && command.arguments.len() == 3)
+                || (command.name == "play_animation" && matches!(command.arguments.len(), 4 | 5)))
     }
 
     fn handle(&self, runtime: &Runtime, command: ScriptCommand) -> AmigoResult<()> {

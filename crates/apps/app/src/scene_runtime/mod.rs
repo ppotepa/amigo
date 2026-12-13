@@ -12,8 +12,8 @@ use amigo_scene::{
 };
 use amigo_session::{
     RuntimeLoadingService, RuntimeSession, SceneLoadRequest, SceneSessionLoadedDocument,
-    SceneSessionService, loading_presentation_from_mod_toml,
-    loading_presentation_from_scene_yaml, resolve_loading_presentation,
+    SceneSessionService, loading_presentation_from_mod_toml, loading_presentation_from_scene_yaml,
+    resolve_loading_presentation,
 };
 
 /// Registry and dispatch plumbing for scene command handlers.
@@ -82,11 +82,7 @@ pub(super) fn load_scene_document_for_mod(
             )))
         };
     }
-    apply_loading_presentation_from_documents(
-        runtime,
-        &discovered_mod.root_path,
-        &document_path,
-    )?;
+    apply_loading_presentation_from_documents(runtime, &discovered_mod.root_path, &document_path)?;
     let relative_document_path =
         crate::app_helpers::relative_path_within_root(&discovered_mod.root_path, &document_path)?;
     let component_schemas = runtime.resolve::<amigo_scene::ComponentSchemaRegistry>();
@@ -115,8 +111,10 @@ pub(super) fn load_scene_document_for_mod(
             .map_err(|error| AmigoError::Message(error.to_string()))?;
     let transition_plan = amigo_scene::build_scene_transition_plan(root_mod, &document)
         .map_err(|error| AmigoError::Message(error.to_string()))?;
+    #[cfg_attr(not(feature = "editor"), allow(unused_mut))]
     let mut runtime_control_metadata =
         build_scene_metadata_for_runtime(runtime, &document, &relative_document_path);
+    #[cfg(feature = "editor")]
     enrich_runtime_control_metadata_from_authoring(
         &mut runtime_control_metadata,
         root_mod,
@@ -164,10 +162,12 @@ fn apply_loading_presentation_from_documents(
 ) -> AmigoResult<()> {
     let manifest_source = std::fs::read_to_string(mod_root_path.join("mod.toml"))?;
     let scene_source = std::fs::read_to_string(scene_document_path)?;
-    let mod_patch = loading_presentation_from_mod_toml(&manifest_source)
-        .map_err(|error| AmigoError::Message(format!("invalid mod loading configuration: {error}")))?;
-    let scene_patch = loading_presentation_from_scene_yaml(&scene_source)
-        .map_err(|error| AmigoError::Message(format!("invalid scene loading configuration: {error}")))?;
+    let mod_patch = loading_presentation_from_mod_toml(&manifest_source).map_err(|error| {
+        AmigoError::Message(format!("invalid mod loading configuration: {error}"))
+    })?;
+    let scene_patch = loading_presentation_from_scene_yaml(&scene_source).map_err(|error| {
+        AmigoError::Message(format!("invalid scene loading configuration: {error}"))
+    })?;
     runtime
         .required::<RuntimeLoadingService>()?
         .set_presentation(resolve_loading_presentation(mod_patch, scene_patch));
@@ -201,6 +201,7 @@ fn load_timeline_2d_documents(
     Ok(timelines)
 }
 
+#[cfg(feature = "editor")]
 fn enrich_runtime_control_metadata_from_authoring(
     metadata: &mut amigo_runtime_control::RuntimeControlSceneMetadata,
     root_mod: &str,
@@ -222,6 +223,7 @@ fn enrich_runtime_control_metadata_from_authoring(
     }
 }
 
+#[cfg(feature = "editor")]
 fn apply_authoring_node_to_runtime_metadata(
     metadata: &mut amigo_runtime_control::RuntimeControlSceneMetadata,
     node: &amigo_editor_authoring::AuthoringNode,
@@ -276,6 +278,7 @@ fn apply_authoring_node_to_runtime_metadata(
     }
 }
 
+#[cfg(feature = "editor")]
 fn target_matches_authoring_target(
     target: &amigo_runtime_control::RuntimeControlTargetMetadata,
     scene_object_id: Option<&str>,
@@ -460,10 +463,11 @@ fn apply_frame_clock_into_resolved(
     if let Some(max) = document.max_catch_up_ticks {
         resolved.max_catch_up_ticks = max.clamp(1, 30);
     }
-    if let Some(clamp) = document.clamp_frame_delta_seconds {
-        if clamp.is_finite() && clamp > 0.0 {
-            resolved.clamp_frame_delta_seconds = clamp.clamp(0.016, 1.0);
-        }
+    if let Some(clamp) = document.clamp_frame_delta_seconds
+        && clamp.is_finite()
+        && clamp > 0.0
+    {
+        resolved.clamp_frame_delta_seconds = clamp.clamp(0.016, 1.0);
     }
     if let Some(presentation) = document.presentation {
         apply_presentation_into_resolved(&mut resolved.presentation, presentation);
@@ -731,18 +735,17 @@ pub(crate) fn apply_scene_command(runtime: &Runtime, command: SceneCommand) -> A
         SceneCommand::SelectScene { scene } => Some(scene.as_str().to_owned()),
         _ => None,
     };
-    if matches!(&command, SceneCommand::ReloadActiveScene) {
-        if let (Ok(scene_service), Ok(dev_console_state)) = (
+    if matches!(&command, SceneCommand::ReloadActiveScene)
+        && let (Ok(scene_service), Ok(dev_console_state)) = (
             required::<SceneService>(runtime),
             required::<DevConsoleState>(runtime),
-        ) {
-            if let Some(active_scene) = scene_service.selected_scene() {
-                dev_console_state.write_line(format!(
-                    "reloading active scene `{}`",
-                    active_scene.as_str()
-                ));
-            }
-        }
+        )
+        && let Some(active_scene) = scene_service.selected_scene()
+    {
+        dev_console_state.write_line(format!(
+            "reloading active scene `{}`",
+            active_scene.as_str()
+        ));
     }
     let command_label = amigo_scene::format_scene_command(&command);
     if matches!(&command, SceneCommand::Plugin { .. }) {

@@ -1,16 +1,20 @@
 use amigo_core::{AmigoError, AmigoResult};
 use amigo_runtime::ServiceRegistry;
 
+use crate::document::SceneComponentSemanticClass;
 use crate::{
     ComponentGraphProviderRegistry, ComponentHydratorRegistry, ComponentMetadataProvider,
-    ComponentMetadataProviderRegistry, ComponentSchemaRegistry, PluginComponentGraphProvider,
-    PluginComponentHydrator, SceneComponentPayload, SceneComponentSchemaProvider,
-    ScenePluginDescriptorProvider, ScenePluginDescriptorRegistry,
+    ComponentSchemaRegistry, PluginComponentGraphProvider, PluginComponentHydrator,
+    SceneComponentPayload, SceneComponentSchemaProvider, ScenePluginDescriptorProvider,
+    ScenePluginDescriptorRegistry, register_component_metadata_provider,
 };
 
 pub trait SceneComponentPluginSpec {
     const PLUGIN_ID: &'static str;
     const COMPONENT_TYPE: &'static str;
+    /// Semantic class of the component in the scene graph. Decides the graph
+    /// traits of its node; the default is the generic plugin class.
+    const SEMANTIC_CLASS: SceneComponentSemanticClass = SceneComponentSemanticClass::Plugin;
 
     type Payload: SceneComponentPayload + 'static;
     type DescriptorProvider: ScenePluginDescriptorProvider + Default;
@@ -49,8 +53,7 @@ where
         "graph provider",
     )?;
 
-    let metadata = registry.required::<ComponentMetadataProviderRegistry>()?;
-    metadata.register(metadata_provider);
+    register_component_metadata_provider(registry, metadata_provider)?;
 
     let schemas = registry.required::<ComponentSchemaRegistry>()?;
     for descriptor in descriptors.iter() {
@@ -62,7 +65,7 @@ where
     hydrators.register_plugin(plugin_hydrator);
 
     let graph_providers = registry.required::<ComponentGraphProviderRegistry>()?;
-    graph_providers.register(graph_provider);
+    graph_providers.register_with_class(graph_provider, P::SEMANTIC_CLASS);
 
     Ok(())
 }

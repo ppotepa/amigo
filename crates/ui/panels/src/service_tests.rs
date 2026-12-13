@@ -93,9 +93,11 @@ fn real_process_handshake_close_and_scene_cleanup() {
     poll_until(&service, |p| p.connection.as_ref().is_some_and(|c| c.ready));
     assert!(service.last_error().is_none());
     service.close("test").unwrap();
-    assert!(service.state.lock().unwrap().panels["test"]
-        .connection
-        .is_none());
+    assert!(
+        service.state.lock().unwrap().panels["test"]
+            .connection
+            .is_none()
+    );
     // Reopening installs a fresh transport; no prior request/ready state survives.
     {
         let mut state = service.state.lock().unwrap();
@@ -221,11 +223,13 @@ fn embedded_panel_is_available_as_snapshot_without_starting_an_external_process(
     let presets = crate::PresetService::default();
     service.tick(&controls, &events, &presets);
     assert!(service.last_error().is_none());
-    assert!(service
-        .connection_snapshot("test")
-        .unwrap()
-        .process_id
-        .is_none());
+    assert!(
+        service
+            .connection_snapshot("test")
+            .unwrap()
+            .process_id
+            .is_none()
+    );
     assert_eq!(service.snapshots(&controls, &presets).unwrap().len(), 1);
     std::fs::remove_dir_all(root).unwrap();
 }
@@ -595,7 +599,7 @@ impl RuntimeControlProvider for DynamicOptionsProvider {
             _ => {
                 return Err(RuntimeControlError::UnknownProperty {
                     path: property.console_path.clone(),
-                })
+                });
             }
         })
     }
@@ -826,18 +830,20 @@ fn dynamic_option_binding_accepts_runtime_instances_and_rejects_unknown_values()
         controls.get("selected").unwrap(),
         ControlValue::String("cube-7".into())
     );
-    assert!(apply_edit(
-        &doc,
-        1,
-        1,
-        1,
-        1,
-        "selected",
-        ControlValue::String("missing".into()),
-        &controls,
-        &events,
-    )
-    .is_err());
+    assert!(
+        apply_edit(
+            &doc,
+            1,
+            1,
+            1,
+            1,
+            "selected",
+            ControlValue::String("missing".into()),
+            &controls,
+            &events,
+        )
+        .is_err()
+    );
 }
 
 #[test]
@@ -867,9 +873,11 @@ fn host_diagnostics_are_visible_without_a_panel_and_not_spammed() {
     let log = runtime
         .required::<amigo_scripting_api::RunLogService>()
         .unwrap();
-    assert!(std::fs::read_to_string(log.runtime_log_path())
-        .unwrap()
-        .contains("handshake timed out"));
+    assert!(
+        std::fs::read_to_string(log.runtime_log_path())
+            .unwrap()
+            .contains("handshake timed out")
+    );
     drop(log);
     drop(runtime);
     std::fs::remove_dir_all(root).unwrap();
@@ -892,57 +900,67 @@ fn stale_readonly_invalid_and_unknown_edits_do_not_mutate() {
     let c = controls();
     let events = ScriptEventQueue::default();
     let doc = layout("value");
-    assert!(apply_edit(
-        &doc,
-        2,
-        3,
-        1,
-        3,
-        "edit",
-        ControlValue::F64(0.9),
-        &c,
-        &events
-    )
-    .is_err());
-    assert!(apply_edit(
-        &doc,
-        2,
-        3,
-        2,
-        2,
-        "edit",
-        ControlValue::F64(0.9),
-        &c,
-        &events
-    )
-    .is_err());
-    assert!(apply_edit(
-        &layout("readonly"),
-        2,
-        3,
-        2,
-        3,
-        "edit",
-        ControlValue::F64(0.9),
-        &c,
-        &events
-    )
-    .is_err());
-    assert!(apply_edit(
-        &doc,
-        2,
-        3,
-        2,
-        3,
-        "edit",
-        ControlValue::F64(2.0),
-        &c,
-        &events
-    )
-    .is_err());
-    assert!(layout("missing")
-        .validate_bindings(&c.registry_snapshot())
-        .is_err());
+    assert!(
+        apply_edit(
+            &doc,
+            2,
+            3,
+            1,
+            3,
+            "edit",
+            ControlValue::F64(0.9),
+            &c,
+            &events
+        )
+        .is_err()
+    );
+    assert!(
+        apply_edit(
+            &doc,
+            2,
+            3,
+            2,
+            2,
+            "edit",
+            ControlValue::F64(0.9),
+            &c,
+            &events
+        )
+        .is_err()
+    );
+    assert!(
+        apply_edit(
+            &layout("readonly"),
+            2,
+            3,
+            2,
+            3,
+            "edit",
+            ControlValue::F64(0.9),
+            &c,
+            &events
+        )
+        .is_err()
+    );
+    assert!(
+        apply_edit(
+            &doc,
+            2,
+            3,
+            2,
+            3,
+            "edit",
+            ControlValue::F64(2.0),
+            &c,
+            &events
+        )
+        .is_err()
+    );
+    assert!(
+        layout("missing")
+            .validate_bindings(&c.registry_snapshot())
+            .is_err()
+    );
     assert_eq!(c.get("value").unwrap(), ControlValue::F64(0.5));
     apply_edit(
         &doc,
@@ -999,19 +1017,21 @@ fn transport_independent_snapshot_and_interaction_share_panel_validation() {
         )
         .unwrap();
     assert_eq!(controls.get("value").unwrap(), ControlValue::F64(0.8));
-    assert!(service
-        .apply_interaction(
-            PanelInteraction::Edit {
-                panel_id: "test".into(),
-                generation: snapshot.generation,
-                revision: snapshot.revision + 1,
-                control: "edit".into(),
-                value: ControlValue::F64(0.2),
-            },
-            &controls,
-            &events,
-        )
-        .is_err());
+    assert!(
+        service
+            .apply_interaction(
+                PanelInteraction::Edit {
+                    panel_id: "test".into(),
+                    generation: snapshot.generation,
+                    revision: snapshot.revision + 1,
+                    control: "edit".into(),
+                    value: ControlValue::F64(0.2),
+                },
+                &controls,
+                &events,
+            )
+            .is_err()
+    );
     assert_eq!(controls.get("value").unwrap(), ControlValue::F64(0.8));
 }
 #[test]

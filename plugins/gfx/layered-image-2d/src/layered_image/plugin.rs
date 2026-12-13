@@ -15,13 +15,27 @@ impl RuntimePlugin for LayeredImagePlugin {
 
     fn register(&self, registry: &mut ServiceRegistry) -> AmigoResult<()> {
         registry.register(LayeredImageSceneService::default())?;
-        if !registry.has::<amigo_editor_ingame::IngameEditorRuntimeApplyProviderRegistry>() {
-            registry.register(
-                amigo_editor_ingame::IngameEditorRuntimeApplyProviderRegistry::default(),
-            )?;
+        if !registry.has::<amigo_render_api::LayeredImageEntityAssetSourceRegistry>() {
+            registry
+                .register(amigo_render_api::LayeredImageEntityAssetSourceRegistry::default())?;
+        }
+        if let (Some(sources), Some(layered)) = (
+            registry.resolve::<amigo_render_api::LayeredImageEntityAssetSourceRegistry>(),
+            registry.resolve::<LayeredImageSceneService>(),
+        ) {
+            sources.register(Arc::new(crate::LayeredImageSceneEntityAssetSource::new(
+                layered,
+            )));
+        }
+        amigo_2d_composition::register_render_layer_participant_provider_2d(
+            registry,
+            crate::render_layer_participants::LayeredImageRenderLayerParticipants,
+        )?;
+        if !registry.has::<amigo_editor_api::EditorRuntimeApplyProviderRegistry>() {
+            registry.register(amigo_editor_api::EditorRuntimeApplyProviderRegistry::default())?;
         }
         if let Some(editor_apply) =
-            registry.resolve::<amigo_editor_ingame::IngameEditorRuntimeApplyProviderRegistry>()
+            registry.resolve::<amigo_editor_api::EditorRuntimeApplyProviderRegistry>()
         {
             editor_apply.register(crate::LayeredImageEditorRuntimeApplyProvider);
         }
@@ -65,7 +79,7 @@ impl RuntimePlugin for LayeredImagePlugin {
             registry.resolve::<amigo_scene::ScenePluginCommandHandlerRegistry>()
         {
             plugin_scene_handlers.register(
-                amigo_scene::LAYERED_IMAGE_2D_PLUGIN_SCENE_COMMAND_TYPE,
+                crate::LAYERED_IMAGE_2D_PLUGIN_SCENE_COMMAND_TYPE,
                 Arc::new(super::scene_command::LayeredImage2dSceneCommandHandler),
             );
         }
@@ -75,12 +89,12 @@ impl RuntimePlugin for LayeredImagePlugin {
             script_handlers.as_ref(),
             super::script_command::LayeredImage2dScriptCommandHandler,
         );
-        if !registry.has::<amigo_devtools::RuntimeConsoleCommandRegistry>() {
-            registry.register(amigo_devtools::RuntimeConsoleCommandRegistry::default())?;
+        if !registry.has::<amigo_console_api::RuntimeConsoleCommandRegistry>() {
+            registry.register(amigo_console_api::RuntimeConsoleCommandRegistry::default())?;
         }
-        amigo_devtools::register_runtime_console_command_handler(
+        amigo_console_api::register_runtime_console_command_handler(
             registry
-                .required::<amigo_devtools::RuntimeConsoleCommandRegistry>()?
+                .required::<amigo_console_api::RuntimeConsoleCommandRegistry>()?
                 .as_ref(),
             super::dev_console::LayeredImageConsoleCommandHandler,
         );

@@ -77,6 +77,7 @@ pub(crate) fn apply_emboss_edges(source: RgbaImage, emboss: PostFxEmbossEdges2d)
     output
 }
 
+#[allow(clippy::too_many_arguments)]
 fn local_light_proximity(
     sample: &impl Fn(i32, i32) -> [u8; 4],
     luma: &impl Fn([u8; 4]) -> f32,

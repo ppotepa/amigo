@@ -30,11 +30,6 @@ fn script_can_import_standard_action_package() {
         None,
         None,
         None,
-        None,
-        None,
-        None,
-        None,
-        None,
         Some(input),
         None,
         None,
@@ -81,11 +76,6 @@ fn imported_package_alias_is_available_inside_lifecycle_callback() {
     );
 
     let runtime = RhaiScriptRuntime::new_with_services_and_ui_theme_and_particle_presets(
-        None,
-        None,
-        None,
-        None,
-        None,
         None,
         None,
         None,

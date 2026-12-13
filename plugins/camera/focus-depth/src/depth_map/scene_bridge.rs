@@ -1,4 +1,6 @@
-use amigo_scene::{DepthAuxMap2dSceneCommand, DepthMap2dSceneCommand, SceneEntityId, SceneService};
+use amigo_scene::{SceneEntityId, SceneService};
+
+use crate::scene::{DepthAuxMap2dSceneCommand, DepthMap2dSceneCommand};
 
 use crate::{
     DepthAuxMap2dDrawCommand, DepthAuxMap2dInstance, DepthMap2dDrawCommand, DepthMap2dInstance,

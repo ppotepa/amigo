@@ -4,9 +4,9 @@
 //! time. Domains therefore retain control over their own CPU/GPU preparation
 //! while the host can advance a bounded amount of work every frame.
 
+use serde::Deserialize;
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};
-use serde::Deserialize;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Default)]
 #[serde(rename_all = "lowercase")]
@@ -34,7 +34,17 @@ pub struct RuntimeLoadingPresentation {
 
 impl Default for RuntimeLoadingPresentation {
     fn default() -> Self {
-        Self { enabled: true, mode: RuntimeLoadingPresentationMode::Overlay, title: "Loading".into(), show_stage: true, show_item: true, show_percentage: true, background: None, accent: None, text: None }
+        Self {
+            enabled: true,
+            mode: RuntimeLoadingPresentationMode::Overlay,
+            title: "Loading".into(),
+            show_stage: true,
+            show_item: true,
+            show_percentage: true,
+            background: None,
+            accent: None,
+            text: None,
+        }
     }
 }
 
@@ -62,32 +72,68 @@ pub struct RuntimeLoadingThemePatch {
 
 impl RuntimeLoadingPresentation {
     pub fn apply(&mut self, patch: RuntimeLoadingPresentationPatch) {
-        if let Some(value) = patch.enabled { self.enabled = value; }
-        if let Some(value) = patch.mode { self.mode = value; }
-        if let Some(value) = patch.title { self.title = value; }
-        if let Some(value) = patch.show_stage { self.show_stage = value; }
-        if let Some(value) = patch.show_item { self.show_item = value; }
-        if let Some(value) = patch.show_percentage { self.show_percentage = value; }
-        if let Some(value) = patch.background { self.background = Some(value); }
-        if let Some(value) = patch.accent { self.accent = Some(value); }
-        if let Some(value) = patch.text { self.text = Some(value); }
+        if let Some(value) = patch.enabled {
+            self.enabled = value;
+        }
+        if let Some(value) = patch.mode {
+            self.mode = value;
+        }
+        if let Some(value) = patch.title {
+            self.title = value;
+        }
+        if let Some(value) = patch.show_stage {
+            self.show_stage = value;
+        }
+        if let Some(value) = patch.show_item {
+            self.show_item = value;
+        }
+        if let Some(value) = patch.show_percentage {
+            self.show_percentage = value;
+        }
+        if let Some(value) = patch.background {
+            self.background = Some(value);
+        }
+        if let Some(value) = patch.accent {
+            self.accent = Some(value);
+        }
+        if let Some(value) = patch.text {
+            self.text = Some(value);
+        }
         if let Some(theme) = patch.theme {
-            if let Some(value) = theme.background { self.background = Some(value); }
-            if let Some(value) = theme.accent { self.accent = Some(value); }
-            if let Some(value) = theme.text { self.text = Some(value); }
+            if let Some(value) = theme.background {
+                self.background = Some(value);
+            }
+            if let Some(value) = theme.accent {
+                self.accent = Some(value);
+            }
+            if let Some(value) = theme.text {
+                self.text = Some(value);
+            }
         }
     }
 }
 
 /// Parses just the optional `[loading]` section from a mod manifest.
-pub fn loading_presentation_from_mod_toml(source: &str) -> Result<RuntimeLoadingPresentationPatch, toml::de::Error> {
-    #[derive(Deserialize)] struct Document { #[serde(default)] loading: RuntimeLoadingPresentationPatch }
+pub fn loading_presentation_from_mod_toml(
+    source: &str,
+) -> Result<RuntimeLoadingPresentationPatch, toml::de::Error> {
+    #[derive(Deserialize)]
+    struct Document {
+        #[serde(default)]
+        loading: RuntimeLoadingPresentationPatch,
+    }
     toml::from_str::<Document>(source).map(|document| document.loading)
 }
 
 /// Parses just the optional `loading:` section from a scene document.
-pub fn loading_presentation_from_scene_yaml(source: &str) -> Result<RuntimeLoadingPresentationPatch, serde_yaml::Error> {
-    #[derive(Deserialize)] struct Document { #[serde(default)] loading: RuntimeLoadingPresentationPatch }
+pub fn loading_presentation_from_scene_yaml(
+    source: &str,
+) -> Result<RuntimeLoadingPresentationPatch, serde_yaml::Error> {
+    #[derive(Deserialize)]
+    struct Document {
+        #[serde(default)]
+        loading: RuntimeLoadingPresentationPatch,
+    }
     serde_yaml::from_str::<Document>(source).map(|document| document.loading)
 }
 
@@ -143,7 +189,11 @@ impl Default for RuntimeLoadingSnapshot {
 impl RuntimeLoadingSnapshot {
     fn refresh_progress(&mut self) {
         self.progress = if self.total_work_units == 0 {
-            if self.state == RuntimeLoadingState::Ready { 1.0 } else { 0.0 }
+            if self.state == RuntimeLoadingState::Ready {
+                1.0
+            } else {
+                0.0
+            }
         } else {
             (self.completed_work_units as f32 / self.total_work_units as f32).clamp(0.0, 1.0)
         };
@@ -153,9 +203,17 @@ impl RuntimeLoadingSnapshot {
 /// Result returned by one incremental preparation slice.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum RuntimeLoadingWorkResult {
-    Pending { consumed_work_units: u64, current_item: Option<String> },
-    Complete { consumed_work_units: u64 },
-    Failed { consumed_work_units: u64, error: String },
+    Pending {
+        consumed_work_units: u64,
+        current_item: Option<String>,
+    },
+    Complete {
+        consumed_work_units: u64,
+    },
+    Failed {
+        consumed_work_units: u64,
+        error: String,
+    },
 }
 
 /// Domain-owned incremental preparation. Implementations must consume no more
@@ -187,12 +245,17 @@ pub struct RuntimeLoadingService {
 
 impl std::fmt::Debug for RuntimeLoadingService {
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        formatter.debug_struct("RuntimeLoadingService").field("snapshot", &self.snapshot()).finish()
+        formatter
+            .debug_struct("RuntimeLoadingService")
+            .field("snapshot", &self.snapshot())
+            .finish()
     }
 }
 
 impl RuntimeLoadingService {
-    pub fn new() -> Self { Self::default() }
+    pub fn new() -> Self {
+        Self::default()
+    }
 
     pub fn snapshot(&self) -> RuntimeLoadingSnapshot {
         self.lock().snapshot.clone()
@@ -228,16 +291,26 @@ impl RuntimeLoadingService {
     /// Adds externally performed work (scene parsing, asset IO, etc.).
     pub fn add_work(&self, total_work_units: u64) {
         let mut state = self.lock();
-        if total_work_units > 0 && matches!(state.snapshot.state, RuntimeLoadingState::Idle | RuntimeLoadingState::Ready) {
+        if total_work_units > 0
+            && matches!(
+                state.snapshot.state,
+                RuntimeLoadingState::Idle | RuntimeLoadingState::Ready
+            )
+        {
             state.snapshot.state = RuntimeLoadingState::Loading;
         }
-        state.snapshot.total_work_units = state.snapshot.total_work_units.saturating_add(total_work_units);
+        state.snapshot.total_work_units = state
+            .snapshot
+            .total_work_units
+            .saturating_add(total_work_units);
         state.snapshot.refresh_progress();
     }
 
     pub fn complete_work(&self, completed_work_units: u64) {
         let mut state = self.lock();
-        state.snapshot.completed_work_units = state.snapshot.completed_work_units
+        state.snapshot.completed_work_units = state
+            .snapshot
+            .completed_work_units
             .saturating_add(completed_work_units)
             .min(state.snapshot.total_work_units);
         state.snapshot.refresh_progress();
@@ -268,23 +341,39 @@ impl RuntimeLoadingService {
         }
         let mut remaining = work_budget;
         while remaining > 0 {
-            let Some(mut queued) = state.jobs.pop_front() else { break };
+            let Some(mut queued) = state.jobs.pop_front() else {
+                break;
+            };
             state.snapshot.current_item = Some(queued.job.label().to_owned());
             let result = queued.job.run_slice(remaining);
             let consumed = match &result {
-                RuntimeLoadingWorkResult::Pending { consumed_work_units, .. }
-                | RuntimeLoadingWorkResult::Complete { consumed_work_units }
-                | RuntimeLoadingWorkResult::Failed { consumed_work_units, .. } => *consumed_work_units,
-            }.min(remaining);
-            state.snapshot.completed_work_units = state.snapshot.completed_work_units
+                RuntimeLoadingWorkResult::Pending {
+                    consumed_work_units,
+                    ..
+                }
+                | RuntimeLoadingWorkResult::Complete {
+                    consumed_work_units,
+                }
+                | RuntimeLoadingWorkResult::Failed {
+                    consumed_work_units,
+                    ..
+                } => *consumed_work_units,
+            }
+            .min(remaining);
+            state.snapshot.completed_work_units = state
+                .snapshot
+                .completed_work_units
                 .saturating_add(consumed)
                 .min(state.snapshot.total_work_units);
             remaining -= consumed;
             match result {
                 RuntimeLoadingWorkResult::Pending { current_item, .. } => {
-                    state.snapshot.current_item = current_item.or_else(|| Some(queued.job.label().to_owned()));
+                    state.snapshot.current_item =
+                        current_item.or_else(|| Some(queued.job.label().to_owned()));
                     state.jobs.push_back(queued);
-                    if consumed == 0 { break; }
+                    if consumed == 0 {
+                        break;
+                    }
                 }
                 RuntimeLoadingWorkResult::Complete { .. } => {}
                 RuntimeLoadingWorkResult::Failed { error, .. } => {
@@ -296,8 +385,10 @@ impl RuntimeLoadingService {
             }
         }
         state.snapshot.pending_jobs = state.jobs.len();
-        if state.snapshot.state == RuntimeLoadingState::Loading && state.jobs.is_empty()
-            && state.snapshot.completed_work_units >= state.snapshot.total_work_units {
+        if state.snapshot.state == RuntimeLoadingState::Loading
+            && state.jobs.is_empty()
+            && state.snapshot.completed_work_units >= state.snapshot.total_work_units
+        {
             state.snapshot.state = RuntimeLoadingState::Ready;
             state.snapshot.current_item = None;
         }
@@ -332,7 +423,9 @@ impl RuntimeLoadingService {
     }
 
     fn lock(&self) -> std::sync::MutexGuard<'_, RuntimeLoadingStateData> {
-        self.inner.lock().unwrap_or_else(|poison| poison.into_inner())
+        self.inner
+            .lock()
+            .unwrap_or_else(|poison| poison.into_inner())
     }
 }
 
@@ -342,13 +435,25 @@ mod tests {
 
     struct Units(u64);
     impl RuntimeLoadingJob for Units {
-        fn label(&self) -> &str { "prepare mesh" }
-        fn total_work_units(&self) -> u64 { self.0 }
+        fn label(&self) -> &str {
+            "prepare mesh"
+        }
+        fn total_work_units(&self) -> u64 {
+            self.0
+        }
         fn run_slice(&mut self, budget: u64) -> RuntimeLoadingWorkResult {
             let consumed = budget.min(self.0);
             self.0 -= consumed;
-            if self.0 == 0 { RuntimeLoadingWorkResult::Complete { consumed_work_units: consumed } }
-            else { RuntimeLoadingWorkResult::Pending { consumed_work_units: consumed, current_item: None } }
+            if self.0 == 0 {
+                RuntimeLoadingWorkResult::Complete {
+                    consumed_work_units: consumed,
+                }
+            } else {
+                RuntimeLoadingWorkResult::Pending {
+                    consumed_work_units: consumed,
+                    current_item: None,
+                }
+            }
         }
     }
 
@@ -390,8 +495,14 @@ mod tests {
 
     #[test]
     fn presentation_merges_mod_then_scene_and_can_hide_only_the_overlay() {
-        let mod_patch = loading_presentation_from_mod_toml("[loading]\ntitle = 'Preparing city'\naccent = '#F6B44C'").unwrap();
-        let scene_patch = loading_presentation_from_scene_yaml("loading:\n  enabled: false\n  theme:\n    background: '#101827E8'").unwrap();
+        let mod_patch = loading_presentation_from_mod_toml(
+            "[loading]\ntitle = 'Preparing city'\naccent = '#F6B44C'",
+        )
+        .unwrap();
+        let scene_patch = loading_presentation_from_scene_yaml(
+            "loading:\n  enabled: false\n  theme:\n    background: '#101827E8'",
+        )
+        .unwrap();
         let resolved = resolve_loading_presentation(mod_patch, scene_patch);
         assert!(!resolved.enabled);
         assert_eq!(resolved.title, "Preparing city");

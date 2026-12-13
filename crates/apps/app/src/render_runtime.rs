@@ -2,6 +2,8 @@
 mod tests;
 
 use super::*;
+#[cfg(feature = "npr")]
+use amigo_render_npr::NprRenderInput;
 use amigo_runtime::SystemPhase;
 use amigo_session::RuntimeSession;
 
@@ -12,21 +14,86 @@ pub(crate) use amigo_render_api::Renderable2dKind;
 pub(crate) use amigo_render_api::{FrameGraphBuildInfo, build_frame_graph_from_plan};
 #[cfg(test)]
 pub(crate) use amigo_render_wgpu::WgpuRenderFramePacket;
+#[cfg(feature = "editor")]
+pub(crate) use amigo_runtime_bundles::WgpuEditorOverlayOutput;
 pub(crate) use amigo_runtime_bundles::WgpuFrameCompositionBuilder;
 pub(crate) use amigo_runtime_bundles::WgpuFrameCompositionOptions;
-pub(crate) use amigo_runtime_bundles::{
-    WgpuEditorOverlayOutput, audio_debug_snapshot, extract_live_host_overlay_packet,
-    input_debug_snapshot, particle_debug_snapshot, render_game_frame_to_cache,
-    update_ui_input_viewport_state, update_wgpu_postfx_renderer_mode,
-    update_wgpu_render_composition_diagnostics,
-};
 pub(crate) use amigo_runtime_bundles::{WgpuFrameSubmitInput, submit_wgpu_frame_render_request};
+#[cfg(feature = "devtools")]
+pub(crate) use amigo_runtime_bundles::{
+    audio_debug_snapshot, input_debug_snapshot, particle_debug_snapshot,
+};
+pub(crate) use amigo_runtime_bundles::{
+    extract_live_host_overlay_packet, render_game_frame_to_cache, update_ui_input_viewport_state,
+    update_wgpu_postfx_renderer_mode, update_wgpu_render_composition_diagnostics,
+};
 
 #[cfg(test)]
 pub(crate) use amigo_runtime_bundles::{
     build_material_scene_service_from_packet, build_mesh_scene_service_from_packet,
     build_text3d_scene_service_from_packet,
 };
+
+#[cfg(feature = "npr")]
+fn apply_npr_frame_stats(
+    stats: &mut RenderFrameStats,
+    render_packet: &amigo_render_wgpu::WgpuRenderFramePacket,
+) {
+    let commands = render_packet.extensions().npr();
+    stats.npr_geometry = commands
+        .iter()
+        .map(|command| command.packet.stats.geometry)
+        .sum();
+    stats.npr_surface_source_triangles = commands
+        .iter()
+        .map(|command| command.packet.stats.surface_source_triangles)
+        .sum();
+    stats.npr_surface_proxy_triangles = commands
+        .iter()
+        .map(|command| command.packet.stats.surface_proxy_triangles)
+        .sum();
+    stats.npr_topology_edges = commands
+        .iter()
+        .map(|command| command.packet.stats.topology_edges)
+        .sum();
+    stats.npr_feature_segments = commands
+        .iter()
+        .map(|command| command.packet.stats.feature_segments)
+        .sum();
+    stats.npr_silhouettes = commands
+        .iter()
+        .map(|command| command.packet.stats.silhouettes)
+        .sum();
+    stats.npr_creases = commands
+        .iter()
+        .map(|command| command.packet.stats.creases)
+        .sum();
+    stats.npr_strokes = commands
+        .iter()
+        .map(|command| command.packet.stats.strokes)
+        .sum();
+    stats.npr_stroke_vertices = commands
+        .iter()
+        .map(|command| command.packet.stats.stroke_vertices)
+        .sum();
+    stats.npr_stroke_indices = commands
+        .iter()
+        .map(|command| command.packet.stats.stroke_indices)
+        .sum();
+    stats.npr_stroke_budget_rejected = commands
+        .iter()
+        .map(|command| command.packet.stats.stroke_budget_rejected)
+        .sum();
+    stats.npr_stroke_budget_exhausted = commands
+        .iter()
+        .filter(|command| command.packet.stats.stroke_budget_exhausted)
+        .count();
+    if let Some(command) = commands.first() {
+        stats.npr_viewport = command.packet.stats.viewport;
+        stats.npr_preset = Some(command.preset);
+        stats.extensions.insert(command.packet.debug_view);
+    }
+}
 
 #[allow(dead_code)]
 pub(crate) fn build_render_frame_for_session(
@@ -37,13 +104,18 @@ pub(crate) fn build_render_frame_for_session(
     let runtime = session.runtime();
     let scene = required::<SceneService>(runtime)?;
     let assets = required::<AssetCatalog>(runtime)?;
+    #[cfg(feature = "devtools")]
     let debug_overlay_service = required::<crate::debug_overlay::DebugOverlayService>(runtime)?;
     let dev_console_open = runtime
         .resolve::<amigo_scripting_api::DevConsoleState>()
         .is_some_and(|console| console.is_open());
+    #[cfg(feature = "devtools")]
     let debug_overlay_enabled = debug_overlay_service.is_enabled();
+    #[cfg(feature = "devtools")]
     let wants_render_diagnostics =
         dev_console_open || debug_overlay_service.wants_render_diagnostics();
+    #[cfg(not(feature = "devtools"))]
+    let wants_render_diagnostics = dev_console_open;
 
     let surface_size = surface.size();
     update_ui_input_viewport_state(
@@ -54,9 +126,11 @@ pub(crate) fn build_render_frame_for_session(
 
     session.begin_render_frame_extract();
     session.run_phase(SystemPhase::RenderExtract)?;
+    #[cfg_attr(not(feature = "editor"), allow(unused_mut))]
     let mut render_packet =
         amigo_runtime_bundles::default_wgpu_render_extractor_registry_for_runtime(runtime)
             .extract_all(runtime);
+    #[cfg(feature = "editor")]
     amigo_editor_ingame::append_editor_overlay(
         runtime,
         &mut WgpuEditorOverlayOutput(&mut render_packet),
@@ -106,77 +180,8 @@ pub(crate) fn build_render_frame_for_session(
     }
     if let Ok(stats_service) = required::<RenderFrameStatsService>(runtime) {
         let previous = stats_service.snapshot();
-        let npr_geometry = render_packet
-            .npr()
-            .iter()
-            .map(|command| command.packet.stats.geometry)
-            .sum();
-        let npr_surface_source_triangles = render_packet
-            .npr()
-            .iter()
-            .map(|command| command.packet.stats.surface_source_triangles)
-            .sum();
-        let npr_surface_proxy_triangles = render_packet
-            .npr()
-            .iter()
-            .map(|command| command.packet.stats.surface_proxy_triangles)
-            .sum();
-        let npr_topology_edges = render_packet
-            .npr()
-            .iter()
-            .map(|command| command.packet.stats.topology_edges)
-            .sum();
-        let npr_feature_segments = render_packet
-            .npr()
-            .iter()
-            .map(|command| command.packet.stats.feature_segments)
-            .sum();
-        let npr_silhouettes = render_packet
-            .npr()
-            .iter()
-            .map(|command| command.packet.stats.silhouettes)
-            .sum();
-        let npr_creases = render_packet
-            .npr()
-            .iter()
-            .map(|command| command.packet.stats.creases)
-            .sum();
-        let npr_strokes = render_packet
-            .npr()
-            .iter()
-            .map(|command| command.packet.stats.strokes)
-            .sum();
-        let npr_stroke_vertices = render_packet
-            .npr()
-            .iter()
-            .map(|command| command.packet.stats.stroke_vertices)
-            .sum();
-        let npr_stroke_indices = render_packet
-            .npr()
-            .iter()
-            .map(|command| command.packet.stats.stroke_indices)
-            .sum();
-        let npr_stroke_budget_rejected = render_packet
-            .npr()
-            .iter()
-            .map(|command| command.packet.stats.stroke_budget_rejected)
-            .sum();
-        let npr_stroke_budget_exhausted = render_packet
-            .npr()
-            .iter()
-            .filter(|command| command.packet.stats.stroke_budget_exhausted)
-            .count();
-        let npr_viewport = render_packet
-            .npr()
-            .first()
-            .map(|command| command.packet.stats.viewport)
-            .unwrap_or([0, 0]);
-        let npr_preset = render_packet.npr().first().map(|command| command.preset);
-        let npr_debug_view = render_packet
-            .npr()
-            .first()
-            .map(|command| command.packet.debug_view);
-        let stats = RenderFrameStats {
+        #[cfg_attr(not(feature = "npr"), allow(unused_mut))]
+        let mut stats = RenderFrameStats {
             frame_index: previous.frame_index + 1,
             window_width: surface_size.width,
             window_height: surface_size.height,
@@ -206,27 +211,20 @@ pub(crate) fn build_render_frame_for_session(
                 .iter()
                 .map(|stack| stack.effects.len())
                 .sum(),
-            npr_geometry,
-            npr_surface_source_triangles,
-            npr_surface_proxy_triangles,
-            npr_topology_edges,
-            npr_feature_segments,
-            npr_silhouettes,
-            npr_creases,
-            npr_strokes,
-            npr_stroke_vertices,
-            npr_stroke_indices,
-            npr_stroke_budget_rejected,
-            npr_stroke_budget_exhausted,
-            npr_viewport,
-            npr_preset,
-            npr_debug_view,
+            ..RenderFrameStats::default()
         };
+        #[cfg(feature = "npr")]
+        apply_npr_frame_stats(&mut stats, &render_packet);
+        #[cfg(feature = "devtools")]
         stats_service.set(stats.clone());
+        #[cfg(not(feature = "devtools"))]
+        stats_service.set(stats);
+        #[cfg(feature = "devtools")]
         if debug_overlay_enabled || dev_console_open {
             debug_overlay_service.record_render_frame(stats);
         }
     }
+    #[cfg(feature = "devtools")]
     if debug_overlay_enabled || dev_console_open {
         if let Ok(scheduling) = required::<amigo_session::RuntimeSchedulingService>(runtime) {
             debug_overlay_service.record_scheduling_stats(scheduling.stats());
@@ -283,6 +281,16 @@ pub(crate) fn build_render_frame_for_session(
     Ok(())
 }
 
+#[cfg(not(feature = "editor"))]
+pub(crate) fn editor_game_viewport_placement(
+    _runtime: &Runtime,
+    _surface_width: u32,
+    _surface_height: u32,
+) -> Option<amigo_render_wgpu::WgpuGameViewportPlacement> {
+    None
+}
+
+#[cfg(feature = "editor")]
 pub(crate) fn editor_game_viewport_placement(
     runtime: &Runtime,
     surface_width: u32,
@@ -318,17 +326,17 @@ pub(crate) fn emergency_overlay_lines(
     runtime: &Runtime,
 ) -> Vec<amigo_render_wgpu::WgpuEmergencyOverlayLine> {
     runtime
-        .resolve::<amigo_devtools::EmergencyNoticeService>()
+        .resolve::<amigo_overlay_api::EmergencyNoticeService>()
         .map(|service| {
             service
                 .snapshot()
                 .into_iter()
                 .map(|notice| amigo_render_wgpu::WgpuEmergencyOverlayLine {
                     level: match notice.level {
-                        amigo_devtools::EmergencyNoticeLevel::Warning => {
+                        amigo_overlay_api::EmergencyNoticeLevel::Warning => {
                             amigo_render_wgpu::WgpuEmergencyOverlayLevel::Warning
                         }
-                        amigo_devtools::EmergencyNoticeLevel::Error => {
+                        amigo_overlay_api::EmergencyNoticeLevel::Error => {
                             amigo_render_wgpu::WgpuEmergencyOverlayLevel::Error
                         }
                     },

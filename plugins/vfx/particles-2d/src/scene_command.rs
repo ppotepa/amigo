@@ -1,8 +1,10 @@
 use amigo_core::{AmigoError, AmigoResult};
-use amigo_light_2d_plugin::{GlobalLight2dSceneService, LightMap2dSceneService};
+use amigo_material_api::{
+    LightReceiver2dBindingSceneCommand, LightReceiverSourceCatalog2dRegistry,
+};
 use amigo_scene::{
-    LightReceiver2dBindingSceneCommand, ParticleEmitter2dSceneCommand, SceneCommand, SceneEvent,
-    SceneEventQueue, SceneService, format_scene_command,
+    ParticleEmitter2dSceneCommand, SceneCommand, SceneEvent, SceneEventQueue, SceneService,
+    format_scene_command,
 };
 
 use crate::{Particle2dSceneService, ParticleEmitter2d, ParticleEmitter2dCommand};
@@ -12,8 +14,7 @@ pub struct Particles2dSceneCommandHandler;
 pub struct ParticlesSceneCommandContext<'a> {
     pub scene_service: &'a SceneService,
     pub particle2d_scene_service: &'a Particle2dSceneService,
-    pub global_light2d_scene_service: &'a GlobalLight2dSceneService,
-    pub lightmap2d_scene_service: &'a LightMap2dSceneService,
+    pub light_receiver_catalogs: &'a LightReceiverSourceCatalog2dRegistry,
     pub scene_event_queue: &'a SceneEventQueue,
 }
 
@@ -49,11 +50,8 @@ pub fn handle_particles_scene_command(
                     "particles-2d plugin command payload mismatch".to_owned(),
                 ));
             };
-            let warnings = collect_particle_lightmap_warnings(
-                &command,
-                ctx.lightmap2d_scene_service,
-                ctx.global_light2d_scene_service,
-            );
+            let warnings =
+                collect_particle_lightmap_warnings(&command, ctx.light_receiver_catalogs);
             let entity = ctx
                 .scene_service
                 .find_or_spawn_named_entity(command.entity_name.clone());
@@ -83,8 +81,7 @@ pub fn handle_particles_scene_command(
 
 fn collect_particle_lightmap_warnings(
     command: &ParticleEmitter2dSceneCommand,
-    lightmap2d_scene_service: &LightMap2dSceneService,
-    global_light2d_scene_service: &GlobalLight2dSceneService,
+    light_receiver_catalogs: &LightReceiverSourceCatalog2dRegistry,
 ) -> Vec<String> {
     let mut warnings = Vec::new();
     let Some(binding) = command.material.light_receiver.as_ref() else {
@@ -105,8 +102,7 @@ fn collect_particle_lightmap_warnings(
     }
     collect_particle_lightmap_numeric_warnings(&mut warnings, command, binding);
 
-    let lightmaps = lightmap2d_scene_service.commands();
-    let Some(source) = lightmaps.iter().find(|source| source.id == binding.source) else {
+    let Some(channel_ids) = light_receiver_catalogs.lightmap_channel_ids(&binding.source) else {
         warnings.push(format!(
             "2d particle emitter `{}` references missing lightmap source `{}`",
             command.entity_name, binding.source
@@ -114,18 +110,13 @@ fn collect_particle_lightmap_warnings(
         return warnings;
     };
 
-    if !source
-        .channels
-        .iter()
-        .any(|channel| channel.id == binding.channel)
-    {
+    if !channel_ids.contains(&binding.channel) {
         warnings.push(format!(
             "2d particle emitter `{}` references missing lightmap channel `{}` on source `{}`",
             command.entity_name, binding.channel, binding.source
         ));
     }
 
-    let global_lights = global_light2d_scene_service.commands();
     for global_light in &binding.global_lights {
         if global_light.id.trim().is_empty() {
             warnings.push(format!(
@@ -134,10 +125,7 @@ fn collect_particle_lightmap_warnings(
             ));
             continue;
         }
-        if !global_lights
-            .iter()
-            .any(|light| light.id == global_light.id)
-        {
+        if !light_receiver_catalogs.has_global_light(&global_light.id) {
             warnings.push(format!(
                 "2d particle emitter `{}` references missing global 2d light `{}`",
                 command.entity_name, global_light.id
@@ -189,16 +177,14 @@ impl amigo_scene::RuntimeSceneCommandHandler for Particles2dSceneCommandHandler 
     fn handle(&self, runtime: &amigo_runtime::Runtime, command: SceneCommand) -> AmigoResult<()> {
         let scene_service = runtime.required::<SceneService>()?;
         let particle2d_scene_service = runtime.required::<Particle2dSceneService>()?;
-        let global_light2d_scene_service = runtime.required::<GlobalLight2dSceneService>()?;
-        let lightmap2d_scene_service = runtime.required::<LightMap2dSceneService>()?;
+        let light_receiver_catalogs = runtime.required::<LightReceiverSourceCatalog2dRegistry>()?;
         let scene_event_queue = runtime.required::<SceneEventQueue>()?;
 
         handle_particles_scene_command(
             ParticlesSceneCommandContext {
                 scene_service: scene_service.as_ref(),
                 particle2d_scene_service: particle2d_scene_service.as_ref(),
-                global_light2d_scene_service: global_light2d_scene_service.as_ref(),
-                lightmap2d_scene_service: lightmap2d_scene_service.as_ref(),
+                light_receiver_catalogs: light_receiver_catalogs.as_ref(),
                 scene_event_queue: scene_event_queue.as_ref(),
             },
             command,

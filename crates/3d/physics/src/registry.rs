@@ -7,6 +7,7 @@ use crate::model::{
     PhysicsWorld3d, RigidBody3dCommand, StaticBoxCollider3dCommand,
 };
 
+#[derive(Default)]
 pub(crate) struct Physics3dState {
     pub(crate) rigid_bodies: BTreeMap<String, RigidBody3dCommand>,
     pub(crate) box_colliders: BTreeMap<String, BoxCollider3dCommand>,
@@ -18,23 +19,6 @@ pub(crate) struct Physics3dState {
     pub(crate) rapier: Physics3dRapierWorld,
     pub(crate) rigid_body_handles: BTreeMap<String, RigidBodyHandle>,
     pub(crate) collider_handles: BTreeMap<String, Vec<ColliderHandle>>,
-}
-
-impl Default for Physics3dState {
-    fn default() -> Self {
-        Self {
-            rigid_bodies: BTreeMap::new(),
-            box_colliders: BTreeMap::new(),
-            static_box_colliders: Vec::new(),
-            body_states: BTreeMap::new(),
-            spawners: BTreeMap::new(),
-            spawner_states: BTreeMap::new(),
-            world: PhysicsWorld3d::default(),
-            rapier: Physics3dRapierWorld::default(),
-            rigid_body_handles: BTreeMap::new(),
-            collider_handles: BTreeMap::new(),
-        }
-    }
 }
 
 pub(crate) struct Physics3dRapierWorld {

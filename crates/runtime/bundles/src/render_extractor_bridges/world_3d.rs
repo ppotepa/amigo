@@ -11,6 +11,7 @@ pub fn register_world_3d_render_extractors(registry: &mut WgpuRenderExtractorReg
     registry.register(WgpuMesh3dRenderExtractorBridge);
     registry.register(WgpuMaterial3dRenderExtractorBridge);
     registry.register(WgpuText3dRenderExtractorBridge);
+    #[cfg(feature = "npr")]
     registry.register(WgpuNprRenderExtractorBridge);
 }
 
@@ -20,6 +21,7 @@ fn required<T: Send + Sync + 'static>(runtime: &Runtime) -> Arc<T> {
         .expect("render extractor required service should be registered")
 }
 
+#[cfg(feature = "npr")]
 fn npr_scene_active(runtime: &Runtime) -> bool {
     runtime
         .resolve::<amigo_npr_playground_plugin::NprPlaygroundRenderService>()
@@ -95,14 +97,17 @@ impl RenderFrameExtractor<Runtime, WgpuRenderFramePacket> for WgpuText3dRenderEx
     }
 }
 
+#[cfg(feature = "npr")]
 pub struct WgpuNprRenderExtractorBridge;
 
+#[cfg(feature = "npr")]
 impl RenderFrameExtractor<Runtime, WgpuRenderFramePacket> for WgpuNprRenderExtractorBridge {
     fn name(&self) -> &'static str {
         amigo_npr_playground_plugin::render::NPR_PLAYGROUND_EXTRACTOR_ID
     }
 
     fn extract(&self, runtime: &Runtime, packet: &mut WgpuRenderFramePacket) {
+        use amigo_render_npr::NprRenderOutput;
         let Some(service) =
             runtime.resolve::<amigo_npr_playground_plugin::NprPlaygroundRenderService>()
         else {
@@ -120,20 +125,24 @@ impl RenderFrameExtractor<Runtime, WgpuRenderFramePacket> for WgpuNprRenderExtra
             );
             let styles = npr_state.runtime_mesh_styles(&meshes);
             for (mesh, style) in meshes.iter().cloned().zip(styles) {
-                packet.push_npr_mesh_draw_command(amigo_render_api::NprMeshDrawCommand {
-                    mesh,
-                    style,
-                });
+                packet.extensions_mut().push_npr_mesh_draw_command(
+                    amigo_render_npr::NprMeshDrawCommand { mesh, style },
+                );
             }
             if !meshes.is_empty() {
                 return;
             }
         }
         for command in service.commands() {
-            packet.push_npr_draw_command(command);
+            packet.extensions_mut().push_npr_draw_command(command);
         }
         if let Some(background) = service.background() {
-            packet.set_npr_background(background);
+            packet.extensions_mut().set_npr_background(background);
         }
     }
+}
+
+#[cfg(not(feature = "npr"))]
+fn npr_scene_active(_runtime: &Runtime) -> bool {
+    false
 }

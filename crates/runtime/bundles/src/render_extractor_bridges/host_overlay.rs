@@ -13,12 +13,16 @@ use super::context::WgpuRenderExtractorRegistry;
 
 pub fn register_host_overlay_render_extractors(registry: &mut WgpuRenderExtractorRegistry) {
     registry.register(WgpuUiOverlayRenderExtractorBridge);
+    #[cfg(feature = "editor")]
     registry.register(WgpuEmbeddedPanelRenderExtractorBridge);
     register_surface_overlay_render_extractors(registry);
 }
 
+#[cfg_attr(not(feature = "devtools"), allow(unused_variables))]
 pub fn register_surface_overlay_render_extractors(registry: &mut WgpuRenderExtractorRegistry) {
+    #[cfg(feature = "devtools")]
     registry.register(WgpuDevConsoleOverlayRenderExtractorBridge);
+    #[cfg(feature = "devtools")]
     registry.register(WgpuDebugOverlayRenderExtractorBridge);
 }
 
@@ -26,6 +30,7 @@ fn optional<T: Send + Sync + 'static>(runtime: &Runtime) -> Option<std::sync::Ar
     runtime.resolve::<T>()
 }
 
+#[cfg(feature = "devtools")]
 struct WgpuDebugOverlayOutput<'a>(&'a mut WgpuRenderFramePacket);
 
 struct WgpuUiOverlayOutput<'a>(&'a mut WgpuRenderFramePacket);
@@ -36,15 +41,18 @@ impl amigo_ui::UiOverlayRenderOutput for WgpuUiOverlayOutput<'_> {
     }
 }
 
-impl amigo_devtools::DebugOverlayRenderOutput for WgpuDebugOverlayOutput<'_> {
+#[cfg(feature = "devtools")]
+impl amigo_overlay_api::DebugOverlayRenderOutput for WgpuDebugOverlayOutput<'_> {
     fn push_debug_overlay_document(&mut self, document: amigo_overlay_api::UiOverlayDocument) {
         self.0.push_debug_overlay(document);
     }
 }
 
+#[cfg(feature = "devtools")]
 struct WgpuDevConsoleOverlayOutput<'a>(&'a mut WgpuRenderFramePacket);
 
-impl amigo_devtools::DevConsoleOverlayRenderOutput for WgpuDevConsoleOverlayOutput<'_> {
+#[cfg(feature = "devtools")]
+impl amigo_overlay_api::DevConsoleOverlayRenderOutput for WgpuDevConsoleOverlayOutput<'_> {
     fn push_dev_console_overlay_document(
         &mut self,
         document: amigo_overlay_api::UiOverlayDocument,
@@ -70,6 +78,7 @@ impl RenderExtractorProvider for WgpuHostOverlayRenderExtractorProvider {
                     migration_seam: false,
                 },
             },
+            #[cfg(feature = "editor")]
             RenderExtractorDescriptor {
                 descriptor: RuntimeCapabilityDescriptor {
                     domain_id: RuntimeDomainId::new("amigo.panels"),
@@ -82,6 +91,7 @@ impl RenderExtractorProvider for WgpuHostOverlayRenderExtractorProvider {
                     migration_seam: false,
                 },
             },
+            #[cfg(feature = "devtools")]
             RenderExtractorDescriptor {
                 descriptor: RuntimeCapabilityDescriptor {
                     domain_id: RuntimeDomainId::new("app.host"),
@@ -94,6 +104,7 @@ impl RenderExtractorProvider for WgpuHostOverlayRenderExtractorProvider {
                     migration_seam: false,
                 },
             },
+            #[cfg(feature = "devtools")]
             RenderExtractorDescriptor {
                 descriptor: RuntimeCapabilityDescriptor {
                     domain_id: RuntimeDomainId::new("amigo.devtools"),
@@ -134,8 +145,11 @@ pub fn register_host_render_extractor_provider(
 }
 
 pub struct WgpuUiOverlayRenderExtractorBridge;
+#[cfg(feature = "editor")]
 pub struct WgpuEmbeddedPanelRenderExtractorBridge;
+#[cfg(feature = "devtools")]
 pub struct WgpuDevConsoleOverlayRenderExtractorBridge;
+#[cfg(feature = "devtools")]
 pub struct WgpuDebugOverlayRenderExtractorBridge;
 
 impl RenderFrameExtractor<Runtime, WgpuRenderFramePacket> for WgpuUiOverlayRenderExtractorBridge {
@@ -169,6 +183,7 @@ impl RenderFrameExtractor<Runtime, WgpuRenderFramePacket> for WgpuUiOverlayRende
     }
 }
 
+#[cfg(feature = "editor")]
 impl RenderFrameExtractor<Runtime, WgpuRenderFramePacket>
     for WgpuEmbeddedPanelRenderExtractorBridge
 {
@@ -406,6 +421,61 @@ fn parse_overlay_color(value: &str) -> Option<amigo_math::ColorRgba> {
     ))
 }
 
+#[cfg(feature = "devtools")]
+impl RenderFrameExtractor<Runtime, WgpuRenderFramePacket>
+    for WgpuDevConsoleOverlayRenderExtractorBridge
+{
+    fn name(&self) -> &'static str {
+        amigo_devtools::DevConsoleOverlayRenderExtractor.name()
+    }
+
+    fn extract(&self, runtime: &Runtime, packet: &mut WgpuRenderFramePacket) {
+        let Some(dev_console_state) = runtime.resolve::<amigo_scripting_api::DevConsoleState>()
+        else {
+            return;
+        };
+        let Some(dev_console_completion) =
+            runtime.resolve::<amigo_devtools::ConsoleCompletionState>()
+        else {
+            return;
+        };
+        let Some(ui_viewport_state) = runtime.resolve::<amigo_ui::UiInputViewportState>() else {
+            return;
+        };
+        amigo_devtools::DevConsoleOverlayRenderExtractor.extract(
+            dev_console_state.as_ref(),
+            dev_console_completion.snapshot().as_ref(),
+            ui_viewport_state.get(),
+            &mut WgpuDevConsoleOverlayOutput(packet),
+        );
+    }
+}
+
+#[cfg(feature = "devtools")]
+impl RenderFrameExtractor<Runtime, WgpuRenderFramePacket>
+    for WgpuDebugOverlayRenderExtractorBridge
+{
+    fn name(&self) -> &'static str {
+        amigo_devtools::DebugOverlayRenderExtractor.name()
+    }
+
+    fn extract(&self, runtime: &Runtime, packet: &mut WgpuRenderFramePacket) {
+        let Some(debug_overlay_service) = optional::<amigo_devtools::DebugOverlayService>(runtime)
+        else {
+            return;
+        };
+        let Some(ui_viewport_state) = optional::<amigo_ui::UiInputViewportState>(runtime) else {
+            return;
+        };
+        let snapshot = debug_overlay_service.snapshot();
+        amigo_devtools::DebugOverlayRenderExtractor.extract(
+            &snapshot,
+            ui_viewport_state.get(),
+            &mut WgpuDebugOverlayOutput(packet),
+        );
+    }
+}
+
 #[cfg(test)]
 mod loading_overlay_tests {
     use super::*;
@@ -452,58 +522,5 @@ mod loading_overlay_tests {
             &node.kind,
             amigo_overlay_api::UiOverlayNodeKind::ProgressBar { value } if (*value - 0.375).abs() < f32::EPSILON
         )));
-    }
-}
-
-impl RenderFrameExtractor<Runtime, WgpuRenderFramePacket>
-    for WgpuDevConsoleOverlayRenderExtractorBridge
-{
-    fn name(&self) -> &'static str {
-        amigo_devtools::DevConsoleOverlayRenderExtractor.name()
-    }
-
-    fn extract(&self, runtime: &Runtime, packet: &mut WgpuRenderFramePacket) {
-        let Some(dev_console_state) = runtime.resolve::<amigo_scripting_api::DevConsoleState>()
-        else {
-            return;
-        };
-        let Some(dev_console_completion) =
-            runtime.resolve::<amigo_devtools::ConsoleCompletionState>()
-        else {
-            return;
-        };
-        let Some(ui_viewport_state) = runtime.resolve::<amigo_ui::UiInputViewportState>() else {
-            return;
-        };
-        amigo_devtools::DevConsoleOverlayRenderExtractor.extract(
-            dev_console_state.as_ref(),
-            dev_console_completion.snapshot().as_ref(),
-            ui_viewport_state.get(),
-            &mut WgpuDevConsoleOverlayOutput(packet),
-        );
-    }
-}
-
-impl RenderFrameExtractor<Runtime, WgpuRenderFramePacket>
-    for WgpuDebugOverlayRenderExtractorBridge
-{
-    fn name(&self) -> &'static str {
-        amigo_devtools::DebugOverlayRenderExtractor.name()
-    }
-
-    fn extract(&self, runtime: &Runtime, packet: &mut WgpuRenderFramePacket) {
-        let Some(debug_overlay_service) = optional::<amigo_devtools::DebugOverlayService>(runtime)
-        else {
-            return;
-        };
-        let Some(ui_viewport_state) = optional::<amigo_ui::UiInputViewportState>(runtime) else {
-            return;
-        };
-        let snapshot = debug_overlay_service.snapshot();
-        amigo_devtools::DebugOverlayRenderExtractor.extract(
-            &snapshot,
-            ui_viewport_state.get(),
-            &mut WgpuDebugOverlayOutput(packet),
-        );
     }
 }

@@ -1,9 +1,10 @@
-use amigo_scene::{LayeredImage2dSceneCommand, SceneEntityId, SceneService};
+use amigo_scene::{SceneEntityId, SceneService};
 
 use super::{
-    LayeredImageDrawCommand, LayeredImageInstance, LayeredImageLayerOverride,
-    LayeredImageSceneService,
+    viewport_fit_from_scene_command, LayeredImageDrawCommand, LayeredImageInstance,
+    LayeredImageLayerOverride, LayeredImageSceneService,
 };
+use crate::LayeredImage2dSceneCommand;
 
 pub fn queue_layered_image_scene_command(
     scene_service: &SceneService,
@@ -20,7 +21,7 @@ pub fn queue_layered_image_scene_command(
             asset: command.asset.clone(),
             size: command.size,
             base_opacity: command.base_opacity.clamp(0.0, 1.0),
-            viewport_fit: command.viewport_fit.into(),
+            viewport_fit: viewport_fit_from_scene_command(command.viewport_fit),
             visual_maps: command.visual_maps.clone(),
             layer_overrides: command
                 .layer_overrides

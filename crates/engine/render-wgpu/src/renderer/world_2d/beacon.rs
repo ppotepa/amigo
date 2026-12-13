@@ -138,6 +138,7 @@ fn append_beam(
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn append_world_wedge(
     vertices: &mut Vec<ColorVertex>,
     viewport: &Viewport,

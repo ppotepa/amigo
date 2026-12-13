@@ -1,4 +1,4 @@
-use amigo_devtools::{
+use amigo_console_api::{
     ConsoleArgKind, ConsoleArgSpec, ConsoleCommandDescriptor, ConsoleCommandForm,
     ConsoleCommandResult, ConsoleCommandSchema, DevConsoleCommandContext, ParsedConsoleCommand,
     RuntimeConsoleCommandHandler,

@@ -9,12 +9,14 @@ mod model;
 pub mod participation;
 mod plugin;
 pub mod render;
+pub mod render_layer_participants;
 mod reset;
 mod runtime;
 mod runtime_capabilities;
 pub mod scene;
 mod scene_bridge;
 mod scene_command;
+pub mod scripting;
 mod service;
 mod systems;
 

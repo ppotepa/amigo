@@ -11,7 +11,7 @@ pub fn can_handle_beacon_scene_command(command: &SceneCommand) -> bool {
     matches!(
         command,
         SceneCommand::Plugin { command }
-            if command.command_type == amigo_scene::BEACON_LIGHT_2D_PLUGIN_SCENE_COMMAND_TYPE
+            if command.command_type == crate::BEACON_LIGHT_2D_PLUGIN_SCENE_COMMAND_TYPE
     )
 }
 
@@ -26,11 +26,10 @@ impl amigo_scene::RuntimeSceneCommandHandler for Beacon2dSceneCommandHandler {
         let scene_event_queue = runtime.required::<SceneEventQueue>()?;
         match command {
             SceneCommand::Plugin { command }
-                if command.command_type
-                    == amigo_scene::BEACON_LIGHT_2D_PLUGIN_SCENE_COMMAND_TYPE =>
+                if command.command_type == crate::BEACON_LIGHT_2D_PLUGIN_SCENE_COMMAND_TYPE =>
             {
                 let command = command
-                    .payload_as::<amigo_scene::BeaconLight2dSceneCommand>()
+                    .payload_as::<crate::BeaconLight2dSceneCommand>()
                     .ok_or_else(|| {
                         AmigoError::Message(
                             "beacon light plugin scene command payload type mismatch".to_owned(),

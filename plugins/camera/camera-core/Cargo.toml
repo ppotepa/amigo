@@ -7,7 +7,6 @@ edition = "2021"
 amigo-plugin-api = { path = "../../../crates/core/plugin-api" }
 amigo-2d-spatial.workspace = true
 amigo-camera.workspace = true
-amigo-composite-plugin.workspace = true
 amigo-assets.workspace = true
 amigo-editor-api.workspace = true
 amigo-core.workspace = true
@@ -19,6 +18,7 @@ amigo-scene.workspace = true
 amigo-session.workspace = true
 amigo-camera-optics-plugin.workspace = true
 amigo-camera-profiles-plugin.workspace = true
+amigo-scripting-rhai-api.workspace = true
 rhai.workspace = true
 serde.workspace = true
 serde_yaml.workspace = true

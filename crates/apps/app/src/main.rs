@@ -15,9 +15,11 @@ struct AppArgs {
 }
 
 fn main() -> AmigoResult<()> {
+    #[cfg(feature = "playground")]
     if let Some(result) = amigo_runtime_bundles::dispatch_playground_client() {
         return result;
     }
+    #[cfg(feature = "editor")]
     if let Some(result) = amigo_runtime_bundles::dispatch_external_panel_client() {
         return result;
     }

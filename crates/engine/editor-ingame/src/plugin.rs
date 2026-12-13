@@ -3,7 +3,7 @@ use amigo_runtime::{RuntimePlugin, ServiceRegistry};
 
 use crate::commands::IngameEditorConsoleCommandHandler;
 use crate::state::IngameEditorState;
-use crate::{IngameEditorProviderRegistry, IngameEditorRuntimeApplyProviderRegistry};
+use amigo_editor_api::{EditorCommandProviderRegistry, EditorRuntimeApplyProviderRegistry};
 
 pub struct IngameEditorPlugin {
     enabled: bool,
@@ -22,23 +22,23 @@ impl RuntimePlugin for IngameEditorPlugin {
 
     fn register(&self, registry: &mut ServiceRegistry) -> AmigoResult<()> {
         registry.register(IngameEditorState::new(self.enabled))?;
-        if !registry.has::<IngameEditorProviderRegistry>() {
-            registry.register(IngameEditorProviderRegistry::default())?;
+        if !registry.has::<EditorCommandProviderRegistry>() {
+            registry.register(EditorCommandProviderRegistry::default())?;
         }
-        if !registry.has::<IngameEditorRuntimeApplyProviderRegistry>() {
-            registry.register(IngameEditorRuntimeApplyProviderRegistry::default())?;
+        if !registry.has::<EditorRuntimeApplyProviderRegistry>() {
+            registry.register(EditorRuntimeApplyProviderRegistry::default())?;
         }
 
         if let Some(console_registry) =
-            registry.resolve::<amigo_devtools::RuntimeConsoleCommandRegistry>()
+            registry.resolve::<amigo_console_api::RuntimeConsoleCommandRegistry>()
         {
-            amigo_devtools::register_runtime_console_command_handler(
+            amigo_console_api::register_runtime_console_command_handler(
                 console_registry.as_ref(),
                 IngameEditorConsoleCommandHandler,
             );
         } else {
-            let console_registry = amigo_devtools::RuntimeConsoleCommandRegistry::default();
-            amigo_devtools::register_runtime_console_command_handler(
+            let console_registry = amigo_console_api::RuntimeConsoleCommandRegistry::default();
+            amigo_console_api::register_runtime_console_command_handler(
                 &console_registry,
                 IngameEditorConsoleCommandHandler,
             );

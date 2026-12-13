@@ -3,7 +3,10 @@ use std::path::PathBuf;
 
 use amigo_assets::{AssetCatalog, AssetKey, AssetSourceKind, PreparedAsset, PreparedAssetKind};
 
-use crate::{Font2dFormat, Font2dSource, font2d_asset_from_catalog, font2d_asset_from_prepared};
+use crate::{
+    Font2dFormat, Font2dSource, FontGlyphPreset, FontGlyphSet, font2d_asset_from_catalog,
+    font2d_asset_from_prepared, missing_characters,
+};
 
 #[test]
 fn parses_truetype_font_asset_from_prepared_metadata() {
@@ -164,4 +167,32 @@ fn rejects_font_asset_reference_cycles() {
     }
 
     assert!(font2d_asset_from_catalog(&catalog, &AssetKey::new("test/fonts/a")).is_none());
+}
+
+#[test]
+fn missing_characters_reports_chars_outside_glyph_set() {
+    let glyphs = FontGlyphSet {
+        preset: FontGlyphPreset::Custom,
+        extra: "ab".to_owned(),
+    };
+    let missing = missing_characters(&glyphs, "ab c\td\nc");
+    assert_eq!(missing.into_iter().collect::<Vec<_>>(), vec!['c', 'd']);
+}
+
+#[test]
+fn missing_characters_is_empty_when_text_is_covered() {
+    let glyphs = FontGlyphSet {
+        preset: FontGlyphPreset::Ascii,
+        extra: String::new(),
+    };
+    assert!(missing_characters(&glyphs, "Hello world\n").is_empty());
+}
+
+#[test]
+fn missing_characters_ignores_carriage_returns() {
+    let glyphs = FontGlyphSet {
+        preset: FontGlyphPreset::Ascii,
+        extra: String::new(),
+    };
+    assert!(missing_characters(&glyphs, "line one\r\nline two").is_empty());
 }

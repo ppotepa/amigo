@@ -1,5 +1,4 @@
-use amigo_scene::CollisionEventRule2dSceneCommand;
-
+use crate::CollisionEventRule2dSceneCommand;
 use crate::Physics2dSceneService;
 use crate::model::{CollisionEventRule2d, CollisionEventRule2dCommand};
 

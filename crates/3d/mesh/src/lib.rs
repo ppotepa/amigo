@@ -11,19 +11,23 @@ use amigo_assets::AssetKey;
 use amigo_capabilities::{DEFAULT_CAPABILITY_VERSION, register_domain_plugin};
 pub use amigo_render_api::{Mesh3d, MeshDrawCommand, MeshGeometry3d, MeshTopologyEdge3d};
 use amigo_runtime::{RuntimePlugin, ServiceRegistry};
-use amigo_scene::{Mesh3dSceneCommand, SceneEntityId, SceneService};
+use amigo_scene::{SceneEntityId, SceneService};
+mod component_metadata;
 mod editor_capability;
 mod geometry_asset;
 pub use geometry_asset::*;
 mod render_extraction;
 mod reset;
 mod runtime_capabilities;
+mod scene;
 mod scene_command;
 mod script_command;
+pub use component_metadata::*;
 pub use editor_capability::*;
 pub use render_extraction::*;
 pub use reset::*;
 pub use runtime_capabilities::*;
+pub use scene::*;
 pub use scene_command::*;
 pub use script_command::*;
 
@@ -197,19 +201,23 @@ impl MeshSceneService {
             .iter()
             .any(|command| command.entity_name == entity_name)
         {
-            return Err(format!("mesh animation entity `{entity_name}` does not exist"));
+            return Err(format!(
+                "mesh animation entity `{entity_name}` does not exist"
+            ));
         }
         let mut states = self
             .animation_states
             .lock()
             .expect("mesh animation mutex should not be poisoned");
-        let state = states.entry(entity_name).or_insert_with(|| MeshAnimationState {
-            clip: clip.clone(),
-            time_seconds: 0.0,
-            speed,
-            looped,
-            sample_fps,
-        });
+        let state = states
+            .entry(entity_name)
+            .or_insert_with(|| MeshAnimationState {
+                clip: clip.clone(),
+                time_seconds: 0.0,
+                speed,
+                looped,
+                sample_fps,
+            });
         if state.clip != clip {
             state.clip = clip;
             state.time_seconds = 0.0;
@@ -247,7 +255,11 @@ impl MeshSceneService {
             let Some(asset) = assets.get(&command.mesh.mesh_asset) else {
                 continue;
             };
-            let Some(clip) = asset.animations().iter().find(|clip| clip.name == state.clip) else {
+            let Some(clip) = asset
+                .animations()
+                .iter()
+                .find(|clip| clip.name == state.clip)
+            else {
                 continue;
             };
             state.time_seconds += delta_seconds * state.speed;
@@ -293,7 +305,7 @@ fn prepare_render_topology(geometry: &mut MeshGeometry3d) {
     geometry.topology_edges.clear();
     geometry.triangle_edges.clear();
     geometry.triangle_edges.reserve(geometry.indices.len() / 3);
-    for (face, triangle) in geometry.indices.chunks_exact(3).enumerate() {
+    for (face, triangle) in geometry.indices.as_chunks::<3>().0.iter().enumerate() {
         let mut face_edges = [0; 3];
         for (slot, (left, right)) in [
             (triangle[0], triangle[1]),
@@ -344,6 +356,9 @@ impl RuntimePlugin for MeshPlugin {
     fn register(&self, registry: &mut ServiceRegistry) -> amigo_core::AmigoResult<()> {
         registry.register(MeshSceneService::default())?;
         amigo_scene::register_scene_reset_handler(registry, MeshSceneResetHandler)?;
+        amigo_scene::register_scene_component_plugin_spec::<crate::Mesh3dSceneComponentSpec>(
+            registry,
+        )?;
         registry.register(MeshDomainInfo {
             crate_name: "amigo-3d-mesh",
             capability: "rendering_3d",
@@ -358,22 +373,26 @@ impl RuntimePlugin for MeshPlugin {
         let plugin_scene_handlers =
             registry.required::<amigo_scene::ScenePluginCommandHandlerRegistry>()?;
         plugin_scene_handlers.register(
-            amigo_scene::MESH_3D_PLUGIN_SCENE_COMMAND_TYPE,
+            crate::MESH_3D_PLUGIN_SCENE_COMMAND_TYPE,
             std::sync::Arc::new(crate::scene_command::Mesh3dSceneCommandHandler),
         );
         plugin_scene_handlers.register(
-            amigo_scene::MESH_ANIMATION_3D_PLUGIN_SCENE_COMMAND_TYPE,
+            crate::MESH_ANIMATION_3D_PLUGIN_SCENE_COMMAND_TYPE,
             std::sync::Arc::new(crate::scene_command::Mesh3dSceneCommandHandler),
         );
-        registry.required::<amigo_runtime::SystemRegistry>()?.register_fn(
-            amigo_runtime::SystemPhase::Update,
-            "mesh_animations",
-            |runtime| {
-                let dt = amigo_session::simulation_delta_seconds(runtime);
-                runtime.required::<MeshSceneService>()?.advance_animations(dt);
-                Ok(())
-            },
-        );
+        registry
+            .required::<amigo_runtime::SystemRegistry>()?
+            .register_fn(
+                amigo_runtime::SystemPhase::Update,
+                "mesh_animations",
+                |runtime| {
+                    let dt = amigo_session::simulation_delta_seconds(runtime);
+                    runtime
+                        .required::<MeshSceneService>()?
+                        .advance_animations(dt);
+                    Ok(())
+                },
+            );
         let script_handlers =
             registry.required::<amigo_scripting_api::RuntimeScriptCommandHandlerRegistry>()?;
         amigo_scripting_api::register_runtime_script_command_handler(
@@ -408,10 +427,11 @@ mod tests {
         Mesh3d, Mesh3dEditorCapability, MeshDrawCommand, MeshGeometry3d, MeshSceneService,
         extract_mesh3d_render_commands, prepare_render_topology, queue_mesh_scene_command,
     };
+    use crate::Mesh3dSceneCommand;
     use amigo_assets::AssetKey;
     use amigo_editor_api::EditorCapability;
     use amigo_math::{Transform3, Vec3};
-    use amigo_scene::{Mesh3dSceneCommand, SceneService};
+    use amigo_scene::SceneService;
 
     #[test]
     fn stores_mesh_draw_commands() {
@@ -501,7 +521,13 @@ mod tests {
             indices: vec![0, 1, 2, 0, 2, 3],
             material_indices: vec![0, 1],
             material_colors: vec![[1.0; 4], [0.5, 0.5, 0.5, 1.0]].into(),
-            reference_positions: vec![[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [1.0, 1.0, 0.0], [0.0, 1.0, 0.0]].into(),
+            reference_positions: vec![
+                [0.0, 0.0, 0.0],
+                [1.0, 0.0, 0.0],
+                [1.0, 1.0, 0.0],
+                [0.0, 1.0, 0.0],
+            ]
+            .into(),
             topology_edges: Vec::new(),
             triangle_edges: Vec::new(),
         };
