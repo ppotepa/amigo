@@ -1,3 +1,8 @@
+use std::collections::BTreeMap;
+
+use amigo_fx::ColorRamp;
+use amigo_math::Curve1d;
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct BehaviorCommand {
     pub source_mod: String,
@@ -185,10 +190,3 @@ pub struct ToggleStateControllerBehavior {
     pub default: bool,
     pub audio: Option<String>,
 }
-
-#[derive(Debug, Default)]
-pub struct BehaviorSceneService {
-    behaviors: Mutex<BTreeMap<String, BehaviorCommand>>,
-    hold_seconds: Mutex<BTreeMap<String, f32>>,
-}
-

@@ -1,3 +1,7 @@
+use amigo_core::AmigoResult;
+
+use super::service::BehaviorSceneService;
+
 pub struct BehaviorSceneResetHandler;
 
 impl amigo_scene::SceneResetHandler for BehaviorSceneResetHandler {

@@ -61,11 +61,10 @@ pub fn tick_behaviors(runtime: &Runtime, delta_seconds: f32) -> AmigoResult<()> 
                 }
             }
             BehaviorKind::CameraFollowModeController(config) => {
-                if actions.pressed(input.as_ref(), &config.action) {
-                    if let Some(camera_follow) = camera_follow.as_ref() {
+                if actions.pressed(input.as_ref(), &config.action)
+                    && let Some(camera_follow) = camera_follow.as_ref() {
                         apply_camera_follow_mode(camera_follow.as_ref(), &config);
                     }
-                }
             }
             BehaviorKind::ProjectileFireController(config) => {
                 if actions.pressed(input.as_ref(), &config.action) {
@@ -90,11 +89,10 @@ pub fn tick_behaviors(runtime: &Runtime, delta_seconds: f32) -> AmigoResult<()> 
                         &config.emitter,
                         config.source.as_deref().unwrap_or(&config.emitter),
                     ) {
-                        if config.cooldown_seconds.is_finite() && config.cooldown_seconds > 0.0 {
-                            if let Some(timers) = timers.as_ref() {
+                        if config.cooldown_seconds.is_finite() && config.cooldown_seconds > 0.0
+                            && let Some(timers) = timers.as_ref() {
                                 let _ = timers.start(cooldown_id, config.cooldown_seconds);
                             }
-                        }
                         if let (Some(audio), Some(clip)) = (audio.as_ref(), config.audio.as_ref()) {
                             audio.push(AudioCommand::PlayOnce {
                                 clip: AudioClipKey::new(clip.clone()),
@@ -116,13 +114,12 @@ pub fn tick_behaviors(runtime: &Runtime, delta_seconds: f32) -> AmigoResult<()> 
                 }
             }
             BehaviorKind::SceneTransitionController(config) => {
-                if actions.pressed(input.as_ref(), &config.action) {
-                    if let Some(scene_commands) = scene_commands.as_ref() {
+                if actions.pressed(input.as_ref(), &config.action)
+                    && let Some(scene_commands) = scene_commands.as_ref() {
                         scene_commands.submit(SceneCommand::SelectScene {
                             scene: SceneKey::new(config.scene),
                         });
                     }
-                }
             }
             BehaviorKind::SceneAutoTransitionController(config) => {
                 if let Some(scene_commands) = scene_commands.as_ref() {
@@ -168,11 +165,10 @@ pub fn tick_behaviors(runtime: &Runtime, delta_seconds: f32) -> AmigoResult<()> 
                         }
                     }
 
-                    if let Some(cycle_action) = config.cycle_action.as_deref() {
-                        if actions.pressed(input.as_ref(), cycle_action) {
+                    if let Some(cycle_action) = config.cycle_action.as_deref()
+                        && actions.pressed(input.as_ref(), cycle_action) {
                             cycle_theme(ui_theme.as_ref());
                         }
-                    }
                 }
             }
         }

@@ -86,12 +86,11 @@ fn fire_projectile_from_behavior(
     if let Some(lifetimes) = lifetimes {
         let _ = lifetimes.reset_lifetime(&projectile_entity);
     }
-    if let Some(physics) = physics {
-        if let Some(mut body_state) = physics.body_state(&projectile_entity) {
+    if let Some(physics) = physics
+        && let Some(mut body_state) = physics.body_state(&projectile_entity) {
             body_state.velocity = launch.velocity;
             let _ = physics.sync_body_state(&projectile_entity, body_state);
         }
-    }
 
     true
 }
@@ -111,17 +110,15 @@ fn behavior_condition_matches(
         return false;
     };
 
-    if let Some(expected) = condition.equals.as_deref() {
-        if value != expected {
+    if let Some(expected) = condition.equals.as_deref()
+        && value != expected {
             return false;
         }
-    }
 
-    if let Some(rejected) = condition.not_equals.as_deref() {
-        if value == rejected {
+    if let Some(rejected) = condition.not_equals.as_deref()
+        && value == rejected {
             return false;
         }
-    }
 
     if condition.is_true && !scene_state.get_bool(&condition.state_key).unwrap_or(false) {
         return false;
@@ -141,26 +138,22 @@ fn behavior_condition_matches(
             return false;
         };
 
-        if let Some(threshold) = condition.greater_than {
-            if numeric_value <= threshold {
+        if let Some(threshold) = condition.greater_than
+            && numeric_value <= threshold {
                 return false;
             }
-        }
-        if let Some(threshold) = condition.greater_or_equal {
-            if numeric_value < threshold {
+        if let Some(threshold) = condition.greater_or_equal
+            && numeric_value < threshold {
                 return false;
             }
-        }
-        if let Some(threshold) = condition.less_than {
-            if numeric_value >= threshold {
+        if let Some(threshold) = condition.less_than
+            && numeric_value >= threshold {
                 return false;
             }
-        }
-        if let Some(threshold) = condition.less_or_equal {
-            if numeric_value > threshold {
+        if let Some(threshold) = condition.less_or_equal
+            && numeric_value > threshold {
                 return false;
             }
-        }
     }
 
     condition.equals.is_some()
