@@ -1,7 +1,5 @@
 mod tests {
-    use amigo_camera_optics_plugin::api::{
-        CameraOpticalCandidateStatus2d, CameraOpticalResponse2d,
-    };
+    use amigo_camera::{CameraOpticalCandidateStatus2d, CameraOpticalResponse2d};
     use amigo_render_api::{
         LightContributionKind2d, LightEmitterKind2d, LightSource2dCommon,
         LightSource2dCommonParams, RenderContribution2d, VisualSourceKind2d, VisualSourceOrigin2d,

@@ -115,7 +115,7 @@ fn is_produced(
 pub(super) fn build_camera_capture_input(
     runtime: &Runtime,
     packet: &WgpuRenderFramePacket,
-    camera_optical_candidates: &[amigo_camera_optics_plugin::api::CameraOpticalCandidate2d],
+    camera_optical_candidates: &[amigo_camera::CameraOpticalCandidate2d],
     depth_space: amigo_2d_spatial::DepthSpace2d,
     camera_motion: amigo_camera_core_plugin::api::CameraDepthMotion2d,
 ) -> amigo_render_api::CameraCaptureInput2d {
@@ -214,7 +214,7 @@ pub(super) fn build_camera_capture_input(
 
 fn targets_scene_highlight_buffer(
     runtime: &Runtime,
-    camera_optical_candidates: &[amigo_camera_optics_plugin::api::CameraOpticalCandidate2d],
+    camera_optical_candidates: &[amigo_camera::CameraOpticalCandidate2d],
 ) -> bool {
     amigo_camera_optics_plugin::render::targets_scene_highlight_buffer(
         has_visual_map(
@@ -227,7 +227,7 @@ fn targets_scene_highlight_buffer(
 
 fn targets_scene_emissive_buffer(
     runtime: &Runtime,
-    camera_optical_candidates: &[amigo_camera_optics_plugin::api::CameraOpticalCandidate2d],
+    camera_optical_candidates: &[amigo_camera::CameraOpticalCandidate2d],
 ) -> bool {
     amigo_camera_optics_plugin::render::targets_scene_emissive_buffer(
         has_visual_map(runtime, amigo_render_api::VisualSourceKind2d::SceneEmissive),

@@ -351,7 +351,6 @@ version = "0.1.0"
 dependencies = [
  "amigo-2d-spatial",
  "amigo-camera",
- "amigo-camera-optics-plugin",
  "amigo-capabilities",
  "amigo-core",
  "amigo-math",
@@ -772,7 +771,7 @@ name = "amigo-light-2d-plugin"
 version = "0.1.0"
 dependencies = [
  "amigo-assets",
- "amigo-camera-optics-plugin",
+ "amigo-camera",
  "amigo-capabilities",
  "amigo-console-api",
  "amigo-core",
@@ -794,7 +793,7 @@ dependencies = [
 name = "amigo-light-groups-2d-plugin"
 version = "0.1.0"
 dependencies = [
- "amigo-camera-optics-plugin",
+ "amigo-camera",
  "amigo-plugin-api",
 ]
 
@@ -809,7 +808,7 @@ dependencies = [
 name = "amigo-material-2d-plugin"
 version = "0.1.0"
 dependencies = [
- "amigo-camera-optics-plugin",
+ "amigo-camera",
  "amigo-material-api",
  "amigo-plugin-api",
  "serde",
@@ -930,7 +929,7 @@ dependencies = [
 name = "amigo-particles-2d-plugin"
 version = "0.1.0"
 dependencies = [
- "amigo-camera-optics-plugin",
+ "amigo-camera",
  "amigo-capabilities",
  "amigo-console-api",
  "amigo-core",
@@ -1120,6 +1119,7 @@ dependencies = [
  "amigo-audio-output",
  "amigo-beacon-light-2d-plugin",
  "amigo-behavior",
+ "amigo-camera",
  "amigo-camera-core-plugin",
  "amigo-camera-optics-plugin",
  "amigo-capabilities",
@@ -1341,7 +1341,6 @@ version = "0.1.0"
 dependencies = [
  "amigo-assets",
  "amigo-camera",
- "amigo-camera-optics-plugin",
  "amigo-capabilities",
  "amigo-composite-plugin",
  "amigo-core",

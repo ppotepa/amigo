@@ -2,7 +2,7 @@ use super::model::{
     VectorShape2d, VectorShape2dDrawCommand, VectorShapeKind2d, VectorStyle2d, VectorViewportFit2d,
 };
 use super::service::VectorSceneService;
-use amigo_camera_optics_plugin::api::CameraOpticalResponse2d;
+use amigo_camera::CameraOpticalResponse2d;
 use amigo_material_2d_plugin::{
     Material2d, Material2dLighting, Material2dOptical, Material2dOpticalMode,
 };

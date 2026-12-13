@@ -5,7 +5,7 @@ use amigo_2d_composition::{
     LightRoute2dSceneService, RenderLayer2dCommand, RenderLayer2dSceneService,
 };
 use amigo_assets::AssetCatalog;
-use amigo_camera_optics_plugin::api::CameraOpticalCandidate2d;
+use amigo_camera::CameraOpticalCandidate2d;
 use amigo_composite_plugin::PostFx2dService;
 use amigo_core::{AmigoError, AmigoResult};
 use amigo_particles_2d_plugin::Particle2dSceneService;

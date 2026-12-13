@@ -1,8 +1,8 @@
-use amigo_camera_core_plugin::api::CameraDepthMotion2d;
-use amigo_camera_optics_plugin::api::{
+use amigo_camera::{
     CameraOpticalCandidate2d, CameraOpticalCandidateStatus2d, CameraOpticalCoverage2d,
     CameraOpticalResponse2d,
 };
+use amigo_camera_core_plugin::api::CameraDepthMotion2d;
 use amigo_render_wgpu::WgpuRenderFramePacket;
 use amigo_runtime::RuntimeBuilder;
 

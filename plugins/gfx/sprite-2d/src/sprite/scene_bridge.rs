@@ -1,7 +1,7 @@
 use super::model::{Sprite, SpriteAnimationOverride, SpriteDrawCommand, SpriteSheet};
 use super::service::SpriteSceneService;
 use amigo_assets::{AssetCatalog, PreparedAsset, PreparedAssetKind};
-use amigo_camera_optics_plugin::api::CameraOpticalResponse2d;
+use amigo_camera::CameraOpticalResponse2d;
 use amigo_material_2d_plugin::{
     Material2d, Material2dLighting, Material2dOptical, Material2dOpticalMode,
 };

@@ -5,7 +5,7 @@ use amigo_material_api::{Material2dOpticalModeSceneCommand, Material2dSceneComma
 use std::sync::Mutex;
 
 use amigo_assets::AssetKey;
-use amigo_camera_optics_plugin::api::CameraOpticalResponse2d;
+use amigo_camera::CameraOpticalResponse2d;
 use amigo_capabilities::{register_domain_plugin, DEFAULT_CAPABILITY_VERSION};
 use amigo_composite_plugin::PostFxHost2dId;
 use amigo_material_2d_plugin::{
