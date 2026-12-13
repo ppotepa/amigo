@@ -300,17 +300,17 @@ pub(crate) fn emergency_overlay_lines(
     runtime: &Runtime,
 ) -> Vec<amigo_render_wgpu::WgpuEmergencyOverlayLine> {
     runtime
-        .resolve::<amigo_devtools::EmergencyNoticeService>()
+        .resolve::<amigo_overlay_api::EmergencyNoticeService>()
         .map(|service| {
             service
                 .snapshot()
                 .into_iter()
                 .map(|notice| amigo_render_wgpu::WgpuEmergencyOverlayLine {
                     level: match notice.level {
-                        amigo_devtools::EmergencyNoticeLevel::Warning => {
+                        amigo_overlay_api::EmergencyNoticeLevel::Warning => {
                             amigo_render_wgpu::WgpuEmergencyOverlayLevel::Warning
                         }
-                        amigo_devtools::EmergencyNoticeLevel::Error => {
+                        amigo_overlay_api::EmergencyNoticeLevel::Error => {
                             amigo_render_wgpu::WgpuEmergencyOverlayLevel::Error
                         }
                     },

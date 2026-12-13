@@ -12,7 +12,6 @@ full = ["npr", "playground"]
 npr = [
     "amigo-runtime-bundles/npr",
     "dep:amigo-render-npr",
-    "dep:amigo-npr-playground-plugin",
 ]
 playground = ["amigo-runtime-bundles/playground", "dep:amigo-playground-api"]
 
@@ -46,9 +45,9 @@ amigo-state.workspace = true
 amigo-window-api.workspace = true
 serde_yaml.workspace = true
 amigo-playground-api = { workspace = true, optional = true }
-amigo-npr-playground-plugin = { workspace = true, optional = true }
 
 [dev-dependencies]
+amigo-npr-playground-plugin.workspace = true
 amigo-camera.workspace = true
 amigo-panels.workspace = true
 image.workspace = true

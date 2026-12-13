@@ -9,4 +9,5 @@ authors.workspace = true
 [dependencies]
 amigo-assets.workspace = true
 amigo-math.workspace = true
+amigo-scripting-api.workspace = true
 amigo-ui-layout.workspace = true
