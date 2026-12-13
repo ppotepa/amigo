@@ -1,19 +1,12 @@
 use crate::{
-    ComponentMetadataProvider, ComponentRegistry, ComponentTypeDescriptor,
-    behavior_descriptor, bounds_2d_descriptor, camera_3d_descriptor,
-    camera_follow_2d_descriptor, entity_pool_descriptor,
-    event_pipeline_descriptor, freeflight_motion_2d_descriptor, input_action_map_descriptor,
-    lifetime_descriptor, light_3d_descriptor,
-    lightmap_2d_source_descriptor,
-    motion_controller_2d_descriptor, parallax_2d_descriptor, projectile_emitter_2d_descriptor,
-    script_component_descriptor, tile_map_marker_2d_descriptor, velocity_2d_descriptor,
+    ComponentMetadataProvider, ComponentRegistry, ComponentTypeDescriptor, camera_3d_descriptor,
+    entity_pool_descriptor, lifetime_descriptor, light_3d_descriptor,
+    tile_map_marker_2d_descriptor,
 };
 
 pub struct EngineRender3dMetadataProvider;
 pub struct EngineRender2dMetadataProvider;
 pub struct EngineGameplayMetadataProvider;
-pub struct EngineUiInputMetadataProvider;
-pub struct EngineMotionCameraMetadataProvider;
 
 impl ComponentMetadataProvider for EngineRender3dMetadataProvider {
     fn provider_id(&self) -> &'static str {
@@ -35,10 +28,7 @@ impl ComponentMetadataProvider for EngineRender2dMetadataProvider {
 
     fn register_component_metadata(&self, registry: &mut ComponentRegistry) {
         registry.extend([
-            lightmap_2d_source_descriptor(),
             tile_map_marker_2d_descriptor(),
-            parallax_2d_descriptor(),
-            bounds_2d_descriptor(),
         ]);
     }
 }
@@ -50,39 +40,8 @@ impl ComponentMetadataProvider for EngineGameplayMetadataProvider {
 
     fn register_component_metadata(&self, registry: &mut ComponentRegistry) {
         registry.extend([
-            script_component_descriptor(),
-            behavior_descriptor(),
-            event_pipeline_descriptor(),
             lifetime_descriptor(),
-            projectile_emitter_2d_descriptor(),
             entity_pool_descriptor(),
-        ]);
-    }
-}
-
-impl ComponentMetadataProvider for EngineUiInputMetadataProvider {
-    fn provider_id(&self) -> &'static str {
-        "amigo.engine.metadata.ui-input"
-    }
-
-    fn register_component_metadata(&self, registry: &mut ComponentRegistry) {
-        registry.extend([
-            input_action_map_descriptor(),
-        ]);
-    }
-}
-
-impl ComponentMetadataProvider for EngineMotionCameraMetadataProvider {
-    fn provider_id(&self) -> &'static str {
-        "amigo.engine.metadata.motion-camera"
-    }
-
-    fn register_component_metadata(&self, registry: &mut ComponentRegistry) {
-        registry.extend([
-            velocity_2d_descriptor(),
-            camera_follow_2d_descriptor(),
-            freeflight_motion_2d_descriptor(),
-            motion_controller_2d_descriptor(),
         ]);
     }
 }
@@ -95,8 +54,6 @@ pub fn engine_owned_component_registry() -> ComponentRegistry {
     EngineRender3dMetadataProvider.register_component_metadata(&mut registry);
     EngineRender2dMetadataProvider.register_component_metadata(&mut registry);
     EngineGameplayMetadataProvider.register_component_metadata(&mut registry);
-    EngineUiInputMetadataProvider.register_component_metadata(&mut registry);
-    EngineMotionCameraMetadataProvider.register_component_metadata(&mut registry);
     registry
 }
 

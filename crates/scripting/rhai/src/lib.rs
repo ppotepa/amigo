@@ -2,6 +2,7 @@
 //! It binds engine services into script APIs, owns source loading, and drives lifecycle callbacks.
 
 mod bindings;
+mod component_metadata;
 mod handles;
 mod package;
 mod plugin_bindings;
@@ -39,6 +40,7 @@ use bindings::{ScriptTimeState, WorldApi, register_world_api};
 use package::PackageModuleResolver;
 use rhai::CallFnOptions;
 
+pub use component_metadata::*;
 pub use plugin_bindings::*;
 pub use runtime_capabilities::*;
 pub use sandbox::RhaiSandboxLimits;

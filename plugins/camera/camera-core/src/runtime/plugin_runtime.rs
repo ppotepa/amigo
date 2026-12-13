@@ -33,6 +33,7 @@ impl RuntimePlugin for CameraPlugin {
         amigo_scene::register_scene_component_plugin_spec::<
             crate::scene::Camera2dSceneComponentSpec,
         >(registry)?;
+        amigo_scene::register_component_metadata_provider(registry, crate::CameraMotion2dComponentMetadataProvider)?;
 
         if let (Some(control), Some(cameras), Some(assets)) = (
             registry.resolve::<RuntimeControlService>(),

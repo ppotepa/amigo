@@ -48,6 +48,7 @@ impl RuntimePlugin for RhaiScriptingPlugin {
             registry.register(ScriptTraceService::default())?;
         }
         amigo_scene::register_scene_reset_handler(registry, RhaiScriptingSceneResetHandler)?;
+        amigo_scene::register_component_metadata_provider(registry, crate::ScriptComponentMetadataProvider)?;
         if !registry.has::<InspectRequestService>() {
             registry.register(InspectRequestService::default())?;
         }

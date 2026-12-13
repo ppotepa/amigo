@@ -1,6 +1,7 @@
 //! Input action mapping layer built on top of raw input state.
 //! It resolves named actions and axes so gameplay code does not depend on platform key codes directly.
 
+mod component_metadata;
 mod runtime_capabilities;
 mod scene_command;
 
@@ -11,6 +12,7 @@ use amigo_core::AmigoResult;
 use amigo_input_api::{InputState, KeyCode};
 use amigo_runtime::{RuntimePlugin, ServiceRegistry};
 
+pub use component_metadata::*;
 pub use runtime_capabilities::*;
 pub use scene_command::*;
 
@@ -234,6 +236,7 @@ impl RuntimePlugin for InputActionPlugin {
 
     fn register(&self, registry: &mut ServiceRegistry) -> AmigoResult<()> {
         registry.register(InputActionService::default())?;
+        amigo_scene::register_component_metadata_provider(registry, crate::InputActionMapComponentMetadataProvider)?;
         let plugin_scene_handlers =
             registry.required::<amigo_scene::ScenePluginCommandHandlerRegistry>()?;
         plugin_scene_handlers.register(

@@ -4,7 +4,7 @@ use std::path::Path;
 use amigo_runtime::Runtime;
 use amigo_scene::{
     ComponentRegistry, EditorPropertyValueKind, SceneComponentDocument, SceneDocument,
-    SceneEntityDocument, component_registry_for_runtime, default_component_registry,
+    SceneEntityDocument, component_registry_for_runtime,
 };
 
 use crate::{ControlRange, ControlValueType, path::sanitize_console_segment};
@@ -48,14 +48,6 @@ impl RuntimeControlSceneMetadata {
     pub fn is_known_component(&self, component: &str) -> bool {
         self.known_components.contains(component)
     }
-}
-
-pub fn build_scene_metadata(
-    document: &SceneDocument,
-    relative_document_path: &Path,
-) -> RuntimeControlSceneMetadata {
-    let registry = default_component_registry();
-    build_scene_metadata_with_registry(document, relative_document_path, &registry)
 }
 
 pub fn build_scene_metadata_for_runtime(

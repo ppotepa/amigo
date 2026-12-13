@@ -1,6 +1,7 @@
 //! Queued event routing for cross-system gameplay communication.
 //! It collects named events and exposes dispatch state to runtime systems and scripts.
 
+mod component_metadata;
 mod reset;
 mod runtime_capabilities;
 mod scene_command;
@@ -10,6 +11,7 @@ use std::sync::{Arc, Mutex};
 use amigo_core::AmigoResult;
 use amigo_runtime::{RuntimePlugin, ServiceRegistry};
 
+pub use component_metadata::*;
 pub use reset::*;
 pub use runtime_capabilities::*;
 pub use scene_command::*;
@@ -87,6 +89,7 @@ impl RuntimePlugin for EventPipelinePlugin {
     fn register(&self, registry: &mut ServiceRegistry) -> AmigoResult<()> {
         registry.register(EventPipelineService::default())?;
         amigo_scene::register_scene_reset_handler(registry, EventPipelineSceneResetHandler)?;
+        amigo_scene::register_component_metadata_provider(registry, crate::EventPipelineComponentMetadataProvider)?;
         let plugin_scene_handlers =
             registry.required::<amigo_scene::ScenePluginCommandHandlerRegistry>()?;
         plugin_scene_handlers.register(

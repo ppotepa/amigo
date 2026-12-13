@@ -8,6 +8,7 @@ impl RuntimePlugin for BehaviorPlugin {
     fn register(&self, registry: &mut ServiceRegistry) -> AmigoResult<()> {
         registry.register(BehaviorSceneService::default())?;
         amigo_scene::register_scene_reset_handler(registry, BehaviorSceneResetHandler)?;
+        amigo_scene::register_component_metadata_provider(registry, crate::BehaviorComponentMetadataProvider)?;
         let scene_handlers =
             registry.required::<amigo_scene::RuntimeSceneCommandHandlerRegistry>()?;
         amigo_scene::register_runtime_scene_command_handler(
