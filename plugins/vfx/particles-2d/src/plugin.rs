@@ -34,6 +34,10 @@ impl RuntimePlugin for Particle2dPlugin {
             crate::scene::ParticleEmitter2dSceneComponentSpec,
         >(registry)?;
         registry.register(ParticlePreset2dService::default())?;
+        amigo_scripting_rhai_api::register_rhai_domain_bindings(
+            registry,
+            crate::scripting::rhai_api::ParticlesRhaiBindings,
+        )?;
         if let Some(render_extractors) =
             registry.resolve::<amigo_render_api::RuntimeRenderExtractorIdRegistry>()
         {

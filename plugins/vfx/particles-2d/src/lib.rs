@@ -16,6 +16,7 @@ mod runtime_capabilities;
 pub mod scene;
 mod scene_bridge;
 mod scene_command;
+pub mod scripting;
 mod service;
 mod systems;
 

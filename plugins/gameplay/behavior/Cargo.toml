@@ -23,3 +23,8 @@ amigo-session.workspace = true
 amigo-scripting-api.workspace = true
 amigo-state.workspace = true
 amigo-ui.workspace = true
+amigo-scripting-rhai-api.workspace = true
+rhai.workspace = true
+
+[dev-dependencies]
+amigo-light-2d-plugin.workspace = true

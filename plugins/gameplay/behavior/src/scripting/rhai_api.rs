@@ -2,8 +2,34 @@ use std::sync::Arc;
 
 use amigo_input_actions::InputActionService;
 use amigo_input_api::InputState;
-use amigo_particles_2d_plugin::Particle2dSceneService;
+use amigo_runtime::ServiceRegistry;
+use amigo_scripting_rhai_api::RhaiDomainBindings;
 use amigo_shutter_motion_plugin::{FreeflightMotionIntent2d, Motion2dSceneService};
+use rhai::Dynamic;
+
+use amigo_particles_2d_plugin::Particle2dSceneService;
+
+/// Installs `world.arcade`, which composes shutter-motion and particle emitters.
+pub struct ArcadeRhaiBindings;
+
+impl RhaiDomainBindings for ArcadeRhaiBindings {
+    fn namespace(&self) -> &'static str {
+        "arcade"
+    }
+
+    fn register_api(&self, engine: &mut rhai::Engine) {
+        register_api(engine);
+    }
+
+    fn world_value(&self, services: &ServiceRegistry) -> Option<Dynamic> {
+        Some(Dynamic::from(ArcadeApi {
+            actions: services.resolve::<InputActionService>(),
+            input_state: services.resolve::<InputState>(),
+            motion: services.resolve::<Motion2dSceneService>(),
+            particles: services.resolve::<Particle2dSceneService>(),
+        }))
+    }
+}
 
 #[derive(Clone)]
 pub struct ArcadeApi {

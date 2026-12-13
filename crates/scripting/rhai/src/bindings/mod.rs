@@ -1,7 +1,6 @@
 //! Rhai world bindings exposed by the scripting backend.
 
 pub(crate) mod actions;
-pub(crate) mod arcade;
 pub(crate) mod assets;
 pub(crate) mod audio;
 pub(crate) mod beacon2d;
@@ -20,7 +19,6 @@ pub(crate) mod material3d;
 pub(crate) mod mesh3d;
 pub(crate) mod mod_api;
 pub(crate) mod panels;
-pub(crate) mod particles;
 pub(crate) mod physics;
 pub(crate) mod physics3d;
 pub(crate) mod pools;

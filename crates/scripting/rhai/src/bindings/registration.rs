@@ -8,7 +8,6 @@ pub(crate) fn default_domain_namespaces() -> Vec<String> {
         "postfx",
         "pools",
         "mod",
-        "particles",
         "layered_image2d",
         "beacon2d",
         "light2d",
@@ -37,7 +36,6 @@ pub(crate) fn register_all(
     super::entities::register_api(engine);
     super::input::register_api(engine);
     super::actions::register_api(engine);
-    super::arcade::register_api(engine);
     super::random::register_api(engine);
     super::time::register_api(engine);
     super::timers::register_api(engine);

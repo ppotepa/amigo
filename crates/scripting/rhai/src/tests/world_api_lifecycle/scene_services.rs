@@ -87,9 +87,6 @@ fn script_can_write_trace_entries() {
         None,
         None,
         None,
-        None,
-        None,
-        None,
         Some(trace.clone()),
     );
 

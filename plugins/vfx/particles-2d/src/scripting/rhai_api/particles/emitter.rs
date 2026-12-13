@@ -1,5 +1,5 @@
+use crate::ParticleVelocityMode2d;
 use amigo_math::ColorRgba;
-use amigo_particles_2d_plugin::ParticleVelocityMode2d;
 
 use super::ParticlesApi;
 
@@ -162,10 +162,10 @@ impl ParticlesApi {
 
     pub fn set_align(&mut self, entity_name: &str, align: &str) -> bool {
         let align = match align {
-            "none" => amigo_particles_2d_plugin::ParticleAlignMode2d::None,
-            "emitter" => amigo_particles_2d_plugin::ParticleAlignMode2d::Emitter,
-            "random" => amigo_particles_2d_plugin::ParticleAlignMode2d::Random,
-            _ => amigo_particles_2d_plugin::ParticleAlignMode2d::Velocity,
+            "none" => crate::ParticleAlignMode2d::None,
+            "emitter" => crate::ParticleAlignMode2d::Emitter,
+            "random" => crate::ParticleAlignMode2d::Random,
+            _ => crate::ParticleAlignMode2d::Velocity,
         };
         self.particles
             .as_ref()
@@ -175,10 +175,10 @@ impl ParticlesApi {
 
     pub fn set_blend_mode(&mut self, entity_name: &str, blend_mode: &str) -> bool {
         let blend_mode = match blend_mode {
-            "additive" => amigo_particles_2d_plugin::ParticleBlendMode2d::Additive,
-            "multiply" => amigo_particles_2d_plugin::ParticleBlendMode2d::Multiply,
-            "screen" => amigo_particles_2d_plugin::ParticleBlendMode2d::Screen,
-            _ => amigo_particles_2d_plugin::ParticleBlendMode2d::Alpha,
+            "additive" => crate::ParticleBlendMode2d::Additive,
+            "multiply" => crate::ParticleBlendMode2d::Multiply,
+            "screen" => crate::ParticleBlendMode2d::Screen,
+            _ => crate::ParticleBlendMode2d::Alpha,
         };
         self.particles
             .as_ref()
@@ -190,10 +190,7 @@ impl ParticlesApi {
         self.particles
             .as_ref()
             .map(|particles| {
-                particles.set_spawn_area(
-                    entity_name,
-                    amigo_particles_2d_plugin::ParticleSpawnArea2d::Point,
-                )
+                particles.set_spawn_area(entity_name, crate::ParticleSpawnArea2d::Point)
             })
             .unwrap_or(false)
     }
@@ -209,7 +206,7 @@ impl ParticlesApi {
             .map(|particles| {
                 particles.set_spawn_area(
                     entity_name,
-                    amigo_particles_2d_plugin::ParticleSpawnArea2d::Rect {
+                    crate::ParticleSpawnArea2d::Rect {
                         size: amigo_math::Vec2::new(
                             (width as f32).max(0.0),
                             (height as f32).max(0.0),
@@ -226,7 +223,7 @@ impl ParticlesApi {
             .map(|particles| {
                 particles.set_spawn_area(
                     entity_name,
-                    amigo_particles_2d_plugin::ParticleSpawnArea2d::Circle {
+                    crate::ParticleSpawnArea2d::Circle {
                         radius: (radius as f32).max(0.0),
                     },
                 )
@@ -240,7 +237,7 @@ impl ParticlesApi {
             .map(|particles| {
                 particles.set_spawn_area(
                     entity_name,
-                    amigo_particles_2d_plugin::ParticleSpawnArea2d::Line {
+                    crate::ParticleSpawnArea2d::Line {
                         length: (length as f32).max(0.0),
                     },
                 )
@@ -259,7 +256,7 @@ impl ParticlesApi {
             .map(|particles| {
                 particles.set_spawn_area(
                     entity_name,
-                    amigo_particles_2d_plugin::ParticleSpawnArea2d::Ring {
+                    crate::ParticleSpawnArea2d::Ring {
                         inner_radius: (inner_radius as f32).max(0.0),
                         outer_radius: (outer_radius as f32).max(0.0),
                     },
@@ -274,7 +271,7 @@ impl ParticlesApi {
             .map(|particles| {
                 particles.set_shape(
                     entity_name,
-                    amigo_particles_2d_plugin::ParticleShape2d::Circle {
+                    crate::ParticleShape2d::Circle {
                         segments: (segments as u32).max(3),
                     },
                 )
@@ -288,7 +285,7 @@ impl ParticlesApi {
             .map(|particles| {
                 particles.set_shape(
                     entity_name,
-                    amigo_particles_2d_plugin::ParticleShape2d::Line {
+                    crate::ParticleShape2d::Line {
                         length: (length as f32).max(0.0),
                     },
                 )
@@ -299,12 +296,7 @@ impl ParticlesApi {
     pub fn set_shape_quad(&mut self, entity_name: &str) -> bool {
         self.particles
             .as_ref()
-            .map(|particles| {
-                particles.set_shape(
-                    entity_name,
-                    amigo_particles_2d_plugin::ParticleShape2d::Quad,
-                )
-            })
+            .map(|particles| particles.set_shape(entity_name, crate::ParticleShape2d::Quad))
             .unwrap_or(false)
     }
 
@@ -321,20 +313,16 @@ impl ParticlesApi {
                 particles.set_shape_choices(
                     entity_name,
                     vec![
-                        amigo_particles_2d_plugin::WeightedParticleShape2d {
-                            shape: amigo_particles_2d_plugin::ParticleShape2d::Circle {
-                                segments: 8,
-                            },
+                        crate::WeightedParticleShape2d {
+                            shape: crate::ParticleShape2d::Circle { segments: 8 },
                             weight: circle_weight as f32,
                         },
-                        amigo_particles_2d_plugin::WeightedParticleShape2d {
-                            shape: amigo_particles_2d_plugin::ParticleShape2d::Line {
-                                length: 14.0,
-                            },
+                        crate::WeightedParticleShape2d {
+                            shape: crate::ParticleShape2d::Line { length: 14.0 },
                             weight: line_weight as f32,
                         },
-                        amigo_particles_2d_plugin::WeightedParticleShape2d {
-                            shape: amigo_particles_2d_plugin::ParticleShape2d::Quad,
+                        crate::WeightedParticleShape2d {
+                            shape: crate::ParticleShape2d::Quad,
                             weight: quad_weight as f32,
                         },
                     ],

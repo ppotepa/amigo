@@ -13,7 +13,6 @@ impl RhaiScriptRuntime {
         Self::new_with_motion(
             scene,
             None,
-            None,
             asset_catalog,
             input_state,
             launch_selection,
@@ -27,7 +26,6 @@ impl RhaiScriptRuntime {
 
     pub fn new_with_motion(
         scene: Option<Arc<SceneService>>,
-        motion_scene: Option<Arc<Motion2dSceneService>>,
         physics_scene: Option<Arc<Physics2dSceneService>>,
         asset_catalog: Option<Arc<AssetCatalog>>,
         input_state: Option<Arc<InputState>>,
@@ -40,7 +38,6 @@ impl RhaiScriptRuntime {
     ) -> Self {
         Self::new_with_motion_and_vector(
             scene,
-            motion_scene,
             physics_scene,
             asset_catalog,
             input_state,
@@ -56,7 +53,6 @@ impl RhaiScriptRuntime {
     #[allow(clippy::too_many_arguments)]
     pub fn new_with_motion_and_vector(
         scene: Option<Arc<SceneService>>,
-        motion_scene: Option<Arc<Motion2dSceneService>>,
         physics_scene: Option<Arc<Physics2dSceneService>>,
         asset_catalog: Option<Arc<AssetCatalog>>,
         input_state: Option<Arc<InputState>>,
@@ -69,8 +65,6 @@ impl RhaiScriptRuntime {
     ) -> Self {
         Self::new_with_services(
             scene,
-            motion_scene,
-            None,
             physics_scene,
             None,
             None,
@@ -91,8 +85,6 @@ impl RhaiScriptRuntime {
     #[allow(clippy::too_many_arguments)]
     fn new_with_services(
         scene: Option<Arc<SceneService>>,
-        motion_scene: Option<Arc<Motion2dSceneService>>,
-        particle_scene: Option<Arc<Particle2dSceneService>>,
         physics_scene: Option<Arc<Physics2dSceneService>>,
         pool_scene: Option<Arc<EntityPoolSceneService>>,
         lifetime_scene: Option<Arc<LifetimeSceneService>>,
@@ -110,8 +102,6 @@ impl RhaiScriptRuntime {
     ) -> Self {
         Self::new_with_services_and_ui_theme(
             scene,
-            motion_scene,
-            particle_scene,
             physics_scene,
             pool_scene,
             lifetime_scene,
@@ -133,8 +123,6 @@ impl RhaiScriptRuntime {
     #[allow(clippy::too_many_arguments)]
     fn new_with_services_and_ui_theme(
         scene: Option<Arc<SceneService>>,
-        motion_scene: Option<Arc<Motion2dSceneService>>,
-        particle_scene: Option<Arc<Particle2dSceneService>>,
         physics_scene: Option<Arc<Physics2dSceneService>>,
         pool_scene: Option<Arc<EntityPoolSceneService>>,
         lifetime_scene: Option<Arc<LifetimeSceneService>>,
@@ -153,9 +141,6 @@ impl RhaiScriptRuntime {
     ) -> Self {
         Self::new_with_services_and_ui_theme_and_particle_presets_with_post_fx(
             scene,
-            motion_scene,
-            particle_scene,
-            None,
             physics_scene,
             None,
             None,
@@ -187,9 +172,6 @@ impl RhaiScriptRuntime {
     #[allow(clippy::too_many_arguments)]
     fn new_with_services_and_ui_theme_and_particle_presets(
         scene: Option<Arc<SceneService>>,
-        motion_scene: Option<Arc<Motion2dSceneService>>,
-        particle_scene: Option<Arc<Particle2dSceneService>>,
-        particle_preset_scene: Option<Arc<ParticlePreset2dService>>,
         physics_scene: Option<Arc<Physics2dSceneService>>,
         pool_scene: Option<Arc<EntityPoolSceneService>>,
         lifetime_scene: Option<Arc<LifetimeSceneService>>,
@@ -210,9 +192,6 @@ impl RhaiScriptRuntime {
     ) -> Self {
         Self::new_with_services_and_ui_theme_and_particle_presets_with_post_fx(
             scene,
-            motion_scene,
-            particle_scene,
-            particle_preset_scene,
             physics_scene,
             None,
             None,
@@ -243,9 +222,6 @@ impl RhaiScriptRuntime {
     #[allow(clippy::too_many_arguments)]
     fn new_with_services_and_ui_theme_and_particle_presets_with_post_fx(
         scene: Option<Arc<SceneService>>,
-        motion_scene: Option<Arc<Motion2dSceneService>>,
-        particle_scene: Option<Arc<Particle2dSceneService>>,
-        particle_preset_scene: Option<Arc<ParticlePreset2dService>>,
         physics_scene: Option<Arc<Physics2dSceneService>>,
         post_fx: Option<Arc<PostFx2dService>>,
         camera_service: Option<Arc<CameraService>>,
@@ -284,9 +260,6 @@ impl RhaiScriptRuntime {
         let timer_service = timer_service.unwrap_or_else(|| Arc::new(SceneTimerService::default()));
         let world = WorldApi::new(
             scene.clone(),
-            motion_scene.clone(),
-            particle_scene.clone(),
-            particle_preset_scene.clone(),
             physics_scene.clone(),
             post_fx.clone(),
             camera_service.clone(),

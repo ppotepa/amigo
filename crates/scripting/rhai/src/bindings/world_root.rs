@@ -10,17 +10,14 @@ use amigo_editor_api::{InspectRequest, InspectRequestService};
 use amigo_input_actions::InputActionService;
 use amigo_input_api::InputState;
 use amigo_modding::ModCatalog;
-use amigo_particles_2d_plugin::{Particle2dSceneService, ParticlePreset2dService};
 use amigo_scene::{EntityPoolSceneService, LifetimeSceneService, SceneService};
 use amigo_scripting_api::{
     DevConsoleQueue, ScriptCommandQueue, ScriptEventQueue, ScriptTraceService,
 };
-use amigo_shutter_motion_plugin::Motion2dSceneService;
 use amigo_state::{SceneStateService, SceneTimerService, SessionStateService};
 use amigo_ui::UiThemeService;
 
 use crate::bindings::actions::ActionsApi;
-use crate::bindings::arcade::ArcadeApi;
 use crate::bindings::assets::AssetsApi;
 use crate::bindings::audio::AudioApi;
 use crate::bindings::beacon2d::Beacon2dApi;
@@ -33,7 +30,6 @@ use crate::bindings::light2d::Light2dApi;
 use crate::bindings::material3d::Material3dApi;
 use crate::bindings::mesh3d::Mesh3dApi;
 use crate::bindings::mod_api::ModApi;
-use crate::bindings::particles::ParticlesApi;
 use crate::bindings::physics::PhysicsApi;
 use crate::bindings::physics3d::Physics3dApi;
 use crate::bindings::pools::PoolsApi;
@@ -61,7 +57,6 @@ pub struct WorldApi {
     render2d: Render2dApi,
     light2d: Light2dApi,
     actions: ActionsApi,
-    arcade: ArcadeApi,
     camera: CameraApi,
     physics: PhysicsApi,
     physics3d: Physics3dApi,
@@ -72,7 +67,6 @@ pub struct WorldApi {
     assets: AssetsApi,
     audio: AudioApi,
     mod_api: ModApi,
-    particles: ParticlesApi,
     state: StateApi,
     session: SessionApi,
     text2d: Text2dApi,
@@ -92,9 +86,6 @@ impl WorldApi {
     #[allow(clippy::too_many_arguments)]
     pub fn new(
         scene: Option<Arc<SceneService>>,
-        motion_scene: Option<Arc<Motion2dSceneService>>,
-        particle_scene: Option<Arc<Particle2dSceneService>>,
-        particle_preset_scene: Option<Arc<ParticlePreset2dService>>,
         physics_scene: Option<Arc<Physics2dSceneService>>,
         post_fx: Option<Arc<PostFx2dService>>,
         camera_service: Option<Arc<CameraService>>,
@@ -147,12 +138,6 @@ impl WorldApi {
                 actions: input_actions.clone(),
                 input_state: input_state.clone(),
             },
-            arcade: ArcadeApi {
-                actions: input_actions,
-                input_state: input_state.clone(),
-                motion: motion_scene.clone(),
-                particles: particle_scene.clone(),
-            },
             camera: CameraApi {
                 camera_service,
                 focus_targets_2d,
@@ -186,10 +171,6 @@ impl WorldApi {
             mod_api: ModApi {
                 launch_selection: launch_selection.clone(),
                 mod_catalog,
-            },
-            particles: ParticlesApi {
-                particles: particle_scene,
-                presets: particle_preset_scene,
             },
             state: StateApi {
                 state: state_service,
@@ -269,10 +250,6 @@ impl WorldApi {
         self.actions.clone()
     }
 
-    pub fn arcade(&mut self) -> ArcadeApi {
-        self.arcade.clone()
-    }
-
     pub fn camera(&mut self) -> CameraApi {
         self.camera.clone()
     }
@@ -311,10 +288,6 @@ impl WorldApi {
 
     pub fn game_mod(&mut self) -> ModApi {
         self.mod_api.clone()
-    }
-
-    pub fn particles(&mut self) -> ParticlesApi {
-        self.particles.clone()
     }
 
     pub fn state(&mut self) -> StateApi {
@@ -375,7 +348,10 @@ impl WorldApi {
         self
     }
 
-    fn domain_value(&self, namespace: &str) -> Result<rhai::Dynamic, Box<rhai::EvalAltResult>> {
+    pub(crate) fn domain_value(
+        &self,
+        namespace: &str,
+    ) -> Result<rhai::Dynamic, Box<rhai::EvalAltResult>> {
         self.domains.get(namespace).cloned().ok_or_else(|| {
             format!("world.{namespace} is not available: the domain is inactive").into()
         })
@@ -410,7 +386,6 @@ pub(crate) fn register_api(engine: &mut rhai::Engine) {
         .register_get("render2d", WorldApi::render2d)
         .register_get("light2d", WorldApi::light2d)
         .register_get("actions", WorldApi::actions)
-        .register_get("arcade", WorldApi::arcade)
         .register_get("camera", WorldApi::camera)
         .register_get("physics", WorldApi::physics)
         .register_get("physics3d", WorldApi::physics3d)
@@ -421,7 +396,6 @@ pub(crate) fn register_api(engine: &mut rhai::Engine) {
         .register_get("assets", WorldApi::assets)
         .register_get("audio", WorldApi::audio)
         .register_get("mod", WorldApi::game_mod)
-        .register_get("particles", WorldApi::particles)
         .register_get("state", WorldApi::state)
         .register_get("session", WorldApi::session)
         .register_get("text2d", WorldApi::text2d)
