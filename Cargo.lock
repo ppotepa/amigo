@@ -1459,12 +1459,15 @@ dependencies = [
  "amigo-editor-api",
  "amigo-math",
  "amigo-overlay-api",
+ "amigo-plugin-api",
  "amigo-runtime",
  "amigo-scene",
  "amigo-scripting-api",
  "amigo-session",
  "amigo-state",
  "amigo-ui-layout",
+ "serde",
+ "serde_yaml",
 ]
 
 [[package]]

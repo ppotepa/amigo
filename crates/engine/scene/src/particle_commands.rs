@@ -5,63 +5,6 @@ use amigo_material_api::LightReceiver2dBindingSceneCommand;
 
 pub const PARTICLE_EMITTER_2D_PLUGIN_SCENE_COMMAND_TYPE: &str =
     "amigo.vfx.particles-2d.scene-command.ParticleEmitter2d";
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct UiModelBindingsSceneCommand {
-    pub source_mod: String,
-    pub entity_name: String,
-    pub bindings: Vec<UiModelBindingSceneCommand>,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct UiModelBindingSceneCommand {
-    pub path: String,
-    pub state_key: String,
-    pub kind: UiModelBindingKindSceneCommand,
-    pub format: Option<String>,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum UiModelBindingKindSceneCommand {
-    Text,
-    Value,
-    Height,
-    Visible,
-    Enabled,
-    Selected,
-    Options,
-    Color,
-    Background,
-    Theme,
-}
-
-#[derive(Debug, Clone, PartialEq)]
-pub struct UiModelBindingsSceneCommandPluginPayload(pub UiModelBindingsSceneCommand);
-
-impl crate::PluginSceneCommandPayload for UiModelBindingsSceneCommandPluginPayload {
-    fn command_type(&self) -> &'static str {
-        crate::UI_MODEL_BINDINGS_PLUGIN_SCENE_COMMAND_TYPE
-    }
-
-    fn command_as_any(&self) -> &dyn std::any::Any {
-        &self.0
-    }
-
-    fn eq_payload(&self, other: &dyn crate::PluginSceneCommandPayload) -> bool {
-        other
-            .command_as_any()
-            .downcast_ref::<UiModelBindingsSceneCommand>()
-            .is_some_and(|command| command == &self.0)
-    }
-}
-
-pub fn ui_model_bindings_plugin_scene_command(
-    command: UiModelBindingsSceneCommand,
-) -> crate::PluginSceneCommand {
-    crate::PluginSceneCommand::new(std::sync::Arc::new(
-        UiModelBindingsSceneCommandPluginPayload(command),
-    ))
-}
-
 #[derive(Debug, Clone, PartialEq)]
 pub struct ParticleEmitter2dPluginSceneCommandPayload(pub ParticleEmitter2dSceneCommand);
 

@@ -1,13 +1,11 @@
 use amigo_core::{AmigoError, AmigoResult};
-use amigo_scene::{
-    SceneCommand, SceneEvent, SceneEventQueue, SceneService, UiModelBindingKindSceneCommand,
-    format_scene_command,
-};
+use amigo_scene::{SceneCommand, SceneEvent, SceneEventQueue, SceneService, format_scene_command};
 
 use crate::scene_bridge::convert_scene_ui_style;
 use crate::{
-    UiDrawCommand, UiModelBinding, UiModelBindingKind, UiModelBindingService, UiSceneService,
-    UiStateService, UiTheme, UiThemePalette, UiThemeService, scene_ui_document_to_runtime_document,
+    UiDrawCommand, UiModelBinding, UiModelBindingKind, UiModelBindingKindSceneCommand,
+    UiModelBindingService, UiSceneService, UiStateService, UiTheme, UiThemePalette, UiThemeService,
+    scene_ui_document_to_runtime_document,
 };
 
 pub struct UiSceneCommandHandler;
@@ -41,9 +39,9 @@ pub fn can_handle_ui_scene_command(command: &SceneCommand) -> bool {
     matches!(
         command,
         SceneCommand::Plugin { command }
-            if command.command_type == amigo_scene::UI_DOCUMENT_PLUGIN_SCENE_COMMAND_TYPE
-                || command.command_type == amigo_scene::UI_THEME_SET_PLUGIN_SCENE_COMMAND_TYPE
-                || command.command_type == amigo_scene::UI_MODEL_BINDINGS_PLUGIN_SCENE_COMMAND_TYPE
+            if command.command_type == crate::UI_DOCUMENT_PLUGIN_SCENE_COMMAND_TYPE
+                || command.command_type == crate::UI_THEME_SET_PLUGIN_SCENE_COMMAND_TYPE
+                || command.command_type == crate::UI_MODEL_BINDINGS_PLUGIN_SCENE_COMMAND_TYPE
     )
 }
 
@@ -53,10 +51,10 @@ pub fn handle_ui_scene_command(
 ) -> AmigoResult<UiSceneCommandOutcome> {
     match command {
         SceneCommand::Plugin { command }
-            if command.command_type == amigo_scene::UI_THEME_SET_PLUGIN_SCENE_COMMAND_TYPE =>
+            if command.command_type == crate::UI_THEME_SET_PLUGIN_SCENE_COMMAND_TYPE =>
         {
             let command = command
-                .payload_as::<amigo_scene::UiThemeSetSceneCommand>()
+                .payload_as::<crate::UiThemeSetSceneCommand>()
                 .ok_or_else(|| {
                     AmigoError::Message(
                         "ui theme plugin scene command payload type mismatch".into(),
@@ -66,10 +64,10 @@ pub fn handle_ui_scene_command(
             handle_ui_theme_set_scene_command(ctx, command)
         }
         SceneCommand::Plugin { command }
-            if command.command_type == amigo_scene::UI_DOCUMENT_PLUGIN_SCENE_COMMAND_TYPE =>
+            if command.command_type == crate::UI_DOCUMENT_PLUGIN_SCENE_COMMAND_TYPE =>
         {
             let command = command
-                .payload_as::<amigo_scene::UiSceneCommand>()
+                .payload_as::<crate::UiSceneCommand>()
                 .ok_or_else(|| {
                     AmigoError::Message(
                         "ui document plugin scene command payload type mismatch".into(),
@@ -79,10 +77,10 @@ pub fn handle_ui_scene_command(
             handle_ui_document_scene_command(ctx, command)
         }
         SceneCommand::Plugin { command }
-            if command.command_type == amigo_scene::UI_MODEL_BINDINGS_PLUGIN_SCENE_COMMAND_TYPE =>
+            if command.command_type == crate::UI_MODEL_BINDINGS_PLUGIN_SCENE_COMMAND_TYPE =>
         {
             let command = command
-                .payload_as::<amigo_scene::UiModelBindingsSceneCommand>()
+                .payload_as::<crate::UiModelBindingsSceneCommand>()
                 .ok_or_else(|| {
                     AmigoError::Message(
                         "ui model bindings plugin scene command payload type mismatch".into(),
@@ -100,7 +98,7 @@ pub fn handle_ui_scene_command(
 
 fn handle_ui_theme_set_scene_command(
     ctx: UiSceneCommandContext<'_>,
-    command: amigo_scene::UiThemeSetSceneCommand,
+    command: crate::UiThemeSetSceneCommand,
 ) -> AmigoResult<UiSceneCommandOutcome> {
     let entity = ctx
         .scene_service
@@ -145,7 +143,7 @@ fn handle_ui_theme_set_scene_command(
 
 fn handle_ui_document_scene_command(
     ctx: UiSceneCommandContext<'_>,
-    command: amigo_scene::UiSceneCommand,
+    command: crate::UiSceneCommand,
 ) -> AmigoResult<UiSceneCommandOutcome> {
     let entity = ctx
         .scene_service
@@ -179,7 +177,7 @@ fn handle_ui_document_scene_command(
 
 fn handle_ui_model_bindings_scene_command(
     ctx: UiSceneCommandContext<'_>,
-    command: amigo_scene::UiModelBindingsSceneCommand,
+    command: crate::UiModelBindingsSceneCommand,
 ) -> AmigoResult<UiSceneCommandOutcome> {
     let entity = ctx
         .scene_service

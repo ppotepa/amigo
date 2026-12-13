@@ -127,7 +127,7 @@ pub(super) fn ui_event_binding_from_component(
     }
 }
 
-pub(super) fn ui_theme_from_component(
+pub fn ui_theme_from_component(
     theme: &SceneUiThemeComponentDocument,
     scene_id: &str,
     entity_id: &str,

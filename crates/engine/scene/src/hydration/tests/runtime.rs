@@ -1,78 +1,5 @@
 use super::super::build_scene_hydration_plan;
-use crate::{UiModelBindingKindSceneCommand, load_scene_document_from_str};
-
-#[test]
-fn hydrates_ui_model_bindings_command() {
-    let document = load_scene_document_from_str(
-        r#####"
-version: 1
-scene:
-  id: ui-model-scene
-entities:
-  - id: bindings
-    name: ui-model-bindings
-    components:
-      - type: UiModelBindings
-        bindings:
-          - path: editor.root.spawn-rate.value
-            state: editor.spawn_rate
-            kind: text
-            format: "spawn={value}"
-          - path: editor.root.spawn-rate.slider
-            state: editor.spawn_rate_normalized
-            kind: value
-          - path: editor.root.prompt-spacer
-            state: editor.prompt_spacer_height
-            kind: height
-          - path: editor.root.preset.dropdown
-            state: editor.selected_preset
-            kind: selected
-          - path: editor.root.preset.dropdown
-            state: editor.preset_options
-            kind: options
-          - path: editor.root.swatch
-            state: editor.color
-            kind: background
-          - path: editor.root
-            state: editor.active_theme
-            kind: theme
-"#####,
-    )
-    .expect("ui model bindings scene should parse");
-
-    let plan = build_scene_hydration_plan("test-mod", &document)
-        .expect("ui model bindings hydration should build");
-
-    assert!(plan.commands.iter().any(|command| {
-        super::plugin_payload::<crate::UiModelBindingsSceneCommand>(command).is_some_and(
-            |command| {
-                command.entity_name == "ui-model-bindings"
-                    && command.bindings.len() == 7
-                    && command.bindings[0].format.as_deref() == Some("spawn={value}")
-                    && matches!(
-                        command.bindings[2].kind,
-                        UiModelBindingKindSceneCommand::Height
-                    )
-                    && matches!(
-                        command.bindings[3].kind,
-                        UiModelBindingKindSceneCommand::Selected
-                    )
-                    && matches!(
-                        command.bindings[4].kind,
-                        UiModelBindingKindSceneCommand::Options
-                    )
-                    && matches!(
-                        command.bindings[5].kind,
-                        UiModelBindingKindSceneCommand::Background
-                    )
-                    && matches!(
-                        command.bindings[6].kind,
-                        UiModelBindingKindSceneCommand::Theme
-                    )
-            },
-        )
-    }));
-}
+use crate::load_scene_document_from_str;
 
 #[test]
 fn skips_particle_emitter_2d_without_plugin_hydrator() {
@@ -146,5 +73,46 @@ entities:
 
     assert!(plan.commands.iter().all(|command| {
         super::plugin_payload::<crate::ParticleEmitter2dSceneCommand>(command).is_none()
+    }));
+}
+
+#[test]
+fn builds_hydration_plan_for_vector_arcade_scene() {
+    let document = load_scene_document_from_str(
+        r#####"
+version: 1
+scene:
+  id: vector-arcade
+entities:
+  - id: actor
+    name: test-actor
+    components:
+      - type: amigo.gfx.vector-2d.VectorShape2D
+        kind: polygon
+        points:
+          - { x: 0.0, y: -6.0 }
+          - { x: 12.0, y: 0.0 }
+          - { x: 0.0, y: 6.0 }
+        stroke_color: "#FFFFFFFF"
+  - id: target-pool
+    name: test-target-pool
+    components:
+      - type: EntityPool
+        pool: targets
+        members:
+          - test-target-a
+"#####,
+    )
+    .expect("vector arcade scene should parse");
+
+    let plan = build_scene_hydration_plan("test-mod", &document)
+        .expect("vector arcade scene plan should build");
+
+    assert!(plan.commands.iter().all(|command| {
+        !matches!(command, crate::SceneCommand::Plugin { command } if command.command_type == "amigo.gfx.vector-2d.scene-command.VectorShape2D")
+    }));
+    assert!(plan.commands.iter().any(|command| {
+        super::plugin_payload::<crate::EntityPoolSceneCommand>(command)
+            .is_some_and(|command| command.pool == "targets")
     }));
 }
