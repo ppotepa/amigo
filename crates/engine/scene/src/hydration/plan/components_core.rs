@@ -1,5 +1,6 @@
 use crate::document::SceneComponentDocument as ComponentDocument;
 
+#[allow(clippy::too_many_arguments)]
 fn hydrate_component_core(
     source_mod: &str,
     document: &SceneDocument,

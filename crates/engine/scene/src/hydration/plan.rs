@@ -204,6 +204,7 @@ pub fn build_scene_hydration_plan_with_registries(
     Ok(SceneHydrationPlan { commands })
 }
 
+#[allow(clippy::too_many_arguments)]
 fn hydrate_plugin_component_payload(
     source_mod: &str,
     document: &SceneDocument,

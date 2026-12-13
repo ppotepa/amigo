@@ -90,6 +90,7 @@ pub(super) fn apply_asset_intent_to_document(
     ))
 }
 
+#[allow(clippy::too_many_arguments)]
 pub(super) fn apply_edit(
     doc: &PanelDocument,
     g: u64,
@@ -113,13 +114,12 @@ pub(super) fn apply_edit(
         .value_bind
         .as_ref()
         .ok_or("control has no value binding")?;
-    if let Some(number) = value.as_f64() {
-        if !number.is_finite()
+    if let Some(number) = value.as_f64()
+        && (!number.is_finite()
             || node.min.is_some_and(|min| number < f64::from(min))
-            || node.max.is_some_and(|max| number > f64::from(max))
-        {
-            return Err("value outside control range".into());
-        }
+            || node.max.is_some_and(|max| number > f64::from(max)))
+    {
+        return Err("value outside control range".into());
     }
     let options = runtime_options(node, controls)?;
     if !options.is_empty()
@@ -157,6 +157,7 @@ pub(super) fn runtime_options(
     Ok(options)
 }
 
+#[allow(clippy::too_many_arguments)]
 pub(super) fn apply_reset(
     doc: &PanelDocument,
     generation: u64,
@@ -187,6 +188,7 @@ pub(super) fn apply_reset(
     }
     Ok(())
 }
+#[allow(clippy::too_many_arguments)]
 pub(super) fn apply_click(
     doc: &PanelDocument,
     generation: u64,

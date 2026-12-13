@@ -382,16 +382,11 @@ fn primary_render_layer(
                 component.primary_render_layer().map(str::to_owned)
             }
             _ if component.plugin_payload().is_some() => {
-                let Some((component_type, payload)) = component.plugin_payload() else {
-                    return None;
-                };
+                let (component_type, payload) = component.plugin_payload()?;
                 let (Some(schemas), Some(graph_providers)) = (schemas, graph_providers) else {
                     return None;
                 };
-                let Some(payload) = schemas.parse_typed_plugin_payload(component_type, payload)
-                else {
-                    return None;
-                };
+                let payload = schemas.parse_typed_plugin_payload(component_type, payload)?;
                 let Ok(payload) = payload else {
                     return None;
                 };
@@ -566,6 +561,7 @@ fn add_scene_object_ref(
     );
 }
 
+#[allow(clippy::too_many_arguments)]
 fn add_resolved_or_missing_ref(
     graph: &mut SemanticSceneGraph,
     from: SceneGraphNodeId,

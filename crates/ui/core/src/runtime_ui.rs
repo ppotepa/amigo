@@ -431,12 +431,11 @@ fn resolve_ui_overlay_node(
     click_bindings: &mut BTreeMap<String, UiEventBinding>,
     change_bindings: &mut BTreeMap<String, UiEventBinding>,
 ) -> Option<UiOverlayNode> {
-    if snapshot
+    if !snapshot
         .visibility_overrides
         .get(path)
         .copied()
         .unwrap_or(true)
-        == false
     {
         return None;
     }

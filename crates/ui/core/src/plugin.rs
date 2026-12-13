@@ -40,12 +40,12 @@ impl RuntimePlugin for UiPlugin {
         registry.required::<SystemRegistry>()?.register_fn(
             SystemPhase::PostUpdate,
             "ui_bindings",
-            move |runtime| crate::tick_ui_bindings(runtime),
+            crate::tick_ui_bindings,
         );
         registry.required::<SystemRegistry>()?.register_fn(
             SystemPhase::PreUpdate,
             "ui_input",
-            move |runtime| crate::process_ui_input(runtime),
+            crate::process_ui_input,
         );
         Ok(())
     }

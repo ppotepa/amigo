@@ -14,7 +14,7 @@ pub(crate) fn register_playground_bindings(
             move || -> Result<rhai::Dynamic, Box<rhai::EvalAltResult>> {
                 let snapshot = metadata_host
                     .snapshot(&id)
-                    .map_err(|e| Box::<rhai::EvalAltResult>::from(e))?;
+                    .map_err(Box::<rhai::EvalAltResult>::from)?;
                 rhai::serde::to_dynamic(snapshot)
                     .map_err(|e| Box::<rhai::EvalAltResult>::from(e.to_string()))
             },

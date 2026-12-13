@@ -7,19 +7,14 @@ pub use scene_command::*;
 use amigo_camera::CameraOpticalResponse2dDocument;
 use serde::{Deserialize, Serialize};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Material2dOpticalModeDocument {
+    #[default]
     Opaque,
     Transmissive,
     Refractive,
     Emissive,
-}
-
-impl Default for Material2dOpticalModeDocument {
-    fn default() -> Self {
-        Self::Opaque
-    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]

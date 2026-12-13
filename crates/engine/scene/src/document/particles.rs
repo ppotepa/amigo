@@ -82,31 +82,21 @@ pub enum Material2dLightingModeSceneDocument {
     LightGroupSampled,
 }
 
-#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, Default, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub enum LightSampleStrategy2dSceneDocument {
     Point,
+    #[default]
     Line,
 }
 
-impl Default for LightSampleStrategy2dSceneDocument {
-    fn default() -> Self {
-        Self::Line
-    }
-}
-
-#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, Default, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub enum LightReceiverDarkPolicy2dSceneDocument {
+    #[default]
     Transparent,
     BaseColor,
     ShadowTint,
-}
-
-impl Default for LightReceiverDarkPolicy2dSceneDocument {
-    fn default() -> Self {
-        Self::Transparent
-    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -148,9 +138,10 @@ pub struct ParticleLight2dSceneDocument {
     pub glow: bool,
 }
 
-#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, Default, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub enum ParticleLightMode2dSceneDocument {
+    #[default]
     Source,
     Particle,
 }

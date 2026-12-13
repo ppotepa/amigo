@@ -1,4 +1,5 @@
 impl RhaiScriptRuntime {
+    #[allow(clippy::too_many_arguments)]
     pub fn new(
         scene: Option<Arc<SceneService>>,
         asset_catalog: Option<Arc<AssetCatalog>>,

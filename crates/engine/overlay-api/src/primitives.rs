@@ -48,12 +48,14 @@ fn append_layout_primitives_clipped(
             &mut node_primitives,
             layout.rect,
             content.clone(),
-            font.clone(),
+            TextParams {
+                font_size: layout.node.style.font_size.max(8.0),
+                font: font.clone(),
+                anchor: layout.node.style.text_anchor,
+                word_wrap: layout.node.style.word_wrap,
+                fit_to_width: layout.node.style.fit_to_width,
+            },
             &layout.node.style,
-            layout.node.style.text_anchor,
-            layout.node.style.font_size.max(8.0),
-            layout.node.style.word_wrap,
-            layout.node.style.fit_to_width,
         ),
         UiOverlayNodeKind::Button { text, font } => {
             if layout.node.style.background.is_none() {
@@ -68,12 +70,14 @@ fn append_layout_primitives_clipped(
                     .rect
                     .inset(layout.node.style.padding.max(0.0).max(8.0)),
                 text.clone(),
-                font.clone(),
+                TextParams {
+                    font_size: layout.node.style.font_size.max(14.0),
+                    font: font.clone(),
+                    anchor: UiTextAnchor::Center,
+                    word_wrap: layout.node.style.word_wrap,
+                    fit_to_width: layout.node.style.fit_to_width,
+                },
                 &layout.node.style,
-                UiTextAnchor::Center,
-                layout.node.style.font_size.max(14.0),
-                layout.node.style.word_wrap,
-                layout.node.style.fit_to_width,
             );
         }
         UiOverlayNodeKind::GroupBox { label, font } => {
@@ -86,12 +90,14 @@ fn append_layout_primitives_clipped(
                     group_box_label_height(&layout.node),
                 ),
                 label.clone(),
-                font.clone(),
+                TextParams {
+                    font_size: layout.node.style.font_size.max(8.0),
+                    font: font.clone(),
+                    anchor: UiTextAnchor::TopLeft,
+                    word_wrap: false,
+                    fit_to_width: true,
+                },
                 &layout.node.style,
-                UiTextAnchor::TopLeft,
-                layout.node.style.font_size.max(8.0),
-                false,
-                true,
             );
         }
         UiOverlayNodeKind::ProgressBar { value } => {
@@ -260,16 +266,21 @@ fn append_preview_triangles(layout: &UiLayoutNode, primitives: &mut Vec<UiDrawPr
     }
 }
 
+/// Layout of one text run; shared by the glow, outline, shadow and body passes.
+struct TextParams {
+    font_size: f32,
+    font: Option<AssetKey>,
+    anchor: UiTextAnchor,
+    word_wrap: bool,
+    fit_to_width: bool,
+}
+
 fn push_text_with_effects(
     primitives: &mut Vec<UiDrawPrimitive>,
     rect: UiRect,
     content: String,
-    font: Option<AssetKey>,
+    text: TextParams,
     style: &UiOverlayStyle,
-    anchor: UiTextAnchor,
-    font_size: f32,
-    word_wrap: bool,
-    fit_to_width: bool,
 ) {
     if let Some(glow) = style.text_glow {
         let passes = glow.passes.max(1);
@@ -294,11 +305,7 @@ fn push_text_with_effects(
                     offset_rect(rect, dx, dy),
                     content.clone(),
                     color_with_alpha_mul(glow.color, alpha),
-                    font_size,
-                    font.clone(),
-                    anchor,
-                    word_wrap,
-                    fit_to_width,
+                    &text,
                 );
             }
         }
@@ -323,11 +330,7 @@ fn push_text_with_effects(
                     offset_rect(rect, dx, dy),
                     content.clone(),
                     outline.color,
-                    font_size,
-                    font.clone(),
-                    anchor,
-                    word_wrap,
-                    fit_to_width,
+                    &text,
                 );
             }
         }
@@ -339,11 +342,7 @@ fn push_text_with_effects(
             offset_rect(rect, shadow.offset.x, shadow.offset.y),
             content.clone(),
             shadow.color,
-            font_size,
-            font.clone(),
-            anchor,
-            word_wrap,
-            fit_to_width,
+            &text,
         );
     }
 
@@ -352,11 +351,7 @@ fn push_text_with_effects(
         rect,
         content,
         style.color.unwrap_or(ColorRgba::WHITE),
-        font_size,
-        font,
-        anchor,
-        word_wrap,
-        fit_to_width,
+        &text,
     );
 }
 
@@ -365,21 +360,17 @@ fn push_text_primitive(
     rect: UiRect,
     content: String,
     color: ColorRgba,
-    font_size: f32,
-    font: Option<AssetKey>,
-    anchor: UiTextAnchor,
-    word_wrap: bool,
-    fit_to_width: bool,
+    text: &TextParams,
 ) {
     primitives.push(UiDrawPrimitive::Text {
         rect,
         content,
         color,
-        font_size,
-        font,
-        anchor,
-        word_wrap,
-        fit_to_width,
+        font_size: text.font_size,
+        font: text.font.clone(),
+        anchor: text.anchor,
+        word_wrap: text.word_wrap,
+        fit_to_width: text.fit_to_width,
     });
 }
 

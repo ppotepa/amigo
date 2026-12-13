@@ -1,16 +1,11 @@
 use serde::{Deserialize, Serialize};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Camera2dModeDocument {
     Auto,
+    #[default]
     Manual,
-}
-
-impl Default for Camera2dModeDocument {
-    fn default() -> Self {
-        Self::Manual
-    }
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -189,16 +184,10 @@ impl Default for CameraLens2dDocument {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct CameraLensSurface2dDocument {
     #[serde(default)]
     pub rain_profile: Option<String>,
-}
-
-impl Default for CameraLensSurface2dDocument {
-    fn default() -> Self {
-        Self { rain_profile: None }
-    }
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -409,20 +398,23 @@ impl Default for CameraDepthOfField2dDocument {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum CameraFocus2dDocument {
+    #[default]
     None,
-    RenderLayer { layer: String },
-    SceneObject { object: String },
-    Distance { distance_m: f32 },
-    Depth { value: f32 },
-}
-
-impl Default for CameraFocus2dDocument {
-    fn default() -> Self {
-        Self::None
-    }
+    RenderLayer {
+        layer: String,
+    },
+    SceneObject {
+        object: String,
+    },
+    Distance {
+        distance_m: f32,
+    },
+    Depth {
+        value: f32,
+    },
 }
 
 pub fn default_camera2d_id() -> String {

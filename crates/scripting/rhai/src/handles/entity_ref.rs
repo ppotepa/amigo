@@ -133,7 +133,7 @@ impl EntityRef {
             self.scene.as_ref(),
             &self.entity_name,
             "opacity",
-            ScenePropertyValue::Float(value as f64),
+            ScenePropertyValue::Float(value),
         );
     }
 

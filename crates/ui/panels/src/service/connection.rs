@@ -55,11 +55,11 @@ pub(super) fn spawn_connection(
                 Err(mpsc::RecvTimeoutError::Disconnected) => break,
                 Err(mpsc::RecvTimeoutError::Timeout) => {}
             }
-            if let Some(message) = latest_writer.lock().unwrap().take() {
-                if let Err(e) = write_message(&mut input, &message) {
-                    *writer_error.lock().unwrap() = Some(e.to_string());
-                    break;
-                }
+            if let Some(message) = latest_writer.lock().unwrap().take()
+                && let Err(e) = write_message(&mut input, &message)
+            {
+                *writer_error.lock().unwrap() = Some(e.to_string());
+                break;
             }
         }
     });
