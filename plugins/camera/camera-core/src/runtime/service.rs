@@ -15,7 +15,8 @@ use crate::runtime::rig::{
     apply_camera_depth_motion_to_rig, resolve_camera_rig_2d, ResolvedCameraRig2d,
 };
 use crate::runtime::sway::CameraSway2d;
-use crate::{Camera, CameraFocusTransition2d, CameraId};
+use crate::{Camera, CameraFocusTransition2d};
+use amigo_camera::CameraId;
 use amigo_camera_optics_plugin::runtime::Camera2dRuntimeState;
 use amigo_camera_profiles_plugin::api::CameraQualityProfile2d;
 

@@ -37,6 +37,7 @@ amigo-window-api.workspace = true
 serde_yaml.workspace = true
 
 [dev-dependencies]
+amigo-camera.workspace = true
 amigo-playground-api.workspace = true
 amigo-npr-playground-plugin.workspace = true
 amigo-panels.workspace = true

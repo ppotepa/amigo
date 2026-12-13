@@ -3,7 +3,7 @@ use amigo_2d_spatial::{distance_to_z_depth, DepthSpace2d};
 use amigo_assets::AssetCatalog;
 use amigo_render_api::{ColorRamp2d, RainGlass2d};
 
-use crate::CameraId;
+use amigo_camera::CameraId;
 use amigo_camera::{FilmStockProfile2d, LensProfile2d};
 use amigo_camera_optics_plugin::runtime::{
     Camera2dRuntimeState, CameraAperture2d, CameraAutoExposure2d, CameraDepthOfField2d,

@@ -1,5 +1,5 @@
 use crate::{CameraProjection, Viewport};
-pub use amigo_camera_optics_plugin::runtime::CameraId;
+use amigo_camera::CameraId;
 
 #[derive(Debug, Clone)]
 pub struct Camera {

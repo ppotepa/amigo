@@ -1,4 +1,5 @@
 use amigo_assets::AssetCatalog;
+use amigo_camera::CameraId;
 use amigo_plugin_api::{roles, RenderContributionSet};
 use amigo_render_api::{ColorRamp2d, RainGlass2d};
 
@@ -6,23 +7,6 @@ use amigo_camera_profiles_plugin::runtime::{
     film_stock_2d, film_stock_2d_from_catalog, lens_profile_2d, lens_profile_2d_from_catalog,
     look_profile_2d_from_catalog, rain_glass_profile_2d_from_catalog,
 };
-
-#[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
-pub struct CameraId(pub String);
-
-impl CameraId {
-    pub fn new(value: impl Into<String>) -> Self {
-        Self(value.into())
-    }
-
-    pub fn main() -> Self {
-        Self::new("main")
-    }
-
-    pub fn as_str(&self) -> &str {
-        &self.0
-    }
-}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CameraExposureMode2d {

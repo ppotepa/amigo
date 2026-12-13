@@ -19,7 +19,7 @@ pub(super) fn update_camera_2d_capture(
         (settings, camera_motion)
     } else {
         (
-            amigo_camera_core_plugin::CameraQualityProfile2d::default().settings(),
+            amigo_camera_profiles_plugin::api::CameraQualityProfile2d::default().settings(),
             amigo_camera_core_plugin::api::CameraDepthMotion2d::default(),
         )
     };
@@ -53,7 +53,7 @@ pub(super) fn update_camera_2d_capture(
 
 fn build_visual_source_flags_2d(
     packet: &WgpuRenderFramePacket,
-    quality_settings: amigo_camera_core_plugin::CameraQualitySettings2d,
+    quality_settings: amigo_camera_profiles_plugin::api::CameraQualitySettings2d,
 ) -> amigo_render_wgpu::WgpuVisualSourceFlags2d {
     let capture = packet.camera_capture_input_2d();
     let camera_debug_view = packet

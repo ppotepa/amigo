@@ -1,7 +1,7 @@
 use crate::api::CameraDepthMotion2d;
 
 use crate::runtime::sway::CameraSway2d;
-use crate::CameraId;
+use amigo_camera::CameraId;
 
 use super::CameraService;
 

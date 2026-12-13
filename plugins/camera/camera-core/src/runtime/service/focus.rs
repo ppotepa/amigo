@@ -2,7 +2,8 @@ use super::focus_transition::{
     apply_focus_transition_target, focus_transition_start_for, lerp_focus_transition_target,
     transition_target_for_depth,
 };
-use crate::{CameraFocusTarget2dService, CameraFocusTransition2d, CameraId};
+use crate::{CameraFocusTarget2dService, CameraFocusTransition2d};
+use amigo_camera::CameraId;
 
 use super::CameraService;
 
