@@ -49,70 +49,6 @@ fn hydrate_component_core(
                 )),
             });
         }
-        ComponentDocument::InputActionMap {
-            id,
-            active,
-            actions,
-        } => {
-            commands.push(SceneCommand::Plugin {
-                command: input_action_map_plugin_scene_command(InputActionMapSceneCommand {
-                    source_mod: source_mod.to_owned(),
-                    entity_name: entity_name.clone(),
-                    id: id.clone(),
-                    active: *active,
-                    actions: actions
-                        .iter()
-                        .map(|(action, binding)| {
-                            (action.clone(), input_action_binding_from_document(binding))
-                        })
-                        .collect(),
-                }),
-            });
-        }
-        ComponentDocument::Behavior {
-            enabled_when,
-            behavior,
-        } => {
-            commands.push(SceneCommand::Plugin {
-                command: behavior_plugin_scene_command(BehaviorSceneCommand {
-                    source_mod: source_mod.to_owned(),
-                    entity_name: entity_name.clone(),
-                    condition: enabled_when.as_ref().map(|condition| {
-                        BehaviorConditionSceneCommand {
-                            state_key: condition.state.clone(),
-                            equals: condition.equals.clone(),
-                            not_equals: condition.not_equals.clone(),
-                            greater_than: condition.greater_than,
-                            greater_or_equal: condition.greater_or_equal,
-                            less_than: condition.less_than,
-                            less_or_equal: condition.less_or_equal,
-                            is_true: condition.is_true,
-                            is_false: condition.is_false,
-                        }
-                    }),
-                    behavior: behavior_from_document(
-                        behavior,
-                        &document.scene.id,
-                        &entity.id,
-                        component.kind(),
-                    )?,
-                }),
-            });
-        }
-        ComponentDocument::EventPipeline { id, topic, steps } => {
-            commands.push(SceneCommand::Plugin {
-                command: event_pipeline_plugin_scene_command(EventPipelineSceneCommand {
-                    source_mod: source_mod.to_owned(),
-                    entity_name: entity_name.clone(),
-                    id: id.clone(),
-                    topic: topic.clone(),
-                    steps: steps
-                        .iter()
-                        .map(event_pipeline_step_from_document)
-                        .collect(),
-                }),
-            });
-        }
         ComponentDocument::UiModelBindings { bindings } => {
             commands.push(SceneCommand::Plugin {
                 command: ui_model_bindings_plugin_scene_command(UiModelBindingsSceneCommand {
@@ -121,21 +57,6 @@ fn hydrate_component_core(
                     bindings: bindings
                         .iter()
                         .map(ui_model_binding_from_document)
-                        .collect(),
-                }),
-            });
-        }
-        ComponentDocument::ScriptComponent { script, params } => {
-            commands.push(SceneCommand::Plugin {
-                command: script_component_plugin_scene_command(ScriptComponentSceneCommand {
-                    source_mod: source_mod.to_owned(),
-                    entity_name: entity_name.clone(),
-                    script: script.into(),
-                    params: params
-                        .iter()
-                        .map(|(key, value)| {
-                            (key.clone(), script_component_param_from_document(value))
-                        })
                         .collect(),
                 }),
             });

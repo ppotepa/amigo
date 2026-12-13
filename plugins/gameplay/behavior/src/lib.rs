@@ -3,6 +3,7 @@
 
 mod component_metadata;
 mod runtime_capabilities;
+mod scene;
 mod scene_command;
 pub mod scripting;
 mod systems;
@@ -17,6 +18,7 @@ use amigo_runtime::{RuntimePlugin, ServiceRegistry};
 
 pub use component_metadata::*;
 pub use runtime_capabilities::*;
+pub use scene::*;
 pub use scene_command::*;
 pub use systems::*;
 

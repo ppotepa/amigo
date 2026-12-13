@@ -456,17 +456,6 @@ fn add_component_references(
                 "missing_tilemap_marker_target",
             );
         }
-        ComponentDocument::ScriptComponent { script, .. } => {
-            add_external_ref(
-                graph,
-                component_node,
-                "script",
-                SceneReferenceKind::UsesScript,
-                SceneReferenceTargetKind::Script,
-                script,
-                true,
-            );
-        }
         _ if component.plugin_payload().is_some() => {
             let Some((component_type, payload)) = component.plugin_payload() else {
                 return;
@@ -549,26 +538,6 @@ fn add_resolved_or_missing_ref(
             Some(from),
         ));
     }
-}
-
-fn add_external_ref(
-    graph: &mut SemanticSceneGraph,
-    from: SceneGraphNodeId,
-    port: &str,
-    kind: SceneReferenceKind,
-    target_kind: SceneReferenceTargetKind,
-    raw_target: &str,
-    required: bool,
-) {
-    graph.add_reference(SceneReferenceEdge::new(
-        from,
-        port,
-        kind,
-        target_kind,
-        raw_target,
-        required,
-        None,
-    ));
 }
 
 fn node_id(prefix: &str, raw: &str) -> String {

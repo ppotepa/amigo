@@ -8,6 +8,7 @@ mod package;
 mod plugin_bindings;
 mod runtime_capabilities;
 mod sandbox;
+mod scene;
 mod scene_command;
 mod systems;
 
@@ -38,6 +39,7 @@ pub use component_metadata::*;
 pub use plugin_bindings::*;
 pub use runtime_capabilities::*;
 pub use sandbox::RhaiSandboxLimits;
+pub use scene::*;
 pub use scene_command::*;
 pub use systems::*;
 

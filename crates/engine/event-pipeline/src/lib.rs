@@ -4,6 +4,7 @@
 mod component_metadata;
 mod reset;
 mod runtime_capabilities;
+mod scene;
 mod scene_command;
 
 use std::sync::{Arc, Mutex};
@@ -14,6 +15,7 @@ use amigo_runtime::{RuntimePlugin, ServiceRegistry};
 pub use component_metadata::*;
 pub use reset::*;
 pub use runtime_capabilities::*;
+pub use scene::*;
 pub use scene_command::*;
 
 #[derive(Debug, Clone, PartialEq)]
@@ -89,14 +91,13 @@ impl RuntimePlugin for EventPipelinePlugin {
     fn register(&self, registry: &mut ServiceRegistry) -> AmigoResult<()> {
         registry.register(EventPipelineService::default())?;
         amigo_scene::register_scene_reset_handler(registry, EventPipelineSceneResetHandler)?;
-        amigo_scene::register_component_metadata_provider(
+        amigo_scene::register_scene_component_plugin_spec::<crate::EventPipelineSceneComponentSpec>(
             registry,
-            crate::EventPipelineComponentMetadataProvider,
         )?;
         let plugin_scene_handlers =
             registry.required::<amigo_scene::ScenePluginCommandHandlerRegistry>()?;
         plugin_scene_handlers.register(
-            amigo_scene::EVENT_PIPELINE_PLUGIN_SCENE_COMMAND_TYPE,
+            crate::EVENT_PIPELINE_PLUGIN_SCENE_COMMAND_TYPE,
             Arc::new(crate::scene_command::EventPipelineSceneCommandHandler),
         );
         Ok(())

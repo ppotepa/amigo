@@ -1,10 +1,10 @@
 use amigo_core::{AmigoError, AmigoResult};
-use amigo_scene::{
-    EventPipelineStepSceneCommand, SceneCommand, SceneEvent, SceneEventQueue, SceneService,
-    format_scene_command,
-};
+use amigo_scene::{SceneCommand, SceneEvent, SceneEventQueue, SceneService, format_scene_command};
 
-use crate::{EventPipeline, EventPipelineService, EventPipelineStep};
+use crate::{
+    EventPipeline, EventPipelineSceneCommand, EventPipelineService, EventPipelineStep,
+    EventPipelineStepSceneCommand,
+};
 
 pub struct EventPipelineSceneCommandHandler;
 
@@ -24,7 +24,7 @@ pub fn can_handle_event_pipeline_scene_command(command: &SceneCommand) -> bool {
     matches!(
         command,
         SceneCommand::Plugin { command }
-            if command.command_type == amigo_scene::EVENT_PIPELINE_PLUGIN_SCENE_COMMAND_TYPE
+            if command.command_type == crate::EVENT_PIPELINE_PLUGIN_SCENE_COMMAND_TYPE
     )
 }
 
@@ -34,10 +34,10 @@ pub fn handle_event_pipeline_scene_command(
 ) -> AmigoResult<EventPipelineSceneCommandOutcome> {
     match command {
         SceneCommand::Plugin { command }
-            if command.command_type == amigo_scene::EVENT_PIPELINE_PLUGIN_SCENE_COMMAND_TYPE =>
+            if command.command_type == crate::EVENT_PIPELINE_PLUGIN_SCENE_COMMAND_TYPE =>
         {
             let command = command
-                .payload_as::<amigo_scene::EventPipelineSceneCommand>()
+                .payload_as::<EventPipelineSceneCommand>()
                 .ok_or_else(|| {
                     AmigoError::Message(
                         "event pipeline plugin scene command payload type mismatch".to_owned(),
@@ -55,7 +55,7 @@ pub fn handle_event_pipeline_scene_command(
 
 fn handle_event_pipeline_command(
     ctx: EventPipelineSceneCommandContext<'_>,
-    command: amigo_scene::EventPipelineSceneCommand,
+    command: EventPipelineSceneCommand,
 ) -> AmigoResult<EventPipelineSceneCommandOutcome> {
     let entity = ctx
         .scene_service

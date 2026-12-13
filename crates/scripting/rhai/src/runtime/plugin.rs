@@ -48,7 +48,7 @@ impl RuntimePlugin for RhaiScriptingPlugin {
             registry.register(ScriptTraceService::default())?;
         }
         amigo_scene::register_scene_reset_handler(registry, RhaiScriptingSceneResetHandler)?;
-        amigo_scene::register_component_metadata_provider(registry, crate::ScriptComponentMetadataProvider)?;
+        amigo_scene::register_scene_component_plugin_spec::<crate::ScriptComponentSceneComponentSpec>(registry)?;
         if !registry.has::<InspectRequestService>() {
             registry.register(InspectRequestService::default())?;
         }
@@ -87,7 +87,7 @@ impl RuntimePlugin for RhaiScriptingPlugin {
         let plugin_scene_handlers =
             registry.required::<amigo_scene::ScenePluginCommandHandlerRegistry>()?;
         plugin_scene_handlers.register(
-            amigo_scene::SCRIPT_COMPONENT_PLUGIN_SCENE_COMMAND_TYPE,
+            crate::SCRIPT_COMPONENT_PLUGIN_SCENE_COMMAND_TYPE,
             Arc::new(crate::scene_command::RhaiSceneCommandHandler),
         );
         registry

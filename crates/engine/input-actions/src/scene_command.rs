@@ -1,13 +1,11 @@
 use std::collections::BTreeMap;
 
 use amigo_core::{AmigoError, AmigoResult};
-use amigo_scene::{
-    InputActionBindingSceneCommand, SceneCommand, SceneEvent, SceneEventQueue, SceneService,
-    format_scene_command,
-};
+use amigo_scene::{SceneCommand, SceneEvent, SceneEventQueue, SceneService, format_scene_command};
 
 use crate::{
-    InputActionBinding, InputActionId, InputActionMap, InputActionService, parse_key_code,
+    InputActionBinding, InputActionBindingSceneCommand, InputActionId, InputActionMap,
+    InputActionMapSceneCommand, InputActionService, parse_key_code,
 };
 
 pub struct InputActionsSceneCommandHandler;
@@ -29,7 +27,7 @@ pub fn can_handle_input_actions_scene_command(command: &SceneCommand) -> bool {
     matches!(
         command,
         SceneCommand::Plugin { command }
-            if command.command_type == amigo_scene::INPUT_ACTION_MAP_PLUGIN_SCENE_COMMAND_TYPE
+            if command.command_type == crate::INPUT_ACTION_MAP_PLUGIN_SCENE_COMMAND_TYPE
     )
 }
 
@@ -39,10 +37,10 @@ pub fn handle_input_actions_scene_command(
 ) -> AmigoResult<InputActionsSceneCommandOutcome> {
     match command {
         SceneCommand::Plugin { command }
-            if command.command_type == amigo_scene::INPUT_ACTION_MAP_PLUGIN_SCENE_COMMAND_TYPE =>
+            if command.command_type == crate::INPUT_ACTION_MAP_PLUGIN_SCENE_COMMAND_TYPE =>
         {
             let command = command
-                .payload_as::<amigo_scene::InputActionMapSceneCommand>()
+                .payload_as::<InputActionMapSceneCommand>()
                 .ok_or_else(|| {
                     AmigoError::Message(
                         "input action map plugin scene command payload type mismatch".to_owned(),
@@ -60,7 +58,7 @@ pub fn handle_input_actions_scene_command(
 
 fn handle_input_action_map_command(
     ctx: InputActionsSceneCommandContext<'_>,
-    command: amigo_scene::InputActionMapSceneCommand,
+    command: InputActionMapSceneCommand,
 ) -> AmigoResult<InputActionsSceneCommandOutcome> {
     let entity = ctx
         .scene_service

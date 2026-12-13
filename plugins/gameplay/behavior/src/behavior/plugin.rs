@@ -12,7 +12,7 @@ impl RuntimePlugin for BehaviorPlugin {
             registry,
             crate::scripting::rhai_api::ArcadeRhaiBindings,
         )?;
-        amigo_scene::register_component_metadata_provider(registry, crate::BehaviorComponentMetadataProvider)?;
+        amigo_scene::register_scene_component_plugin_spec::<crate::BehaviorSceneComponentSpec>(registry)?;
         let scene_handlers =
             registry.required::<amigo_scene::RuntimeSceneCommandHandlerRegistry>()?;
         amigo_scene::register_runtime_scene_command_handler(
@@ -23,7 +23,7 @@ impl RuntimePlugin for BehaviorPlugin {
             registry.resolve::<amigo_scene::ScenePluginCommandHandlerRegistry>()
         {
             plugin_scene_handlers.register(
-                amigo_scene::BEHAVIOR_PLUGIN_SCENE_COMMAND_TYPE,
+                crate::BEHAVIOR_PLUGIN_SCENE_COMMAND_TYPE,
                 std::sync::Arc::new(crate::scene_command::BehaviorSceneCommandHandler),
             );
         }
