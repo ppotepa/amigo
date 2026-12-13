@@ -10,7 +10,6 @@ amigo-capabilities.workspace = true
 amigo-camera.workspace = true
 amigo-core.workspace = true
 amigo-console-api.workspace = true
-amigo-layered-image-2d-plugin.workspace = true
 amigo-math.workspace = true
 amigo-render-api.workspace = true
 amigo-runtime.workspace = true

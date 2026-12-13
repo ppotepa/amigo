@@ -457,7 +457,7 @@ fn rotten_club_timeline_drives_weather_camera_lighting_and_title() {
             .emitter("rotten-club-rain-near")
             .is_some_and(|emitter| {
                 emitter.emitter.material.lighting_mode
-                    == amigo_light_2d_plugin::Material2dLightingMode::LightGroupSampled
+                    == amigo_material_api::Material2dLightingMode::LightGroupSampled
                     && emitter
                         .emitter
                         .material

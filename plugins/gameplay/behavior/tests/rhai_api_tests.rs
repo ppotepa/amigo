@@ -4,7 +4,7 @@ use std::sync::Arc;
 use amigo_behavior::scripting::rhai_api::ArcadeRhaiBindings;
 use amigo_input_actions::{InputActionBinding, InputActionId, InputActionMap, InputActionService};
 use amigo_input_api::{InputState, KeyCode};
-use amigo_light_2d_plugin::Material2dLightingMode;
+use amigo_material_api::Material2dLightingMode;
 use amigo_math::{ColorRgba, Vec2};
 use amigo_particles_2d_plugin::{
     Particle2dSceneService, ParticleAlignMode2d, ParticleBlendMode2d, ParticleEmitter2d,

@@ -1,5 +1,5 @@
 use amigo_fx::ColorRamp;
-use amigo_light_2d_plugin::{LightReceiver2dBinding, Material2dLightingMode};
+use amigo_material_api::{LightReceiver2dBinding, Material2dLightingMode};
 use amigo_math::{ColorRgba, Curve1d, Transform2, Vec2};
 use amigo_scene::{
     ParticleAlignMode2dSceneCommand, ParticleBlendMode2dSceneCommand,

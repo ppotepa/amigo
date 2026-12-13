@@ -16,6 +16,19 @@ class Rule:
     from_prefix: str
     to_prefix: str
     reason: str
+    allow: tuple[tuple[str, str], ...] = ()
+
+
+def parse_rule(item: dict) -> Rule:
+    allow = tuple(
+        (str(entry["from"]), str(entry["to"])) for entry in item.get("allow", [])
+    )
+    return Rule(
+        from_prefix=item["from_prefix"],
+        to_prefix=item["to_prefix"],
+        reason=item["reason"],
+        allow=allow,
+    )
 
 
 def read_toml(path: Path) -> dict:
@@ -80,7 +93,7 @@ def dependency_path(
 
 def main() -> int:
     policy = read_toml(POLICY)
-    rules = [Rule(**item) for item in policy.get("forbid", [])]
+    rules = [parse_rule(item) for item in policy.get("forbid", [])]
     root_manifest = read_toml(ROOT_MANIFEST)
     workspace_dependencies = root_manifest.get("workspace", {}).get("dependencies", {})
     violations: list[str] = []
@@ -100,6 +113,8 @@ def main() -> int:
                     continue
                 for rule in rules:
                     if source_dir.startswith(rule.from_prefix) and target_dir.startswith(rule.to_prefix):
+                        if (source_dir, target_dir) in rule.allow:
+                            continue
                         violations.append(
                             f"{source_dir} -> {target_dir} ({dependency_name}): {rule.reason}"
                         )

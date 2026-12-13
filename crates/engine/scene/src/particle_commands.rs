@@ -530,6 +530,17 @@ pub enum Material2dLightingModeSceneCommand {
     LightGroupSampled,
 }
 
+impl From<Material2dLightingModeSceneCommand> for amigo_material_api::Material2dLightingMode {
+    fn from(value: Material2dLightingModeSceneCommand) -> Self {
+        match value {
+            Material2dLightingModeSceneCommand::Unlit => Self::Unlit,
+            Material2dLightingModeSceneCommand::DynamicLights => Self::DynamicLights,
+            Material2dLightingModeSceneCommand::LightMapSampled => Self::LightMapSampled,
+            Material2dLightingModeSceneCommand::LightGroupSampled => Self::LightGroupSampled,
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct ParticleLight2dSceneCommand {
     pub radius: f32,

@@ -15,6 +15,18 @@ impl RuntimePlugin for LayeredImagePlugin {
 
     fn register(&self, registry: &mut ServiceRegistry) -> AmigoResult<()> {
         registry.register(LayeredImageSceneService::default())?;
+        if !registry.has::<amigo_render_api::LayeredImageEntityAssetSourceRegistry>() {
+            registry
+                .register(amigo_render_api::LayeredImageEntityAssetSourceRegistry::default())?;
+        }
+        if let (Some(sources), Some(layered)) = (
+            registry.resolve::<amigo_render_api::LayeredImageEntityAssetSourceRegistry>(),
+            registry.resolve::<LayeredImageSceneService>(),
+        ) {
+            sources.register(Arc::new(crate::LayeredImageSceneEntityAssetSource::new(
+                layered,
+            )));
+        }
         amigo_2d_composition::register_render_layer_participant_provider_2d(
             registry,
             crate::render_layer_participants::LayeredImageRenderLayerParticipants,

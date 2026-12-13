@@ -24,6 +24,10 @@ impl RuntimePlugin for Particle2dPlugin {
 
     fn register(&self, registry: &mut ServiceRegistry) -> amigo_core::AmigoResult<()> {
         registry.register(Particle2dSceneService::default())?;
+        if !registry.has::<amigo_material_api::LightReceiverSourceCatalog2dRegistry>() {
+            registry
+                .register(amigo_material_api::LightReceiverSourceCatalog2dRegistry::default())?;
+        }
         amigo_2d_composition::register_render_layer_participant_provider_2d(
             registry,
             crate::render_layer_participants::ParticleRenderLayerParticipants,

@@ -20,6 +20,24 @@ impl RuntimePlugin for Lighting2dPlugin {
         registry.register(GlobalLight2dSceneService::default())?;
         registry.register(LightMap2dSceneService::default())?;
         registry.register(LightGroup2dSceneService::default())?;
+        if !registry.has::<amigo_render_api::LayeredImageEntityAssetSourceRegistry>() {
+            registry
+                .register(amigo_render_api::LayeredImageEntityAssetSourceRegistry::default())?;
+        }
+        if !registry.has::<amigo_material_api::LightReceiverSourceCatalog2dRegistry>() {
+            registry
+                .register(amigo_material_api::LightReceiverSourceCatalog2dRegistry::default())?;
+        }
+        if let (Some(catalogs), Some(global_lights), Some(lightmaps)) = (
+            registry.resolve::<amigo_material_api::LightReceiverSourceCatalog2dRegistry>(),
+            registry.resolve::<GlobalLight2dSceneService>(),
+            registry.resolve::<LightMap2dSceneService>(),
+        ) {
+            catalogs.register(Arc::new(super::Lighting2dReceiverSourceCatalog::new(
+                global_lights,
+                lightmaps,
+            )));
+        }
         if let (Some(control), Some(light_groups)) = (
             registry.resolve::<RuntimeControlService>(),
             registry.resolve::<LightGroup2dSceneService>(),

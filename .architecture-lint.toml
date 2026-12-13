@@ -47,3 +47,19 @@ reason = "plugins register console commands through console-api contracts, not t
 from_prefix = "crates/scripting/"
 to_prefix = "plugins/"
 reason = "plugins install their script namespaces through scripting rhai-api contracts"
+
+# Plugin-to-plugin edges are forbidden except the allowlist below: gameplay composes effects,
+# and the camera family (core / optics / profiles / focus-depth) is one design unit.
+[[forbid]]
+from_prefix = "plugins/"
+to_prefix = "plugins/"
+reason = "plugins share data through engine api crates and services through registries; only allowlisted composition edges may depend on another plugin"
+allow = [
+    { from = "plugins/gameplay/behavior", to = "plugins/camera/camera-core" },
+    { from = "plugins/gameplay/behavior", to = "plugins/vfx/particles-2d" },
+    { from = "plugins/gameplay/behavior", to = "plugins/camera/shutter-motion" },
+    { from = "plugins/camera/camera-core", to = "plugins/camera/camera-optics" },
+    { from = "plugins/camera/camera-core", to = "plugins/camera/camera-profiles" },
+    { from = "plugins/camera/focus-depth", to = "plugins/camera/camera-core" },
+    { from = "plugins/camera/camera-optics", to = "plugins/camera/camera-profiles" },
+]
