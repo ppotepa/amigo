@@ -778,12 +778,17 @@ fn builds_hydration_plan_for_playground_2d_screen_space_preview() {
 
 struct TestDocumentHydrator {
     id: &'static str,
+    order: i32,
     entity_name: &'static str,
 }
 
 impl crate::SceneDocumentHydrator for TestDocumentHydrator {
     fn id(&self) -> &'static str {
         self.id
+    }
+
+    fn order(&self) -> i32 {
+        self.order
     }
 
     fn hydrate_document(
@@ -799,7 +804,7 @@ impl crate::SceneDocumentHydrator for TestDocumentHydrator {
 }
 
 #[test]
-fn document_hydrators_run_in_id_order_before_entity_commands() {
+fn document_hydrators_run_in_order_then_id_before_entity_commands() {
     let document = load_scene_document_from_str(
         r#"
 version: 1
@@ -816,24 +821,36 @@ entities:
     let registry = crate::SceneDocumentHydratorRegistry::default();
     registry
         .register(TestDocumentHydrator {
-            id: "20-second",
+            id: "second",
+            order: 20,
             entity_name: "doc-second",
         })
         .expect("register second");
     registry
         .register(TestDocumentHydrator {
-            id: "10-first",
-            entity_name: "doc-first",
+            id: "zeta",
+            order: 10,
+            entity_name: "doc-zeta",
         })
-        .expect("register first");
+        .expect("register zeta");
+    registry
+        .register(TestDocumentHydrator {
+            id: "alpha",
+            order: 10,
+            entity_name: "doc-alpha",
+        })
+        .expect("register alpha");
     assert!(
         registry
             .register(TestDocumentHydrator {
-                id: "10-first",
+                id: "alpha",
+                order: 0,
                 entity_name: "dup",
             })
-            .is_err()
+            .is_err(),
+        "duplicate id must be rejected regardless of order"
     );
+    assert_eq!(registry.ids(), ["alpha", "zeta", "second"]);
 
     let plan = super::super::build_scene_hydration_plan_with_registries(
         "test",
@@ -852,7 +869,7 @@ entities:
             _ => None,
         })
         .collect();
-    assert_eq!(spawned, ["doc-first", "doc-second", "probe"]);
+    assert_eq!(spawned, ["doc-alpha", "doc-zeta", "doc-second", "probe"]);
 
     let without_registry = build_scene_hydration_plan("test", &document).expect("plan");
     assert!(!without_registry.commands.iter().any(|command| matches!(

@@ -10,7 +10,8 @@ use super::light_group_command::{
     LightGroup2dSourceKindSceneCommand, LightGroup2dSourceSceneCommand,
 };
 
-pub const LIGHT_2D_DOCUMENT_HYDRATOR_ID: &str = "20-light-2d";
+pub const LIGHT_2D_DOCUMENT_HYDRATOR_ID: &str = "light-2d";
+pub const LIGHT_2D_DOCUMENT_HYDRATOR_ORDER: i32 = 20;
 
 /// Hydrates `document.visual2d.light_groups`. Runs after the composition
 /// hydrator, so command order is spatial, layers, routes, light groups.
@@ -19,6 +20,10 @@ pub struct Light2dDocumentHydrator;
 impl SceneDocumentHydrator for Light2dDocumentHydrator {
     fn id(&self) -> &'static str {
         LIGHT_2D_DOCUMENT_HYDRATOR_ID
+    }
+
+    fn order(&self) -> i32 {
+        LIGHT_2D_DOCUMENT_HYDRATOR_ORDER
     }
 
     fn hydrate_document(

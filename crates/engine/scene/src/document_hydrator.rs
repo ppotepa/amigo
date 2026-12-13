@@ -1,4 +1,3 @@
-use std::collections::BTreeMap;
 use std::sync::{Arc, RwLock};
 
 use amigo_core::{AmigoError, AmigoResult};
@@ -17,9 +16,12 @@ pub struct SceneDocumentHydrationContext<'a> {
 /// Hydrates a section of the scene document that is not tied to one entity
 /// component. Runs once per scene, before the entity loop.
 pub trait SceneDocumentHydrator: Send + Sync {
-    /// Unique id; hydrators run in ascending id order, so use an ordering
-    /// prefix such as `10-composition`.
+    /// Unique id. Duplicate ids are rejected at registration.
     fn id(&self) -> &'static str;
+
+    /// Run position. Hydrators run in ascending `(order, id)`; the id only
+    /// breaks ties between hydrators with the same order.
+    fn order(&self) -> i32;
 
     fn hydrate_document(
         &self,
@@ -29,7 +31,8 @@ pub trait SceneDocumentHydrator: Send + Sync {
 
 #[derive(Default)]
 pub struct SceneDocumentHydratorRegistry {
-    hydrators: RwLock<BTreeMap<&'static str, Arc<dyn SceneDocumentHydrator>>>,
+    /// Kept sorted by `(order, id)`.
+    hydrators: RwLock<Vec<Arc<dyn SceneDocumentHydrator>>>,
 }
 
 impl SceneDocumentHydratorRegistry {
@@ -42,25 +45,27 @@ impl SceneDocumentHydratorRegistry {
             .hydrators
             .write()
             .expect("scene document hydrator registry poisoned");
-        if hydrators.contains_key(id) {
+        if hydrators.iter().any(|existing| existing.id() == id) {
             return Err(AmigoError::Message(format!(
                 "scene document hydrator `{id}` is already registered"
             )));
         }
-        hydrators.insert(id, Arc::new(hydrator));
+        hydrators.push(Arc::new(hydrator));
+        hydrators.sort_by_key(|hydrator| (hydrator.order(), hydrator.id()));
         Ok(())
     }
 
+    /// Ids in run order.
     pub fn ids(&self) -> Vec<&'static str> {
         self.hydrators
             .read()
             .expect("scene document hydrator registry poisoned")
-            .keys()
-            .copied()
+            .iter()
+            .map(|hydrator| hydrator.id())
             .collect()
     }
 
-    /// Runs every hydrator in ascending id order.
+    /// Runs every hydrator in ascending `(order, id)` order.
     pub fn hydrate(
         &self,
         source_mod: &str,
@@ -71,9 +76,7 @@ impl SceneDocumentHydratorRegistry {
             .hydrators
             .read()
             .expect("scene document hydrator registry poisoned")
-            .values()
-            .cloned()
-            .collect();
+            .clone();
         for hydrator in hydrators {
             hydrator.hydrate_document(&mut SceneDocumentHydrationContext {
                 source_mod,

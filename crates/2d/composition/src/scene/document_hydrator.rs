@@ -12,7 +12,8 @@ use super::command::{
     render_layer_2d_plugin_scene_command, visual2d_spatial_plugin_scene_command,
 };
 
-pub const COMPOSITION_2D_DOCUMENT_HYDRATOR_ID: &str = "10-composition";
+pub const COMPOSITION_2D_DOCUMENT_HYDRATOR_ID: &str = "composition";
+pub const COMPOSITION_2D_DOCUMENT_HYDRATOR_ORDER: i32 = 10;
 
 /// Hydrates the composition part of `document.visual2d`: depth space, render
 /// layers and light routes. Command order: spatial, layers, routes.
@@ -21,6 +22,10 @@ pub struct Composition2dDocumentHydrator;
 impl SceneDocumentHydrator for Composition2dDocumentHydrator {
     fn id(&self) -> &'static str {
         COMPOSITION_2D_DOCUMENT_HYDRATOR_ID
+    }
+
+    fn order(&self) -> i32 {
+        COMPOSITION_2D_DOCUMENT_HYDRATOR_ORDER
     }
 
     fn hydrate_document(
