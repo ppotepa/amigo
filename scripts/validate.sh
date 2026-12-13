@@ -10,7 +10,16 @@ echo '==> plugin contracts'
 cargo run -p amigo-plugin-check -- validate --workspace --plugins plugins
 
 echo '==> architecture dependencies'
-python3 scripts/architecture-lint.py
+# python3 can resolve to the Windows Store alias, which fails instead of running.
+python_bin=''
+for candidate in python3 python; do
+  if command -v "$candidate" >/dev/null 2>&1 && "$candidate" -c 'import sys; sys.exit(sys.version_info[0] != 3)' >/dev/null 2>&1; then
+    python_bin="$candidate"
+    break
+  fi
+done
+if [ -z "$python_bin" ]; then echo 'Python 3 is required for architecture dependency lint' >&2; exit 1; fi
+"$python_bin" scripts/architecture-lint.py
 
 echo '==> workspace check'
 cargo check --workspace --all-targets
