@@ -1,6 +1,5 @@
 pub(crate) struct RhaiRuntimeServices {
     pub scene: Option<Arc<SceneService>>,
-    pub vector_scene: Option<Arc<VectorSceneService>>,
     pub motion_scene: Option<Arc<Motion2dSceneService>>,
     pub particle_scene: Option<Arc<Particle2dSceneService>>,
     pub particle_preset_scene: Option<Arc<ParticlePreset2dService>>,
@@ -34,7 +33,6 @@ impl RhaiRuntimeServices {
     pub fn resolve(registry: &ServiceRegistry) -> Self {
         Self {
             scene: registry.resolve::<SceneService>(),
-            vector_scene: registry.resolve::<VectorSceneService>(),
             motion_scene: registry.resolve::<Motion2dSceneService>(),
             particle_scene: registry.resolve::<Particle2dSceneService>(),
             particle_preset_scene: registry.resolve::<ParticlePreset2dService>(),
@@ -76,7 +74,6 @@ impl RhaiScriptRuntime {
     fn from_services(services: RhaiRuntimeServices) -> Self {
         Self::new_with_services_and_ui_theme_and_particle_presets_with_post_fx(
             services.scene,
-            services.vector_scene,
             services.motion_scene,
             services.particle_scene,
             services.particle_preset_scene,

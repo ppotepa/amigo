@@ -11,7 +11,7 @@ use amigo_core::{LaunchSelection, RuntimeDiagnostics};
 use amigo_input_actions::{InputActionBinding, InputActionId, InputActionMap, InputActionService};
 use amigo_input_api::{InputState, KeyCode};
 use amigo_light_2d_plugin::Material2dLightingMode;
-use amigo_math::{ColorRgba, Transform2, Transform3, Vec2, Vec3};
+use amigo_math::{ColorRgba, Transform3, Vec2, Vec3};
 use amigo_modding::{DiscoveredMod, ModCatalog, ModManifest, ModSceneManifest};
 use amigo_particles_2d_plugin::{
     Particle2dSceneService, ParticleEmitter2d, ParticleEmitter2dCommand, ParticleShape2d,
@@ -32,10 +32,6 @@ use amigo_shutter_motion_plugin::{
 };
 use amigo_state::{SceneStateService, SceneTimerService, SessionStateService};
 use amigo_ui::{UiTheme, UiThemePalette, UiThemeService};
-use amigo_vector_2d_plugin::{
-    VectorSceneService, VectorShape2d, VectorShape2dDrawCommand, VectorShapeKind2d, VectorStyle2d,
-    VectorViewportFit2d,
-};
 
 use crate::{RhaiFrameClock, RhaiScriptRuntime};
 use amigo_scripting_api::ScriptRuntime;

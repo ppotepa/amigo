@@ -1,12 +1,41 @@
 use std::sync::Arc;
 
 use amigo_math::Vec2;
-use amigo_vector_2d_plugin::{RadialJitterPolygon, VectorSceneService};
-use rhai::{Array, Dynamic, FLOAT, INT, Map};
+use amigo_runtime::ServiceRegistry;
+use amigo_scripting_rhai_api::RhaiDomainBindings;
+use rhai::{Array, Dynamic, Map, FLOAT, INT};
+
+use crate::vector::{RadialJitterPolygon, VectorSceneService};
+
+/// Installs `world.vector` into the Rhai scripting backend.
+pub struct Vector2dRhaiBindings;
+
+impl RhaiDomainBindings for Vector2dRhaiBindings {
+    fn namespace(&self) -> &'static str {
+        "vector"
+    }
+
+    fn register_api(&self, engine: &mut rhai::Engine) {
+        engine
+            .register_type_with_name::<Vector2dApi>("WorldVector2d")
+            .register_fn("set_polygon", Vector2dApi::set_polygon)
+            .register_fn("set_polyline", Vector2dApi::set_polyline)
+            .register_fn(
+                "set_radial_jitter_polygon",
+                Vector2dApi::set_radial_jitter_polygon,
+            );
+    }
+
+    fn world_value(&self, services: &ServiceRegistry) -> Option<Dynamic> {
+        Some(Dynamic::from(Vector2dApi {
+            vector_scene: services.resolve::<VectorSceneService>(),
+        }))
+    }
+}
 
 #[derive(Clone)]
 pub struct Vector2dApi {
-    pub(crate) vector_scene: Option<Arc<VectorSceneService>>,
+    vector_scene: Option<Arc<VectorSceneService>>,
 }
 
 impl Vector2dApi {
@@ -171,15 +200,4 @@ fn dynamic_to_f32(value: Dynamic) -> Option<f32> {
     }
 
     None
-}
-
-pub(crate) fn register_api(engine: &mut rhai::Engine) {
-    engine
-        .register_type_with_name::<Vector2dApi>("WorldVector2d")
-        .register_fn("set_polygon", Vector2dApi::set_polygon)
-        .register_fn("set_polyline", Vector2dApi::set_polyline)
-        .register_fn(
-            "set_radial_jitter_polygon",
-            Vector2dApi::set_radial_jitter_polygon,
-        );
 }

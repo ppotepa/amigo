@@ -18,7 +18,6 @@ use amigo_scripting_api::{
 use amigo_shutter_motion_plugin::Motion2dSceneService;
 use amigo_state::{SceneStateService, SceneTimerService, SessionStateService};
 use amigo_ui::UiThemeService;
-use amigo_vector_2d_plugin::VectorSceneService;
 
 use crate::bindings::actions::ActionsApi;
 use crate::bindings::arcade::ArcadeApi;
@@ -53,7 +52,6 @@ use crate::bindings::time::{ScriptTimeState, TimeApi};
 use crate::bindings::timers::TimersApi;
 use crate::bindings::trace::TraceApi;
 use crate::bindings::ui::UiApi;
-use crate::bindings::vector2d::Vector2dApi;
 
 #[derive(Clone)]
 pub struct WorldApi {
@@ -81,7 +79,6 @@ pub struct WorldApi {
     particles: ParticlesApi,
     state: StateApi,
     session: SessionApi,
-    vector2d: Vector2dApi,
     text2d: Text2dApi,
     mesh3d: Mesh3dApi,
     material3d: Material3dApi,
@@ -99,7 +96,6 @@ impl WorldApi {
     #[allow(clippy::too_many_arguments)]
     pub fn new(
         scene: Option<Arc<SceneService>>,
-        vector_scene: Option<Arc<VectorSceneService>>,
         motion_scene: Option<Arc<Motion2dSceneService>>,
         particle_scene: Option<Arc<Particle2dSceneService>>,
         particle_preset_scene: Option<Arc<ParticlePreset2dService>>,
@@ -213,7 +209,6 @@ impl WorldApi {
             session: SessionApi {
                 session: session_service,
             },
-            vector2d: Vector2dApi { vector_scene },
             text2d: Text2dApi {
                 launch_selection: launch_selection.clone(),
                 command_queue: command_queue.clone(),
@@ -350,10 +345,6 @@ impl WorldApi {
         self.session.clone()
     }
 
-    pub fn vector2d(&mut self) -> Vector2dApi {
-        self.vector2d.clone()
-    }
-
     pub fn text2d(&mut self) -> Text2dApi {
         self.text2d.clone()
     }
@@ -455,7 +446,6 @@ pub(crate) fn register_api(engine: &mut rhai::Engine) {
         .register_get("particles", WorldApi::particles)
         .register_get("state", WorldApi::state)
         .register_get("session", WorldApi::session)
-        .register_get("vector", WorldApi::vector2d)
         .register_get("text2d", WorldApi::text2d)
         .register_get("mesh3d", WorldApi::mesh3d)
         .register_get("material3d", WorldApi::material3d)

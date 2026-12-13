@@ -20,6 +20,10 @@ impl RuntimePlugin for Vector2dPlugin {
             registry,
             crate::render_layer_participants::VectorRenderLayerParticipants,
         )?;
+        amigo_scripting_rhai_api::register_rhai_domain_bindings(
+            registry,
+            crate::scripting::rhai_api::Vector2dRhaiBindings,
+        )?;
         amigo_scene::register_scene_reset_handler(
             registry,
             super::reset::Vector2dSceneResetHandler,
