@@ -3,8 +3,6 @@ use std::sync::Arc;
 
 use amigo_2d_physics::Physics2dSceneService;
 use amigo_assets::AssetCatalog;
-use amigo_camera_core_plugin::{CameraFocusTarget2dService, CameraService};
-use amigo_composite_plugin::PostFx2dService;
 use amigo_core::{LaunchSelection, RuntimeDiagnostics};
 use amigo_editor_api::{InspectRequest, InspectRequestService};
 use amigo_input_actions::InputActionService;
@@ -21,7 +19,6 @@ use crate::bindings::actions::ActionsApi;
 use crate::bindings::assets::AssetsApi;
 use crate::bindings::audio::AudioApi;
 use crate::bindings::beacon2d::Beacon2dApi;
-use crate::bindings::camera::CameraApi;
 use crate::bindings::debug::DebugApi;
 use crate::bindings::entities::EntitiesApi;
 use crate::bindings::input::InputApi;
@@ -33,7 +30,6 @@ use crate::bindings::mod_api::ModApi;
 use crate::bindings::physics::PhysicsApi;
 use crate::bindings::physics3d::Physics3dApi;
 use crate::bindings::pools::PoolsApi;
-use crate::bindings::postfx::PostFxApi;
 use crate::bindings::random::{RandomApi, ScriptRandomState};
 use crate::bindings::render2d::Render2dApi;
 use crate::bindings::runtime::RuntimeApi;
@@ -57,10 +53,8 @@ pub struct WorldApi {
     render2d: Render2dApi,
     light2d: Light2dApi,
     actions: ActionsApi,
-    camera: CameraApi,
     physics: PhysicsApi,
     physics3d: Physics3dApi,
-    postfx: PostFxApi,
     pools: PoolsApi,
     random: RandomApi,
     time: TimeApi,
@@ -87,9 +81,6 @@ impl WorldApi {
     pub fn new(
         scene: Option<Arc<SceneService>>,
         physics_scene: Option<Arc<Physics2dSceneService>>,
-        post_fx: Option<Arc<PostFx2dService>>,
-        camera_service: Option<Arc<CameraService>>,
-        focus_targets_2d: Option<Arc<CameraFocusTarget2dService>>,
         pool_scene: Option<Arc<EntityPoolSceneService>>,
         lifetime_scene: Option<Arc<LifetimeSceneService>>,
         state_service: Option<Arc<SceneStateService>>,
@@ -138,11 +129,6 @@ impl WorldApi {
                 actions: input_actions.clone(),
                 input_state: input_state.clone(),
             },
-            camera: CameraApi {
-                camera_service,
-                focus_targets_2d,
-                asset_catalog: asset_catalog.clone(),
-            },
             physics: PhysicsApi {
                 scene: scene.clone(),
                 physics_scene: physics_scene.clone(),
@@ -151,7 +137,6 @@ impl WorldApi {
                 launch_selection: launch_selection.clone(),
                 command_queue: command_queue.clone(),
             },
-            postfx: PostFxApi { post_fx },
             pools: PoolsApi {
                 scene: scene.clone(),
                 pools: pool_scene.clone(),
@@ -250,20 +235,12 @@ impl WorldApi {
         self.actions.clone()
     }
 
-    pub fn camera(&mut self) -> CameraApi {
-        self.camera.clone()
-    }
-
     pub fn physics(&mut self) -> PhysicsApi {
         self.physics.clone()
     }
 
     pub fn physics3d(&mut self) -> Physics3dApi {
         self.physics3d.clone()
-    }
-
-    pub fn postfx(&mut self) -> PostFxApi {
-        self.postfx.clone()
     }
 
     pub fn pools(&mut self) -> PoolsApi {
@@ -386,10 +363,8 @@ pub(crate) fn register_api(engine: &mut rhai::Engine) {
         .register_get("render2d", WorldApi::render2d)
         .register_get("light2d", WorldApi::light2d)
         .register_get("actions", WorldApi::actions)
-        .register_get("camera", WorldApi::camera)
         .register_get("physics", WorldApi::physics)
         .register_get("physics3d", WorldApi::physics3d)
-        .register_get("postfx", WorldApi::postfx)
         .register_get("pools", WorldApi::pools)
         .register_get("random", WorldApi::random)
         .register_get("time", WorldApi::time)

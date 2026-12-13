@@ -142,9 +142,6 @@ impl RhaiScriptRuntime {
         Self::new_with_services_and_ui_theme_and_particle_presets_with_post_fx(
             scene,
             physics_scene,
-            None,
-            None,
-            None,
             pool_scene,
             lifetime_scene,
             state_service,
@@ -193,9 +190,6 @@ impl RhaiScriptRuntime {
         Self::new_with_services_and_ui_theme_and_particle_presets_with_post_fx(
             scene,
             physics_scene,
-            None,
-            None,
-            None,
             pool_scene,
             lifetime_scene,
             state_service,
@@ -223,9 +217,6 @@ impl RhaiScriptRuntime {
     fn new_with_services_and_ui_theme_and_particle_presets_with_post_fx(
         scene: Option<Arc<SceneService>>,
         physics_scene: Option<Arc<Physics2dSceneService>>,
-        post_fx: Option<Arc<PostFx2dService>>,
-        camera_service: Option<Arc<CameraService>>,
-        focus_targets_2d: Option<Arc<CameraFocusTarget2dService>>,
         pool_scene: Option<Arc<EntityPoolSceneService>>,
         lifetime_scene: Option<Arc<LifetimeSceneService>>,
         state_service: Option<Arc<SceneStateService>>,
@@ -261,9 +252,6 @@ impl RhaiScriptRuntime {
         let world = WorldApi::new(
             scene.clone(),
             physics_scene.clone(),
-            post_fx.clone(),
-            camera_service.clone(),
-            focus_targets_2d.clone(),
             pool_scene.clone(),
             lifetime_scene.clone(),
             Some(state_service.clone()),

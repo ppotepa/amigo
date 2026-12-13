@@ -24,6 +24,10 @@ impl RuntimePlugin for CameraPlugin {
     fn register(&self, registry: &mut ServiceRegistry) -> AmigoResult<()> {
         registry.register(CameraService::default())?;
         registry.register(CameraFocusTarget2dService::default())?;
+        amigo_scripting_rhai_api::register_rhai_domain_bindings(
+            registry,
+            crate::scripting::rhai_api::CameraRhaiBindings,
+        )?;
         registry.register(CameraFollow2dSceneService::default())?;
         registry.register(Parallax2dSceneService::default())?;
         amigo_scene::register_scene_reset_handler(

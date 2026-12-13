@@ -2,10 +2,8 @@ pub(crate) fn default_domain_namespaces() -> Vec<String> {
     [
         "assets",
         "audio",
-        "camera",
         "physics",
         "physics3d",
-        "postfx",
         "pools",
         "mod",
         "layered_image2d",
