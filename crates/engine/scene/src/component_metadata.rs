@@ -1,114 +1,13 @@
-use crate::MetadataTraitKind;
+use crate::{editor_property, MetadataTraitKind};
 
+mod builder;
 mod model;
 
+pub use builder::*;
 pub use model::*;
 
-macro_rules! p {
-    ($path:literal, $label:literal, $kind:expr, $editor:expr, $trait_kind:expr, $group:literal) => {
-        EditorPropertyDescriptor {
-            path: $path,
-            label: $label,
-            value_kind: $kind,
-            access: EditorPropertyAccess::Editable,
-            editor: $editor,
-            asset_domain: None,
-            trait_kind: Some($trait_kind),
-            group: $group,
-            patch_op: None,
-            number_constraints: None,
-            options: &[],
-            visibility: EditorPropertyVisibility::Advanced,
-            order: 0,
-            tags: &["Unsupported"],
-            readonly_reason: Some("No live runtime binding yet"),
-            binding_template: None,
-        }
-    };
-    (live $path:literal, $label:literal, $kind:expr, $editor:expr, $trait_kind:expr, $group:literal, $binding:expr) => {
-        EditorPropertyDescriptor {
-            path: $path,
-            label: $label,
-            value_kind: $kind,
-            access: EditorPropertyAccess::Editable,
-            editor: $editor,
-            asset_domain: None,
-            trait_kind: Some($trait_kind),
-            group: $group,
-            patch_op: None,
-            number_constraints: None,
-            options: &[],
-            visibility: EditorPropertyVisibility::Advanced,
-            order: 0,
-            tags: &["Live"],
-            readonly_reason: None,
-            binding_template: Some($binding),
-        }
-    };
-    (num $path:literal, $label:literal, $kind:expr, $editor:expr, $trait_kind:expr, $group:literal, $constraints:expr) => {
-        EditorPropertyDescriptor {
-            path: $path,
-            label: $label,
-            value_kind: $kind,
-            access: EditorPropertyAccess::Editable,
-            editor: $editor,
-            asset_domain: None,
-            trait_kind: Some($trait_kind),
-            group: $group,
-            patch_op: None,
-            number_constraints: Some($constraints),
-            options: &[],
-            visibility: EditorPropertyVisibility::Primary,
-            order: 0,
-            tags: &["Unsupported"],
-            readonly_reason: Some("No live runtime binding yet"),
-            binding_template: None,
-        }
-    };
-    (live num $path:literal, $label:literal, $kind:expr, $editor:expr, $trait_kind:expr, $group:literal, $constraints:expr, $binding:expr) => {
-        EditorPropertyDescriptor {
-            path: $path,
-            label: $label,
-            value_kind: $kind,
-            access: EditorPropertyAccess::Editable,
-            editor: $editor,
-            asset_domain: None,
-            trait_kind: Some($trait_kind),
-            group: $group,
-            patch_op: None,
-            number_constraints: Some($constraints),
-            options: &[],
-            visibility: EditorPropertyVisibility::Primary,
-            order: 0,
-            tags: &["Live"],
-            readonly_reason: None,
-            binding_template: Some($binding),
-        }
-    };
-    (ro $path:literal, $label:literal, $trait_kind:expr, $group:literal) => {
-        EditorPropertyDescriptor {
-            path: $path,
-            label: $label,
-            value_kind: EditorPropertyValueKind::String,
-            access: EditorPropertyAccess::ReadOnly,
-            editor: EditorPropertyEditorKind::ReadOnly,
-            asset_domain: None,
-            trait_kind: Some($trait_kind),
-            group: $group,
-            patch_op: None,
-            number_constraints: None,
-            options: &[],
-            visibility: EditorPropertyVisibility::Advanced,
-            order: 0,
-            tags: &["Readonly"],
-            readonly_reason: Some("Descriptor metadata"),
-            binding_template: None,
-        }
-    };
-}
-
 pub fn lightmap_2d_source_descriptor() -> ComponentTypeDescriptor {
-    generic_component_descriptor(
+    entity_component_descriptor(
         "LightMap2DSource",
         "LightMap2DSource",
         "Light Map 2D Source",
@@ -118,7 +17,7 @@ pub fn lightmap_2d_source_descriptor() -> ComponentTypeDescriptor {
             MetadataTraitKind::GenericEditable,
         ],
         &[
-            p!(
+            editor_property!(
                 "id",
                 "Id",
                 EditorPropertyValueKind::String,
@@ -126,8 +25,8 @@ pub fn lightmap_2d_source_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::Renderable2D,
                 "render2d.lightmap"
             ),
-            p!(ro "source", "Source", MetadataTraitKind::Renderable2D, "render2d.lightmap"),
-            p!(ro "channels", "Channels", MetadataTraitKind::Renderable2D, "render2d.lightmap"),
+            editor_property!(ro "source", "Source", MetadataTraitKind::Renderable2D, "render2d.lightmap"),
+            editor_property!(ro "channels", "Channels", MetadataTraitKind::Renderable2D, "render2d.lightmap"),
         ],
         &[],
         TransformPolicy::None,
@@ -138,7 +37,7 @@ pub fn lightmap_2d_source_descriptor() -> ComponentTypeDescriptor {
 }
 
 pub fn trigger_2d_descriptor() -> ComponentTypeDescriptor {
-    generic_component_descriptor(
+    entity_component_descriptor(
         "Trigger2D",
         "Trigger2D",
         "Trigger 2D",
@@ -154,7 +53,7 @@ pub fn trigger_2d_descriptor() -> ComponentTypeDescriptor {
             MetadataTraitKind::GenericEditable,
         ],
         &[
-            p!(
+            editor_property!(
                 "size",
                 "Size",
                 EditorPropertyValueKind::Vec2,
@@ -162,7 +61,7 @@ pub fn trigger_2d_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::HasBounds2D,
                 "bounds2.size"
             ),
-            p!(
+            editor_property!(
                 "offset",
                 "Offset",
                 EditorPropertyValueKind::Vec2,
@@ -170,7 +69,7 @@ pub fn trigger_2d_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::HasBounds2D,
                 "bounds2.offset"
             ),
-            p!(
+            editor_property!(
                 "layer",
                 "Layer",
                 EditorPropertyValueKind::String,
@@ -178,8 +77,8 @@ pub fn trigger_2d_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::Collidable2D,
                 "collision.layer"
             ),
-            p!(ro "mask", "Mask", MetadataTraitKind::Collidable2D, "collision.mask"),
-            p!(
+            editor_property!(ro "mask", "Mask", MetadataTraitKind::Collidable2D, "collision.mask"),
+            editor_property!(
                 "event",
                 "Event",
                 EditorPropertyValueKind::String,
@@ -264,38 +163,8 @@ pub fn script_component_descriptor() -> ComponentTypeDescriptor {
     }
 }
 
-fn generic_component_descriptor(
-    kind_id: &'static str,
-    type_name: &'static str,
-    label: &'static str,
-    domains: &'static [ComponentDomain],
-    metadata_traits: &'static [MetadataTraitKind],
-    properties: &'static [EditorPropertyDescriptor],
-    asset_refs: &'static [ComponentAssetRefDescriptor],
-    transform_policy: TransformPolicy,
-    bounds_policy: BoundsPolicy,
-    editor_controls: &'static [EditorControlKind],
-    patch_ops: &'static [EditorPatchOpKind],
-) -> ComponentTypeDescriptor {
-    ComponentTypeDescriptor {
-        kind_id,
-        type_name,
-        label,
-        domains,
-        owner_scopes: ENTITY_OWNER_SCOPES,
-        default_yaml: None,
-        metadata_traits,
-        asset_refs,
-        properties,
-        transform_policy,
-        bounds_policy,
-        editor_controls,
-        patch_ops,
-    }
-}
-
 pub fn aabb_collider_2d_descriptor() -> ComponentTypeDescriptor {
-    generic_component_descriptor(
+    entity_component_descriptor(
         "AabbCollider2D",
         "AabbCollider2D",
         "AABB Collider 2D",
@@ -309,7 +178,7 @@ pub fn aabb_collider_2d_descriptor() -> ComponentTypeDescriptor {
             MetadataTraitKind::GenericEditable,
         ],
         &[
-            p!(
+            editor_property!(
                 "size",
                 "Size",
                 EditorPropertyValueKind::Vec2,
@@ -317,7 +186,7 @@ pub fn aabb_collider_2d_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::HasBounds2D,
                 "bounds2.size"
             ),
-            p!(
+            editor_property!(
                 "offset",
                 "Offset",
                 EditorPropertyValueKind::Vec2,
@@ -325,7 +194,7 @@ pub fn aabb_collider_2d_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::HasBounds2D,
                 "bounds2.offset"
             ),
-            p!(
+            editor_property!(
                 "layer",
                 "Layer",
                 EditorPropertyValueKind::String,
@@ -333,7 +202,7 @@ pub fn aabb_collider_2d_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::Collidable2D,
                 "collision.layer"
             ),
-            p!(ro "mask", "Mask", MetadataTraitKind::Collidable2D, "collision.mask"),
+            editor_property!(ro "mask", "Mask", MetadataTraitKind::Collidable2D, "collision.mask"),
         ],
         &[],
         TransformPolicy::UsesEntityTransform2,
@@ -350,7 +219,7 @@ pub fn aabb_collider_2d_descriptor() -> ComponentTypeDescriptor {
 }
 
 pub fn circle_collider_2d_descriptor() -> ComponentTypeDescriptor {
-    generic_component_descriptor(
+    entity_component_descriptor(
         "CircleCollider2D",
         "CircleCollider2D",
         "Circle Collider 2D",
@@ -363,7 +232,7 @@ pub fn circle_collider_2d_descriptor() -> ComponentTypeDescriptor {
             MetadataTraitKind::HasEditorControls,
             MetadataTraitKind::GenericEditable,
         ],
-        &[p!(
+        &[editor_property!(
             "radius",
             "Radius",
             EditorPropertyValueKind::Number,
@@ -386,7 +255,7 @@ pub fn circle_collider_2d_descriptor() -> ComponentTypeDescriptor {
 }
 
 pub fn input_action_map_descriptor() -> ComponentTypeDescriptor {
-    let mut descriptor = generic_component_descriptor(
+    let mut descriptor = entity_component_descriptor(
         "InputActionMap",
         "InputActionMap",
         "Input Action Map",
@@ -396,7 +265,7 @@ pub fn input_action_map_descriptor() -> ComponentTypeDescriptor {
             MetadataTraitKind::GenericEditable,
         ],
         &[
-            p!(
+            editor_property!(
                 "id",
                 "Map ID",
                 EditorPropertyValueKind::String,
@@ -404,7 +273,7 @@ pub fn input_action_map_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::InputBindable,
                 "input.identity"
             ),
-            p!(
+            editor_property!(
                 "active",
                 "Active",
                 EditorPropertyValueKind::Bool,
@@ -412,7 +281,7 @@ pub fn input_action_map_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::InputBindable,
                 "input.state"
             ),
-            p!(ro "actions", "Actions", MetadataTraitKind::InputBindable, "input.selection"),
+            editor_property!(ro "actions", "Actions", MetadataTraitKind::InputBindable, "input.selection"),
         ],
         &[],
         TransformPolicy::None,
@@ -429,30 +298,8 @@ active: true",
     descriptor
 }
 
-fn generic_data_descriptor(
-    kind_id: &'static str,
-    type_name: &'static str,
-    label: &'static str,
-    traits: &'static [MetadataTraitKind],
-    properties: &'static [EditorPropertyDescriptor],
-) -> ComponentTypeDescriptor {
-    generic_component_descriptor(
-        kind_id,
-        type_name,
-        label,
-        &[ComponentDomain::Data],
-        traits,
-        properties,
-        &[],
-        TransformPolicy::None,
-        BoundsPolicy::None,
-        &[EditorControlKind::InspectorOnly],
-        &[],
-    )
-}
-
 pub fn behavior_descriptor() -> ComponentTypeDescriptor {
-    generic_component_descriptor(
+    entity_component_descriptor(
         "Behavior",
         "Behavior",
         "Behavior",
@@ -469,7 +316,7 @@ pub fn behavior_descriptor() -> ComponentTypeDescriptor {
             MetadataTraitKind::GenericEditable,
         ],
         &[
-            p!(
+            editor_property!(
                 "kind",
                 "Kind",
                 EditorPropertyValueKind::String,
@@ -477,7 +324,7 @@ pub fn behavior_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::Scriptable,
                 "script.conditions"
             ),
-            p!(
+            editor_property!(
                 "action",
                 "Action",
                 EditorPropertyValueKind::String,
@@ -485,7 +332,7 @@ pub fn behavior_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::Scriptable,
                 "script.conditions"
             ),
-            p!(
+            editor_property!(
                 "scene",
                 "Scene",
                 EditorPropertyValueKind::String,
@@ -493,7 +340,7 @@ pub fn behavior_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::Scriptable,
                 "script.conditions"
             ),
-            p!(
+            editor_property!(
                 "target",
                 "Target",
                 EditorPropertyValueKind::String,
@@ -501,7 +348,7 @@ pub fn behavior_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::Scriptable,
                 "script.conditions"
             ),
-            p!(
+            editor_property!(
                 "input",
                 "Input",
                 EditorPropertyValueKind::String,
@@ -509,7 +356,7 @@ pub fn behavior_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::InputBindable,
                 "input.selection"
             ),
-            p!(
+            editor_property!(
                 "source",
                 "Source",
                 EditorPropertyValueKind::String,
@@ -517,7 +364,7 @@ pub fn behavior_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::Scriptable,
                 "script.conditions"
             ),
-            p!(
+            editor_property!(
                 "emitter",
                 "Emitter",
                 EditorPropertyValueKind::String,
@@ -525,9 +372,9 @@ pub fn behavior_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::EventSource,
                 "events.source"
             ),
-            p!(ro "enabled_when", "Enabled When", MetadataTraitKind::Scriptable, "script.conditions"),
-            p!(ro "phases", "Phases", MetadataTraitKind::Scriptable, "script.conditions"),
-            p!(
+            editor_property!(ro "enabled_when", "Enabled When", MetadataTraitKind::Scriptable, "script.conditions"),
+            editor_property!(ro "phases", "Phases", MetadataTraitKind::Scriptable, "script.conditions"),
+            editor_property!(
                 "up_action",
                 "Up Action",
                 EditorPropertyValueKind::String,
@@ -535,7 +382,7 @@ pub fn behavior_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::InputBindable,
                 "input.selection"
             ),
-            p!(
+            editor_property!(
                 "down_action",
                 "Down Action",
                 EditorPropertyValueKind::String,
@@ -543,7 +390,7 @@ pub fn behavior_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::InputBindable,
                 "input.selection"
             ),
-            p!(
+            editor_property!(
                 "confirm_action",
                 "Confirm Action",
                 EditorPropertyValueKind::String,
@@ -551,8 +398,8 @@ pub fn behavior_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::InputBindable,
                 "input.selection"
             ),
-            p!(ro "confirm_events", "Confirm Events", MetadataTraitKind::EventSource, "events.confirmation"),
-            p!(
+            editor_property!(ro "confirm_events", "Confirm Events", MetadataTraitKind::EventSource, "events.confirmation"),
+            editor_property!(
                 "index_state",
                 "Index State",
                 EditorPropertyValueKind::String,
@@ -560,7 +407,7 @@ pub fn behavior_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::InputBindable,
                 "input.selection"
             ),
-            p!(
+            editor_property!(
                 "item_count",
                 "Item Count",
                 EditorPropertyValueKind::Number,
@@ -568,7 +415,7 @@ pub fn behavior_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::InputBindable,
                 "input.selection"
             ),
-            p!(
+            editor_property!(
                 "cooldown",
                 "Cooldown",
                 EditorPropertyValueKind::Number,
@@ -576,7 +423,7 @@ pub fn behavior_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::Scriptable,
                 "script.timing"
             ),
-            p!(
+            editor_property!(
                 "cooldown_id",
                 "Cooldown ID",
                 EditorPropertyValueKind::String,
@@ -584,7 +431,7 @@ pub fn behavior_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::Scriptable,
                 "script.timing"
             ),
-            p!(
+            editor_property!(
                 "max_hold_seconds",
                 "Max Hold Seconds",
                 EditorPropertyValueKind::Number,
@@ -592,7 +439,7 @@ pub fn behavior_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::Scriptable,
                 "script.timing"
             ),
-            p!(
+            editor_property!(
                 "selected_color_prefix",
                 "Selected Color Prefix",
                 EditorPropertyValueKind::String,
@@ -600,7 +447,7 @@ pub fn behavior_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::UiEditable,
                 "ui.selection"
             ),
-            p!(
+            editor_property!(
                 "selected_color",
                 "Selected Color",
                 EditorPropertyValueKind::Color,
@@ -608,7 +455,7 @@ pub fn behavior_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::UiEditable,
                 "ui.selection"
             ),
-            p!(
+            editor_property!(
                 "unselected_color",
                 "Unselected Color",
                 EditorPropertyValueKind::Color,
@@ -616,7 +463,7 @@ pub fn behavior_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::UiEditable,
                 "ui.selection"
             ),
-            p!(
+            editor_property!(
                 "confirm_audio",
                 "Confirm Audio",
                 EditorPropertyValueKind::AssetRef,
@@ -624,7 +471,7 @@ pub fn behavior_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::HasAssetRefs,
                 "assetRefs.optional"
             ),
-            p!(
+            editor_property!(
                 "move_audio",
                 "Move Audio",
                 EditorPropertyValueKind::AssetRef,
@@ -632,7 +479,7 @@ pub fn behavior_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::HasAssetRefs,
                 "assetRefs.optional"
             ),
-            p!(
+            editor_property!(
                 "audio",
                 "Audio",
                 EditorPropertyValueKind::AssetRef,
@@ -649,7 +496,7 @@ pub fn behavior_descriptor() -> ComponentTypeDescriptor {
     )
 }
 pub fn event_pipeline_descriptor() -> ComponentTypeDescriptor {
-    let mut descriptor = generic_data_descriptor(
+    let mut descriptor = entity_data_descriptor(
         "EventPipeline",
         "EventPipeline",
         "Event Pipeline",
@@ -660,7 +507,7 @@ pub fn event_pipeline_descriptor() -> ComponentTypeDescriptor {
             MetadataTraitKind::GenericEditable,
         ],
         &[
-            p!(
+            editor_property!(
                 "id",
                 "ID",
                 EditorPropertyValueKind::String,
@@ -668,7 +515,7 @@ pub fn event_pipeline_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::EventSource,
                 "script.conditions"
             ),
-            p!(
+            editor_property!(
                 "topic",
                 "Topic",
                 EditorPropertyValueKind::String,
@@ -676,7 +523,7 @@ pub fn event_pipeline_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::EventListener,
                 "script.conditions"
             ),
-            p!(ro "steps", "Steps", MetadataTraitKind::SceneTransitionSource, "script.conditions"),
+            editor_property!(ro "steps", "Steps", MetadataTraitKind::SceneTransitionSource, "script.conditions"),
         ],
     );
     descriptor.owner_scopes = SCENE_OWNER_SCOPES;
@@ -688,7 +535,7 @@ topic: scene.transition",
     descriptor
 }
 pub fn ui_document_descriptor() -> ComponentTypeDescriptor {
-    generic_component_descriptor(
+    entity_component_descriptor(
         "UiDocument",
         "UiDocument",
         "UI Document",
@@ -699,7 +546,7 @@ pub fn ui_document_descriptor() -> ComponentTypeDescriptor {
             MetadataTraitKind::GenericEditable,
         ],
         &[
-            p!(
+            editor_property!(
                 "target",
                 "Target",
                 EditorPropertyValueKind::String,
@@ -707,7 +554,7 @@ pub fn ui_document_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::UiEditable,
                 "ui.identity"
             ),
-            p!(ro "root", "Root", MetadataTraitKind::HasUiTree, "ui.tree"),
+            editor_property!(ro "root", "Root", MetadataTraitKind::HasUiTree, "ui.tree"),
         ],
         &[],
         TransformPolicy::None,
@@ -717,7 +564,7 @@ pub fn ui_document_descriptor() -> ComponentTypeDescriptor {
     )
 }
 pub fn ui_model_bindings_descriptor() -> ComponentTypeDescriptor {
-    generic_component_descriptor(
+    entity_component_descriptor(
         "UiModelBindings",
         "UiModelBindings",
         "UI Model Bindings",
@@ -727,7 +574,7 @@ pub fn ui_model_bindings_descriptor() -> ComponentTypeDescriptor {
             MetadataTraitKind::DataBindable,
             MetadataTraitKind::GenericEditable,
         ],
-        &[p!(ro "bindings", "Bindings", MetadataTraitKind::DataBindable, "ui.bindings")],
+        &[editor_property!(ro "bindings", "Bindings", MetadataTraitKind::DataBindable, "ui.bindings")],
         &[],
         TransformPolicy::None,
         BoundsPolicy::None,
@@ -736,7 +583,7 @@ pub fn ui_model_bindings_descriptor() -> ComponentTypeDescriptor {
     )
 }
 pub fn ui_theme_set_descriptor() -> ComponentTypeDescriptor {
-    generic_component_descriptor(
+    entity_component_descriptor(
         "UiThemeSet",
         "UiThemeSet",
         "UI Theme Set",
@@ -747,7 +594,7 @@ pub fn ui_theme_set_descriptor() -> ComponentTypeDescriptor {
             MetadataTraitKind::GenericEditable,
         ],
         &[
-            p!(
+            editor_property!(
                 "active",
                 "Active Theme",
                 EditorPropertyValueKind::String,
@@ -755,7 +602,7 @@ pub fn ui_theme_set_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::UiEditable,
                 "ui.theme"
             ),
-            p!(ro "themes", "Themes", MetadataTraitKind::HasAssetRefs, "assetRefs.optional"),
+            editor_property!(ro "themes", "Themes", MetadataTraitKind::HasAssetRefs, "assetRefs.optional"),
         ],
         &[],
         TransformPolicy::None,
@@ -765,7 +612,7 @@ pub fn ui_theme_set_descriptor() -> ComponentTypeDescriptor {
     )
 }
 pub fn velocity_2d_descriptor() -> ComponentTypeDescriptor {
-    generic_component_descriptor(
+    entity_component_descriptor(
         "Velocity2D",
         "Velocity2D",
         "Velocity 2D",
@@ -775,7 +622,7 @@ pub fn velocity_2d_descriptor() -> ComponentTypeDescriptor {
             MetadataTraitKind::Simulatable,
             MetadataTraitKind::GenericEditable,
         ],
-        &[p!(
+        &[editor_property!(
             "velocity",
             "Velocity",
             EditorPropertyValueKind::Vec2,
@@ -791,7 +638,7 @@ pub fn velocity_2d_descriptor() -> ComponentTypeDescriptor {
     )
 }
 pub fn lifetime_descriptor() -> ComponentTypeDescriptor {
-    generic_data_descriptor(
+    entity_data_descriptor(
         "Lifetime",
         "Lifetime",
         "Lifetime",
@@ -801,7 +648,7 @@ pub fn lifetime_descriptor() -> ComponentTypeDescriptor {
             MetadataTraitKind::GenericEditable,
         ],
         &[
-            p!(
+            editor_property!(
                 "seconds",
                 "Seconds",
                 EditorPropertyValueKind::Number,
@@ -809,7 +656,7 @@ pub fn lifetime_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::LifetimeLimited,
                 "lifetime.properties"
             ),
-            p!(
+            editor_property!(
                 "outcome",
                 "Outcome",
                 EditorPropertyValueKind::String,
@@ -817,7 +664,7 @@ pub fn lifetime_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::LifetimeLimited,
                 "lifetime.outcome"
             ),
-            p!(
+            editor_property!(
                 "pool",
                 "Pool",
                 EditorPropertyValueKind::String,
@@ -829,7 +676,7 @@ pub fn lifetime_descriptor() -> ComponentTypeDescriptor {
     )
 }
 pub fn tile_map_marker_2d_descriptor() -> ComponentTypeDescriptor {
-    generic_component_descriptor(
+    entity_component_descriptor(
         "TileMapMarker2D",
         "TileMapMarker2D",
         "Tile Map Marker 2D",
@@ -841,7 +688,7 @@ pub fn tile_map_marker_2d_descriptor() -> ComponentTypeDescriptor {
             MetadataTraitKind::GenericEditable,
         ],
         &[
-            p!(
+            editor_property!(
                 "tilemap_entity",
                 "Tilemap Entity",
                 EditorPropertyValueKind::String,
@@ -849,7 +696,7 @@ pub fn tile_map_marker_2d_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::GenericEditable,
                 "tilemap.binding"
             ),
-            p!(
+            editor_property!(
                 "symbol",
                 "Symbol",
                 EditorPropertyValueKind::String,
@@ -857,7 +704,7 @@ pub fn tile_map_marker_2d_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::GenericEditable,
                 "tilemap.marker"
             ),
-            p!(
+            editor_property!(
                 "index",
                 "Index",
                 EditorPropertyValueKind::Number,
@@ -865,7 +712,7 @@ pub fn tile_map_marker_2d_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::GenericEditable,
                 "tilemap.marker"
             ),
-            p!(
+            editor_property!(
                 "offset",
                 "Offset",
                 EditorPropertyValueKind::Vec2,
@@ -882,7 +729,7 @@ pub fn tile_map_marker_2d_descriptor() -> ComponentTypeDescriptor {
     )
 }
 pub fn camera_follow_2d_descriptor() -> ComponentTypeDescriptor {
-    generic_component_descriptor(
+    entity_component_descriptor(
         "CameraFollow2D",
         "CameraFollow2D",
         "Camera Follow 2D",
@@ -893,7 +740,7 @@ pub fn camera_follow_2d_descriptor() -> ComponentTypeDescriptor {
             MetadataTraitKind::GenericEditable,
         ],
         &[
-            p!(
+            editor_property!(
                 "target",
                 "Target",
                 EditorPropertyValueKind::String,
@@ -901,7 +748,7 @@ pub fn camera_follow_2d_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::Camera,
                 "camera.properties"
             ),
-            p!(
+            editor_property!(
                 "offset",
                 "Offset",
                 EditorPropertyValueKind::Vec2,
@@ -909,7 +756,7 @@ pub fn camera_follow_2d_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::Camera,
                 "camera.properties"
             ),
-            p!(
+            editor_property!(
                 "lerp",
                 "Lerp",
                 EditorPropertyValueKind::Number,
@@ -917,7 +764,7 @@ pub fn camera_follow_2d_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::Camera,
                 "camera.properties"
             ),
-            p!(
+            editor_property!(
                 "sway_amount",
                 "Sway Amount",
                 EditorPropertyValueKind::Number,
@@ -925,7 +772,7 @@ pub fn camera_follow_2d_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::Camera,
                 "camera.properties"
             ),
-            p!(
+            editor_property!(
                 "sway_frequency",
                 "Sway Frequency",
                 EditorPropertyValueKind::Number,
@@ -933,7 +780,7 @@ pub fn camera_follow_2d_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::Camera,
                 "camera.properties"
             ),
-            p!(
+            editor_property!(
                 "lookahead_max_distance",
                 "Lookahead Max Distance",
                 EditorPropertyValueKind::Number,
@@ -941,7 +788,7 @@ pub fn camera_follow_2d_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::Camera,
                 "camera.properties"
             ),
-            p!(
+            editor_property!(
                 "lookahead_velocity_scale",
                 "Lookahead Velocity Scale",
                 EditorPropertyValueKind::Number,
@@ -958,7 +805,7 @@ pub fn camera_follow_2d_descriptor() -> ComponentTypeDescriptor {
     )
 }
 pub fn parallax_2d_descriptor() -> ComponentTypeDescriptor {
-    generic_component_descriptor(
+    entity_component_descriptor(
         "Parallax2D",
         "Parallax2D",
         "Parallax 2D",
@@ -969,7 +816,7 @@ pub fn parallax_2d_descriptor() -> ComponentTypeDescriptor {
             MetadataTraitKind::GenericEditable,
         ],
         &[
-            p!(
+            editor_property!(
                 "camera",
                 "Camera",
                 EditorPropertyValueKind::String,
@@ -977,7 +824,7 @@ pub fn parallax_2d_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::Camera,
                 "camera.properties"
             ),
-            p!(
+            editor_property!(
                 "factor",
                 "Factor",
                 EditorPropertyValueKind::Vec2,
@@ -994,7 +841,7 @@ pub fn parallax_2d_descriptor() -> ComponentTypeDescriptor {
     )
 }
 pub fn freeflight_motion_2d_descriptor() -> ComponentTypeDescriptor {
-    generic_component_descriptor(
+    entity_component_descriptor(
         "FreeflightMotion2D",
         "FreeflightMotion2D",
         "Freeflight Motion 2D",
@@ -1006,7 +853,7 @@ pub fn freeflight_motion_2d_descriptor() -> ComponentTypeDescriptor {
             MetadataTraitKind::GenericEditable,
         ],
         &[
-            p!(
+            editor_property!(
                 "thrust_acceleration",
                 "Thrust Acceleration",
                 EditorPropertyValueKind::Number,
@@ -1014,7 +861,7 @@ pub fn freeflight_motion_2d_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::Motion2D,
                 "motion2.tuning"
             ),
-            p!(
+            editor_property!(
                 "turn_acceleration",
                 "Turn Acceleration",
                 EditorPropertyValueKind::Number,
@@ -1022,7 +869,7 @@ pub fn freeflight_motion_2d_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::Motion2D,
                 "motion2.tuning"
             ),
-            p!(
+            editor_property!(
                 "max_speed",
                 "Max Speed",
                 EditorPropertyValueKind::Number,
@@ -1030,7 +877,7 @@ pub fn freeflight_motion_2d_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::Motion2D,
                 "motion2.tuning"
             ),
-            p!(
+            editor_property!(
                 "reverse_acceleration",
                 "Reverse Acceleration",
                 EditorPropertyValueKind::Number,
@@ -1038,7 +885,7 @@ pub fn freeflight_motion_2d_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::Motion2D,
                 "motion2.tuning"
             ),
-            p!(
+            editor_property!(
                 "strafe_acceleration",
                 "Strafe Acceleration",
                 EditorPropertyValueKind::Number,
@@ -1046,7 +893,7 @@ pub fn freeflight_motion_2d_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::Motion2D,
                 "motion2.tuning"
             ),
-            p!(
+            editor_property!(
                 "linear_damping",
                 "Linear Damping",
                 EditorPropertyValueKind::Number,
@@ -1054,7 +901,7 @@ pub fn freeflight_motion_2d_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::Motion2D,
                 "motion2.tuning"
             ),
-            p!(
+            editor_property!(
                 "max_angular_speed",
                 "Max Angular Speed",
                 EditorPropertyValueKind::Number,
@@ -1062,7 +909,7 @@ pub fn freeflight_motion_2d_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::Motion2D,
                 "motion2.tuning"
             ),
-            p!(
+            editor_property!(
                 "turn_damping",
                 "Turn Damping",
                 EditorPropertyValueKind::Number,
@@ -1070,10 +917,10 @@ pub fn freeflight_motion_2d_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::Motion2D,
                 "motion2.tuning"
             ),
-            p!(ro "thrust_response_curve", "Thrust Response Curve", MetadataTraitKind::Motion2D, "motion2.tuning"),
-            p!(ro "reverse_response_curve", "Reverse Response Curve", MetadataTraitKind::Motion2D, "motion2.tuning"),
-            p!(ro "strafe_response_curve", "Strafe Response Curve", MetadataTraitKind::Motion2D, "motion2.tuning"),
-            p!(ro "turn_response_curve", "Turn Response Curve", MetadataTraitKind::Motion2D, "motion2.tuning"),
+            editor_property!(ro "thrust_response_curve", "Thrust Response Curve", MetadataTraitKind::Motion2D, "motion2.tuning"),
+            editor_property!(ro "reverse_response_curve", "Reverse Response Curve", MetadataTraitKind::Motion2D, "motion2.tuning"),
+            editor_property!(ro "strafe_response_curve", "Strafe Response Curve", MetadataTraitKind::Motion2D, "motion2.tuning"),
+            editor_property!(ro "turn_response_curve", "Turn Response Curve", MetadataTraitKind::Motion2D, "motion2.tuning"),
         ],
         &[],
         TransformPolicy::None,
@@ -1083,7 +930,7 @@ pub fn freeflight_motion_2d_descriptor() -> ComponentTypeDescriptor {
     )
 }
 pub fn kinematic_body_2d_descriptor() -> ComponentTypeDescriptor {
-    generic_component_descriptor(
+    entity_component_descriptor(
         "KinematicBody2D",
         "KinematicBody2D",
         "Kinematic Body 2D",
@@ -1094,7 +941,7 @@ pub fn kinematic_body_2d_descriptor() -> ComponentTypeDescriptor {
             MetadataTraitKind::GenericEditable,
         ],
         &[
-            p!(
+            editor_property!(
                 "velocity",
                 "Velocity",
                 EditorPropertyValueKind::Vec2,
@@ -1102,7 +949,7 @@ pub fn kinematic_body_2d_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::Motion2D,
                 "motion2.velocity"
             ),
-            p!(
+            editor_property!(
                 "gravity_scale",
                 "Gravity Scale",
                 EditorPropertyValueKind::Number,
@@ -1110,7 +957,7 @@ pub fn kinematic_body_2d_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::Motion2D,
                 "motion2.tuning"
             ),
-            p!(
+            editor_property!(
                 "terminal_velocity",
                 "Terminal Velocity",
                 EditorPropertyValueKind::Number,
@@ -1127,7 +974,7 @@ pub fn kinematic_body_2d_descriptor() -> ComponentTypeDescriptor {
     )
 }
 pub fn motion_controller_2d_descriptor() -> ComponentTypeDescriptor {
-    generic_component_descriptor(
+    entity_component_descriptor(
         "MotionController2D",
         "MotionController2D",
         "Motion Controller 2D",
@@ -1139,7 +986,7 @@ pub fn motion_controller_2d_descriptor() -> ComponentTypeDescriptor {
             MetadataTraitKind::GenericEditable,
         ],
         &[
-            p!(
+            editor_property!(
                 "max_speed",
                 "Max Speed",
                 EditorPropertyValueKind::Number,
@@ -1147,7 +994,7 @@ pub fn motion_controller_2d_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::Motion2D,
                 "motion2.tuning"
             ),
-            p!(
+            editor_property!(
                 "acceleration",
                 "Acceleration",
                 EditorPropertyValueKind::Number,
@@ -1155,7 +1002,7 @@ pub fn motion_controller_2d_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::Motion2D,
                 "motion2.tuning"
             ),
-            p!(
+            editor_property!(
                 "air_acceleration",
                 "Air Acceleration",
                 EditorPropertyValueKind::Number,
@@ -1163,7 +1010,7 @@ pub fn motion_controller_2d_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::Motion2D,
                 "motion2.tuning"
             ),
-            p!(
+            editor_property!(
                 "deceleration",
                 "Deceleration",
                 EditorPropertyValueKind::Number,
@@ -1171,7 +1018,7 @@ pub fn motion_controller_2d_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::Motion2D,
                 "motion2.tuning"
             ),
-            p!(
+            editor_property!(
                 "gravity",
                 "Gravity",
                 EditorPropertyValueKind::Number,
@@ -1179,7 +1026,7 @@ pub fn motion_controller_2d_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::Motion2D,
                 "motion2.tuning"
             ),
-            p!(
+            editor_property!(
                 "jump_velocity",
                 "Jump Velocity",
                 EditorPropertyValueKind::Number,
@@ -1187,7 +1034,7 @@ pub fn motion_controller_2d_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::Motion2D,
                 "motion2.tuning"
             ),
-            p!(
+            editor_property!(
                 "terminal_velocity",
                 "Terminal Velocity",
                 EditorPropertyValueKind::Number,
@@ -1204,7 +1051,7 @@ pub fn motion_controller_2d_descriptor() -> ComponentTypeDescriptor {
     )
 }
 pub fn projectile_emitter_2d_descriptor() -> ComponentTypeDescriptor {
-    generic_component_descriptor(
+    entity_component_descriptor(
         "ProjectileEmitter2D",
         "ProjectileEmitter2D",
         "Projectile Emitter 2D",
@@ -1216,7 +1063,7 @@ pub fn projectile_emitter_2d_descriptor() -> ComponentTypeDescriptor {
             MetadataTraitKind::GenericEditable,
         ],
         &[
-            p!(
+            editor_property!(
                 "pool",
                 "Pool",
                 EditorPropertyValueKind::String,
@@ -1224,7 +1071,7 @@ pub fn projectile_emitter_2d_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::Poolable,
                 "pool.properties"
             ),
-            p!(
+            editor_property!(
                 "speed",
                 "Speed",
                 EditorPropertyValueKind::Number,
@@ -1232,7 +1079,7 @@ pub fn projectile_emitter_2d_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::Motion2D,
                 "motion2.tuning"
             ),
-            p!(
+            editor_property!(
                 "spawn_offset",
                 "Spawn Offset",
                 EditorPropertyValueKind::Vec2,
@@ -1240,7 +1087,7 @@ pub fn projectile_emitter_2d_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::Motion2D,
                 "motion2.tuning"
             ),
-            p!(
+            editor_property!(
                 "inherit_velocity_scale",
                 "Inherit Velocity Scale",
                 EditorPropertyValueKind::Number,
@@ -1257,7 +1104,7 @@ pub fn projectile_emitter_2d_descriptor() -> ComponentTypeDescriptor {
     )
 }
 pub fn entity_pool_descriptor() -> ComponentTypeDescriptor {
-    generic_data_descriptor(
+    entity_data_descriptor(
         "EntityPool",
         "EntityPool",
         "Entity Pool",
@@ -1266,7 +1113,7 @@ pub fn entity_pool_descriptor() -> ComponentTypeDescriptor {
             MetadataTraitKind::GenericEditable,
         ],
         &[
-            p!(
+            editor_property!(
                 "pool",
                 "Pool",
                 EditorPropertyValueKind::String,
@@ -1274,12 +1121,12 @@ pub fn entity_pool_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::Poolable,
                 "pool.properties"
             ),
-            p!(ro "members", "Members", MetadataTraitKind::Poolable, "pool.members"),
+            editor_property!(ro "members", "Members", MetadataTraitKind::Poolable, "pool.members"),
         ],
     )
 }
 pub fn bounds_2d_descriptor() -> ComponentTypeDescriptor {
-    generic_component_descriptor(
+    entity_component_descriptor(
         "Bounds2D",
         "Bounds2D",
         "Bounds 2D",
@@ -1289,7 +1136,7 @@ pub fn bounds_2d_descriptor() -> ComponentTypeDescriptor {
             MetadataTraitKind::GenericEditable,
         ],
         &[
-            p!(
+            editor_property!(
                 "size",
                 "Size",
                 EditorPropertyValueKind::Vec2,
@@ -1297,7 +1144,7 @@ pub fn bounds_2d_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::HasBounds2D,
                 "bounds2.size"
             ),
-            p!(
+            editor_property!(
                 "offset",
                 "Offset",
                 EditorPropertyValueKind::Vec2,
@@ -1315,7 +1162,7 @@ pub fn bounds_2d_descriptor() -> ComponentTypeDescriptor {
 }
 
 pub fn camera_3d_descriptor() -> ComponentTypeDescriptor {
-    generic_component_descriptor(
+    entity_component_descriptor(
         "Camera3D",
         "Camera3D",
         "Camera 3D",
@@ -1337,7 +1184,7 @@ pub fn camera_3d_descriptor() -> ComponentTypeDescriptor {
 }
 
 pub fn light_3d_descriptor() -> ComponentTypeDescriptor {
-    generic_component_descriptor(
+    entity_component_descriptor(
         "Light3D",
         "Light3D",
         "Light 3D",
@@ -1347,7 +1194,7 @@ pub fn light_3d_descriptor() -> ComponentTypeDescriptor {
             MetadataTraitKind::UsesTransform3D,
             MetadataTraitKind::GenericEditable,
         ],
-        &[p!(
+        &[editor_property!(
             "kind",
             "Light Kind",
             EditorPropertyValueKind::String,
@@ -1364,7 +1211,7 @@ pub fn light_3d_descriptor() -> ComponentTypeDescriptor {
 }
 
 pub fn mesh_3d_descriptor() -> ComponentTypeDescriptor {
-    generic_component_descriptor(
+    entity_component_descriptor(
         "Mesh3D",
         "Mesh3D",
         "Mesh 3D",
@@ -1408,7 +1255,7 @@ pub fn mesh_3d_descriptor() -> ComponentTypeDescriptor {
 }
 
 pub fn material_3d_descriptor() -> ComponentTypeDescriptor {
-    generic_component_descriptor(
+    entity_component_descriptor(
         "Material3D",
         "Material3D",
         "Material 3D",
@@ -1419,7 +1266,7 @@ pub fn material_3d_descriptor() -> ComponentTypeDescriptor {
             MetadataTraitKind::GenericEditable,
         ],
         &[
-            p!(
+            editor_property!(
                 "label",
                 "Label",
                 EditorPropertyValueKind::String,
@@ -1445,7 +1292,7 @@ pub fn material_3d_descriptor() -> ComponentTypeDescriptor {
                 readonly_reason: None,
                 binding_template: None,
             },
-            p!(
+            editor_property!(
                 "albedo",
                 "Albedo",
                 EditorPropertyValueKind::Color,
@@ -1469,7 +1316,7 @@ pub fn material_3d_descriptor() -> ComponentTypeDescriptor {
 }
 
 pub fn text_3d_descriptor() -> ComponentTypeDescriptor {
-    generic_component_descriptor(
+    entity_component_descriptor(
         "Text3D",
         "Text3D",
         "Text 3D",
@@ -1481,7 +1328,7 @@ pub fn text_3d_descriptor() -> ComponentTypeDescriptor {
             MetadataTraitKind::GenericEditable,
         ],
         &[
-            p!(
+            editor_property!(
                 "content",
                 "Content",
                 EditorPropertyValueKind::String,
@@ -1507,7 +1354,7 @@ pub fn text_3d_descriptor() -> ComponentTypeDescriptor {
                 readonly_reason: None,
                 binding_template: None,
             },
-            p!(
+            editor_property!(
                 "size",
                 "Size",
                 EditorPropertyValueKind::Number,
@@ -1531,7 +1378,7 @@ pub fn text_3d_descriptor() -> ComponentTypeDescriptor {
 }
 
 pub fn static_collider_2d_descriptor() -> ComponentTypeDescriptor {
-    generic_component_descriptor(
+    entity_component_descriptor(
         "StaticCollider2D",
         "StaticCollider2D",
         "Static Collider 2D",
@@ -1544,7 +1391,7 @@ pub fn static_collider_2d_descriptor() -> ComponentTypeDescriptor {
             MetadataTraitKind::GenericEditable,
         ],
         &[
-            p!(
+            editor_property!(
                 "size",
                 "Size",
                 EditorPropertyValueKind::Vec2,
@@ -1552,7 +1399,7 @@ pub fn static_collider_2d_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::HasBounds2D,
                 "bounds2.size"
             ),
-            p!(
+            editor_property!(
                 "offset",
                 "Offset",
                 EditorPropertyValueKind::Vec2,
@@ -1560,7 +1407,7 @@ pub fn static_collider_2d_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::HasBounds2D,
                 "bounds2.offset"
             ),
-            p!(
+            editor_property!(
                 "layer",
                 "Layer",
                 EditorPropertyValueKind::String,
@@ -1568,7 +1415,7 @@ pub fn static_collider_2d_descriptor() -> ComponentTypeDescriptor {
                 MetadataTraitKind::Collidable2D,
                 "collision.layer"
             ),
-            p!(ro "mask", "Mask", MetadataTraitKind::Collidable2D, "collision.mask"),
+            editor_property!(ro "mask", "Mask", MetadataTraitKind::Collidable2D, "collision.mask"),
         ],
         &[],
         TransformPolicy::UsesEntityTransform2,

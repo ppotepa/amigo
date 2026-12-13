@@ -3,9 +3,9 @@ use amigo_runtime::ServiceRegistry;
 
 use crate::{
     ComponentGraphProviderRegistry, ComponentHydratorRegistry, ComponentMetadataProvider,
-    ComponentMetadataProviderRegistry, ComponentSchemaRegistry, PluginComponentGraphProvider,
-    PluginComponentHydrator, SceneComponentPayload, SceneComponentSchemaProvider,
-    ScenePluginDescriptorProvider, ScenePluginDescriptorRegistry,
+    ComponentSchemaRegistry, PluginComponentGraphProvider, PluginComponentHydrator,
+    SceneComponentPayload, SceneComponentSchemaProvider, ScenePluginDescriptorProvider,
+    ScenePluginDescriptorRegistry, register_component_metadata_provider,
 };
 
 pub trait SceneComponentPluginSpec {
@@ -49,8 +49,7 @@ where
         "graph provider",
     )?;
 
-    let metadata = registry.required::<ComponentMetadataProviderRegistry>()?;
-    metadata.register(metadata_provider);
+    register_component_metadata_provider(registry, metadata_provider)?;
 
     let schemas = registry.required::<ComponentSchemaRegistry>()?;
     for descriptor in descriptors.iter() {

@@ -1,3 +1,5 @@
+use amigo_core::AmigoResult;
+use amigo_runtime::ServiceRegistry;
 use std::sync::RwLock;
 
 use crate::component_metadata::{ComponentRegistry, ComponentTypeDescriptor};
@@ -54,4 +56,18 @@ impl ComponentMetadataProviderRegistry {
             .map(|provider| provider.provider_id())
             .collect()
     }
+}
+
+/// Registers a component metadata provider with the scene's provider registry.
+pub fn register_component_metadata_provider<P>(
+    registry: &ServiceRegistry,
+    provider: P,
+) -> AmigoResult<()>
+where
+    P: ComponentMetadataProvider + 'static,
+{
+    registry
+        .required::<ComponentMetadataProviderRegistry>()?
+        .register(provider);
+    Ok(())
 }
