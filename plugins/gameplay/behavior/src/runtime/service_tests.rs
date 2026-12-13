@@ -1,5 +1,7 @@
 mod tests {
     use super::*;
+    use crate::api::*;
+    use std::collections::BTreeMap;
 
     #[test]
     fn behavior_service_queues_and_clears_behaviors() {

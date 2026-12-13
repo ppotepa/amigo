@@ -1,3 +1,8 @@
+use amigo_core::AmigoResult;
+use amigo_runtime::{RuntimePlugin, ServiceRegistry};
+
+use crate::{BehaviorSceneResetHandler, BehaviorSceneService};
+
 pub struct BehaviorPlugin;
 
 impl RuntimePlugin for BehaviorPlugin {
@@ -12,7 +17,9 @@ impl RuntimePlugin for BehaviorPlugin {
             registry,
             crate::scripting::rhai_api::ArcadeRhaiBindings,
         )?;
-        amigo_scene::register_scene_component_plugin_spec::<crate::BehaviorSceneComponentSpec>(registry)?;
+        amigo_scene::register_scene_component_plugin_spec::<crate::BehaviorSceneComponentSpec>(
+            registry,
+        )?;
         let scene_handlers =
             registry.required::<amigo_scene::RuntimeSceneCommandHandlerRegistry>()?;
         amigo_scene::register_runtime_scene_command_handler(

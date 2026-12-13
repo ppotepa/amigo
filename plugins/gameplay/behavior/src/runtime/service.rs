@@ -1,3 +1,13 @@
+use std::collections::BTreeMap;
+use std::sync::Mutex;
+
+use crate::api::BehaviorCommand;
+
+#[derive(Debug, Default)]
+pub struct BehaviorSceneService {
+    behaviors: Mutex<BTreeMap<String, BehaviorCommand>>,
+    hold_seconds: Mutex<BTreeMap<String, f32>>,
+}
 
 impl BehaviorSceneService {
     pub fn queue(&self, command: BehaviorCommand) {
@@ -56,5 +66,3 @@ impl BehaviorSceneService {
         (previous, next)
     }
 }
-
-
