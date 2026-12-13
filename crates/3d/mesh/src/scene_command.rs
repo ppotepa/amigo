@@ -25,7 +25,7 @@ pub fn can_handle_mesh_scene_command(command: &SceneCommand) -> bool {
     matches!(
         command,
         SceneCommand::Plugin { command }
-            if command.command_type == amigo_scene::MESH_3D_PLUGIN_SCENE_COMMAND_TYPE
+            if command.command_type == crate::MESH_3D_PLUGIN_SCENE_COMMAND_TYPE
     )
 }
 
@@ -35,12 +35,9 @@ pub fn handle_mesh_scene_command(
 ) -> AmigoResult<MeshSceneCommandOutcome> {
     match command {
         SceneCommand::Plugin { command }
-            if command.command_type == amigo_scene::MESH_3D_PLUGIN_SCENE_COMMAND_TYPE =>
+            if command.command_type == crate::MESH_3D_PLUGIN_SCENE_COMMAND_TYPE =>
         {
-            let Some(command) = command
-                .payload_as::<amigo_scene::Mesh3dSceneCommand>()
-                .cloned()
-            else {
+            let Some(command) = command.payload_as::<crate::Mesh3dSceneCommand>().cloned() else {
                 return Err(AmigoError::Message(
                     "mesh-3d plugin command payload mismatch".to_owned(),
                 ));
@@ -68,8 +65,8 @@ pub fn handle_mesh_scene_command(
 impl amigo_scene::RuntimeSceneCommandHandler for Mesh3dSceneCommandHandler {
     fn can_handle(&self, command: &SceneCommand) -> bool {
         matches!(command, SceneCommand::Plugin { command }
-            if command.command_type == amigo_scene::MESH_3D_PLUGIN_SCENE_COMMAND_TYPE
-            || command.command_type == amigo_scene::MESH_ANIMATION_3D_PLUGIN_SCENE_COMMAND_TYPE)
+            if command.command_type == crate::MESH_3D_PLUGIN_SCENE_COMMAND_TYPE
+            || command.command_type == crate::MESH_ANIMATION_3D_PLUGIN_SCENE_COMMAND_TYPE)
     }
 
     fn handle(&self, runtime: &amigo_runtime::Runtime, command: SceneCommand) -> AmigoResult<()> {
@@ -78,7 +75,7 @@ impl amigo_scene::RuntimeSceneCommandHandler for Mesh3dSceneCommandHandler {
         } = &command
         {
             if let Some(animation) =
-                plugin_command.payload_as::<amigo_scene::MeshAnimation3dSceneCommand>()
+                plugin_command.payload_as::<crate::MeshAnimation3dSceneCommand>()
             {
                 let meshes = runtime.required::<MeshSceneService>()?;
                 meshes
@@ -92,9 +89,7 @@ impl amigo_scene::RuntimeSceneCommandHandler for Mesh3dSceneCommandHandler {
                     .map_err(AmigoError::Message)?;
                 return Ok(());
             }
-            if let Some(mesh_command) =
-                plugin_command.payload_as::<amigo_scene::Mesh3dSceneCommand>()
-            {
+            if let Some(mesh_command) = plugin_command.payload_as::<crate::Mesh3dSceneCommand>() {
                 if let Some(asset_catalog) = runtime.resolve::<AssetCatalog>() {
                     asset_catalog.register_manifest(AssetManifest {
                         key: mesh_command.mesh_asset.clone(),

@@ -17,3 +17,7 @@ amigo-runtime.workspace = true
 amigo-scene.workspace = true
 amigo-session.workspace = true
 amigo-scripting-api.workspace = true
+amigo-plugin-api.workspace = true
+serde.workspace = true
+serde_yaml.workspace = true
+

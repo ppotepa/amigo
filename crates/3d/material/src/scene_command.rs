@@ -24,7 +24,7 @@ pub fn can_handle_material_scene_command(command: &SceneCommand) -> bool {
     matches!(
         command,
         SceneCommand::Plugin { command }
-            if command.command_type == amigo_scene::MATERIAL_3D_PLUGIN_SCENE_COMMAND_TYPE
+            if command.command_type == crate::MATERIAL_3D_PLUGIN_SCENE_COMMAND_TYPE
     )
 }
 
@@ -34,10 +34,10 @@ pub fn handle_material_scene_command(
 ) -> AmigoResult<MaterialSceneCommandOutcome> {
     match command {
         SceneCommand::Plugin { command }
-            if command.command_type == amigo_scene::MATERIAL_3D_PLUGIN_SCENE_COMMAND_TYPE =>
+            if command.command_type == crate::MATERIAL_3D_PLUGIN_SCENE_COMMAND_TYPE =>
         {
             let Some(command) = command
-                .payload_as::<amigo_scene::Material3dSceneCommand>()
+                .payload_as::<crate::Material3dSceneCommand>()
                 .cloned()
             else {
                 return Err(AmigoError::Message(

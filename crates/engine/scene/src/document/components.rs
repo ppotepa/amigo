@@ -120,24 +120,6 @@ pub enum SceneComponentDocumentModel {
         #[serde(default = "default_vec2_zero")]
         offset: SceneVec2Document,
     },
-    #[serde(rename = "Mesh3D")]
-    Mesh3d { mesh: String },
-    #[serde(rename = "Material3D")]
-    Material3d {
-        label: String,
-        #[serde(default)]
-        source: Option<String>,
-        #[serde(default)]
-        albedo: Option<String>,
-        #[serde(default)]
-        render_order: i32,
-    },
-    #[serde(rename = "Text3D")]
-    Text3d {
-        content: String,
-        font: String,
-        size: f32,
-    },
     #[serde(rename = "UiDocument")]
     UiDocument {
         target: SceneUiTargetComponentDocument,
@@ -170,9 +152,6 @@ pub fn is_builtin_component_type(kind: &str) -> bool {
             | "UiModelBindings"
             | "ScriptComponent"
             | "TileMapMarker2D"
-            | "Mesh3D"
-            | "Material3D"
-            | "Text3D"
             | "UiDocument"
             | "UiThemeSet"
     )
@@ -204,9 +183,6 @@ impl SceneComponentDocument {
             Self::UiModelBindings { .. } => "UiModelBindings",
             Self::ScriptComponent { .. } => "ScriptComponent",
             Self::TileMapMarker2d { .. } => "TileMapMarker2D",
-            Self::Mesh3d { .. } => "Mesh3D",
-            Self::Material3d { .. } => "Material3D",
-            Self::Text3d { .. } => "Text3D",
             Self::UiDocument { .. } => "UiDocument",
             Self::UiThemeSet { .. } => "UiThemeSet",
             Self::Plugin { component_type, .. } => component_type.as_str(),

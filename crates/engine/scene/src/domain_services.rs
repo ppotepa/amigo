@@ -1,9 +1,6 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Mutex;
 
-use amigo_assets::AssetKey;
-use amigo_math::ColorRgba;
-
 use crate::*;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -256,23 +253,5 @@ impl LifetimeSceneService {
             lifetimes.remove(&entity_name);
         }
         expired
-    }
-}
-
-impl Material3dSceneCommand {
-    pub fn new(
-        source_mod: impl Into<String>,
-        entity_name: impl Into<String>,
-        label: impl Into<String>,
-        source: Option<AssetKey>,
-    ) -> Self {
-        Self {
-            source_mod: source_mod.into(),
-            entity_name: entity_name.into(),
-            label: label.into(),
-            albedo: ColorRgba::WHITE,
-            source,
-            render_order: 0,
-        }
     }
 }

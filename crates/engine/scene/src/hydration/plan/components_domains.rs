@@ -26,55 +26,6 @@ fn hydrate_component_domains(
                 )),
             });
         }
-        DomainComponentDocument::Mesh3d { mesh } => {
-            commands.push(SceneCommand::Plugin {
-                command: mesh_3d_plugin_scene_command(Mesh3dSceneCommand {
-                    source_mod: source_mod.to_owned(),
-                    entity_name: entity_name.to_string(),
-                    mesh_asset: AssetKey::new(mesh.clone()),
-                    transform: transform3_for_entity(entity),
-                }),
-            });
-        }
-        DomainComponentDocument::Material3d {
-            label,
-            source,
-            albedo,
-            render_order,
-        } => {
-            let mut command = Material3dSceneCommand::new(
-                source_mod.to_owned(),
-                entity_name.to_string(),
-                label.clone(),
-                source.as_ref().map(AssetKey::new),
-            );
-
-            if let Some(albedo) = albedo.as_deref() {
-                command.albedo =
-                    parse_color_rgba_hex(albedo, &document.scene.id, &entity.id, component.kind())?;
-            }
-            command.render_order = *render_order;
-
-            commands.push(SceneCommand::Plugin {
-                command: material_3d_plugin_scene_command(command),
-            });
-        }
-        DomainComponentDocument::Text3d {
-            content,
-            font,
-            size,
-        } => {
-            commands.push(SceneCommand::Plugin {
-                command: text_3d_plugin_scene_command(Text3dSceneCommand {
-                    source_mod: source_mod.to_owned(),
-                    entity_name: entity_name.to_string(),
-                    content: content.clone(),
-                    font: AssetKey::new(font.clone()),
-                    size: *size,
-                    transform: transform3_for_entity(entity),
-                }),
-            });
-        }
         DomainComponentDocument::UiDocument { target, root } => {
             commands.push(SceneCommand::Plugin {
                 command: ui_document_plugin_scene_command(UiSceneCommand {
