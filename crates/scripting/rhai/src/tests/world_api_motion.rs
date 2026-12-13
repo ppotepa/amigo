@@ -10,7 +10,6 @@ fn update_function_can_rotate_scene_entities() {
     let runtime = RhaiScriptRuntime::new(
         Some(scene.clone()),
         None,
-        None,
         Some(input),
         None,
         None,
@@ -63,7 +62,6 @@ fn update_function_can_use_world_input_and_entity_refs() {
     input.set_key(KeyCode::Right, true);
     let runtime = RhaiScriptRuntime::new(
         Some(scene.clone()),
-        None,
         None,
         Some(input),
         None,
@@ -131,7 +129,6 @@ fn update_function_can_drive_motion_controller_and_read_state() {
     ));
 
     let runtime = RhaiScriptRuntime::new_with_motion(
-        None,
         None,
         Some(motion_scene.clone()),
         None,
@@ -205,7 +202,6 @@ fn update_function_can_drive_motion_alias_and_read_state() {
     ));
 
     let runtime = RhaiScriptRuntime::new_with_motion(
-        None,
         None,
         Some(motion_scene.clone()),
         None,
@@ -294,7 +290,6 @@ fn projectiles_fire_from_activates_pooled_projectile() {
     let runtime = RhaiScriptRuntime::new_with_services(
         Some(scene.clone()),
         None,
-        None,
         Some(motion_scene),
         None,
         None,
@@ -368,7 +363,6 @@ fn projectiles_release_returns_pooled_projectile_without_teleporting() {
         None,
         None,
         None,
-        None,
         Some(pool_scene.clone()),
         None,
         None,
@@ -428,18 +422,8 @@ fn npr_city_choreography_compiles_against_the_public_world_api() {
     ] {
         scene.spawn(entity);
     }
-    let runtime = RhaiScriptRuntime::new(
-        Some(scene),
-        None,
-        None,
-        None,
-        None,
-        None,
-        None,
-        None,
-        None,
-        None,
-    );
+    let runtime =
+        RhaiScriptRuntime::new(Some(scene), None, None, None, None, None, None, None, None);
 
     runtime
         .execute(

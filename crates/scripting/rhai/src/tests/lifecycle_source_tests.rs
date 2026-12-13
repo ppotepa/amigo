@@ -13,7 +13,6 @@ fn executes_scene_spawn_script() {
         None,
         None,
         None,
-        None,
     );
 
     runtime
@@ -47,7 +46,6 @@ fn exposes_launch_selection_to_scripts() {
         &["dev-shell", "console"],
     )]));
     let runtime = RhaiScriptRuntime::new(
-        None,
         None,
         None,
         None,
@@ -111,7 +109,6 @@ fn exposes_world_domains_and_entity_refs_to_scripts() {
     )]));
     let runtime = RhaiScriptRuntime::new(
         Some(scene.clone()),
-        None,
         None,
         Some(input),
         Some(launch_selection),

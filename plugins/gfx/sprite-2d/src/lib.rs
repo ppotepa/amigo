@@ -6,6 +6,7 @@ pub mod render;
 pub mod render_layer_participants;
 pub mod runtime;
 pub mod scene;
+pub mod scripting;
 pub mod sprite;
 
 pub use render::*;

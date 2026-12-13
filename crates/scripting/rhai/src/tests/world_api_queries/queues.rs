@@ -63,7 +63,6 @@ fn exposes_runtime_catalog_and_diagnostics_to_scripts() {
     assets.mark_prepared(prepared);
     let runtime = RhaiScriptRuntime::new(
         Some(scene),
-        None,
         Some(assets),
         None,
         Some(launch_selection),
@@ -138,7 +137,6 @@ fn queues_placeholder_script_and_console_messages() {
         None,
         None,
         None,
-        None,
         Some(launch_selection),
         None,
         None,
@@ -156,7 +154,6 @@ fn queues_placeholder_script_and_console_messages() {
                 world.assets.reload("playground-2d/spritesheets/sprite-lab");
                 world.dev.event("scene.selected", "dev-shell");
                 world.dev.command("help");
-                world.sprite2d.queue("playground-2d-sprite", "playground-2d/spritesheets/sprite-lab", 128, 128);
                 world.text2d.queue("playground-2d-label", "AMIGO 2D", "playground-2d/fonts/debug-ui", 320, 64);
                 world.mesh3d.queue("playground-3d-probe", "playground-3d/meshes/probe");
                 world.material3d.bind("playground-3d-probe", "debug-surface", "playground-3d/materials/debug-surface");
@@ -164,16 +161,15 @@ fn queues_placeholder_script_and_console_messages() {
         )
         .expect("script should be able to queue placeholder bridge messages");
 
-    assert_eq!(command_queue.pending().len(), 7);
+    assert_eq!(command_queue.pending().len(), 6);
     assert_eq!(event_queue.pending().len(), 1);
     assert_eq!(console_queue.pending().len(), 1);
     assert_eq!(command_queue.pending()[1].namespace, "scene".to_owned());
     assert_eq!(command_queue.pending()[2].namespace, "asset".to_owned());
-    assert_eq!(command_queue.pending()[3].namespace, "2d.sprite".to_owned());
-    assert_eq!(command_queue.pending()[4].namespace, "2d.text".to_owned());
-    assert_eq!(command_queue.pending()[5].namespace, "3d.mesh".to_owned());
+    assert_eq!(command_queue.pending()[3].namespace, "2d.text".to_owned());
+    assert_eq!(command_queue.pending()[4].namespace, "3d.mesh".to_owned());
     assert_eq!(
-        command_queue.pending()[6].namespace,
+        command_queue.pending()[5].namespace,
         "3d.material".to_owned()
     );
 }
@@ -191,7 +187,6 @@ fn queues_world_content_domain_commands() {
         None,
         None,
         None,
-        None,
         Some(launch_selection),
         None,
         None,
@@ -204,7 +199,6 @@ fn queues_world_content_domain_commands() {
         .execute(
             "world-content-script",
             r#"
-                world.sprite2d.queue("playground-2d-sprite", "playground-2d/spritesheets/sprite-lab", 128, 128);
                 world.text2d.queue("playground-2d-label", "AMIGO 2D", "playground-2d/fonts/debug-ui", 320, 64);
                 world.mesh3d.queue("playground-3d-probe", "playground-3d/meshes/probe");
                 world.material3d.bind("playground-3d-probe", "debug-surface", "playground-3d/materials/debug-surface");
@@ -214,23 +208,21 @@ fn queues_world_content_domain_commands() {
         )
         .expect("script should be able to queue world content domain commands");
 
-    assert_eq!(command_queue.pending().len(), 6);
-    assert_eq!(command_queue.pending()[0].namespace, "2d.sprite".to_owned());
-    assert_eq!(command_queue.pending()[1].namespace, "2d.text".to_owned());
-    assert_eq!(command_queue.pending()[2].namespace, "3d.mesh".to_owned());
+    assert_eq!(command_queue.pending().len(), 5);
+    assert_eq!(command_queue.pending()[0].namespace, "2d.text".to_owned());
+    assert_eq!(command_queue.pending()[1].namespace, "3d.mesh".to_owned());
     assert_eq!(
-        command_queue.pending()[3].namespace,
+        command_queue.pending()[2].namespace,
         "3d.material".to_owned()
     );
-    assert_eq!(command_queue.pending()[4].namespace, "3d.text".to_owned());
-    assert_eq!(command_queue.pending()[5].namespace, "dev-shell".to_owned());
+    assert_eq!(command_queue.pending()[3].namespace, "3d.text".to_owned());
+    assert_eq!(command_queue.pending()[4].namespace, "dev-shell".to_owned());
 }
 
 #[test]
 fn queues_world_layered_image_commands() {
     let command_queue = Arc::new(ScriptCommandQueue::default());
     let runtime = RhaiScriptRuntime::new(
-        None,
         None,
         None,
         None,
@@ -281,8 +273,7 @@ fn queues_world_layered_image_commands() {
 
 #[test]
 fn exposes_world_random_helpers() {
-    let runtime =
-        RhaiScriptRuntime::new(None, None, None, None, None, None, None, None, None, None);
+    let runtime = RhaiScriptRuntime::new(None, None, None, None, None, None, None, None, None);
 
     runtime
         .execute(
@@ -310,7 +301,6 @@ fn exposes_world_random_helpers() {
 fn queues_world_ui_commands() {
     let command_queue = Arc::new(ScriptCommandQueue::default());
     let runtime = RhaiScriptRuntime::new(
-        None,
         None,
         None,
         None,
@@ -404,7 +394,6 @@ fn queues_world_audio_commands() {
         None,
         None,
         None,
-        None,
         Some(command_queue.clone()),
         None,
         None,
@@ -460,7 +449,6 @@ fn queues_world_audio_commands() {
 fn rejects_invalid_world_ui_commands() {
     let command_queue = Arc::new(ScriptCommandQueue::default());
     let runtime = RhaiScriptRuntime::new(
-        None,
         None,
         None,
         None,

@@ -30,7 +30,6 @@ use amigo_shutter_motion_plugin::{
     MotionIntent2d, MotionProfile2d, MotionState2d, ProjectileEmitter2d,
     ProjectileEmitter2dCommand,
 };
-use amigo_sprite_2d_plugin::{Sprite, SpriteDrawCommand, SpriteSceneService, SpriteSheet};
 use amigo_state::{SceneStateService, SceneTimerService, SessionStateService};
 use amigo_ui::{UiTheme, UiThemePalette, UiThemeService};
 use amigo_vector_2d_plugin::{

@@ -33,7 +33,6 @@ pub(crate) mod render2d;
 pub(crate) mod runtime;
 pub(crate) mod scene;
 pub(crate) mod session;
-pub(crate) mod sprite2d;
 pub(crate) mod state;
 pub(crate) mod text2d;
 pub(crate) mod text3d;

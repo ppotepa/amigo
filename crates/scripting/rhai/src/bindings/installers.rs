@@ -17,7 +17,6 @@ fn installer(namespace: &str) -> Option<Installer> {
         "mod" => Some(super::mod_api::register_api),
         "motion" => Some(super::motion::register_api),
         "particles" => Some(super::particles::register_api),
-        "sprite2d" => Some(super::sprite2d::register_api),
         "layered_image2d" => Some(super::layered_image2d::register_api),
         "beacon2d" => Some(super::beacon2d::register_api),
         "light2d" => Some(super::light2d::register_api),

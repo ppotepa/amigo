@@ -16,7 +16,6 @@ use amigo_scripting_api::{
     DevConsoleQueue, ScriptCommandQueue, ScriptEventQueue, ScriptTraceService,
 };
 use amigo_shutter_motion_plugin::Motion2dSceneService;
-use amigo_sprite_2d_plugin::SpriteSceneService;
 use amigo_state::{SceneStateService, SceneTimerService, SessionStateService};
 use amigo_ui::UiThemeService;
 use amigo_vector_2d_plugin::VectorSceneService;
@@ -47,7 +46,6 @@ use crate::bindings::render2d::Render2dApi;
 use crate::bindings::runtime::RuntimeApi;
 use crate::bindings::scene::SceneApi;
 use crate::bindings::session::SessionApi;
-use crate::bindings::sprite2d::Sprite2dApi;
 use crate::bindings::state::StateApi;
 use crate::bindings::text2d::Text2dApi;
 use crate::bindings::text3d::Text3dApi;
@@ -81,7 +79,6 @@ pub struct WorldApi {
     mod_api: ModApi,
     motion: MotionApi,
     particles: ParticlesApi,
-    sprite2d: Sprite2dApi,
     state: StateApi,
     session: SessionApi,
     vector2d: Vector2dApi,
@@ -102,7 +99,6 @@ impl WorldApi {
     #[allow(clippy::too_many_arguments)]
     pub fn new(
         scene: Option<Arc<SceneService>>,
-        sprite_scene: Option<Arc<SpriteSceneService>>,
         vector_scene: Option<Arc<VectorSceneService>>,
         motion_scene: Option<Arc<Motion2dSceneService>>,
         particle_scene: Option<Arc<Particle2dSceneService>>,
@@ -210,11 +206,6 @@ impl WorldApi {
             particles: ParticlesApi {
                 particles: particle_scene,
                 presets: particle_preset_scene,
-            },
-            sprite2d: Sprite2dApi {
-                sprite_scene,
-                launch_selection: launch_selection.clone(),
-                command_queue: command_queue.clone(),
             },
             state: StateApi {
                 state: state_service,
@@ -351,10 +342,6 @@ impl WorldApi {
         self.particles.clone()
     }
 
-    pub fn sprite2d(&mut self) -> Sprite2dApi {
-        self.sprite2d.clone()
-    }
-
     pub fn state(&mut self) -> StateApi {
         self.state.clone()
     }
@@ -466,7 +453,6 @@ pub(crate) fn register_api(engine: &mut rhai::Engine) {
         .register_get("mod", WorldApi::game_mod)
         .register_get("motion", WorldApi::motion)
         .register_get("particles", WorldApi::particles)
-        .register_get("sprite2d", WorldApi::sprite2d)
         .register_get("state", WorldApi::state)
         .register_get("session", WorldApi::session)
         .register_get("vector", WorldApi::vector2d)

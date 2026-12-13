@@ -48,7 +48,6 @@ fn exposes_world_physics_overlap_queries_to_scripts() {
     let runtime = RhaiScriptRuntime::new_with_motion(
         Some(scene),
         None,
-        None,
         Some(physics.clone()),
         None,
         None,
@@ -159,7 +158,6 @@ fn update_function_can_set_vector_polygon_points() {
     });
 
     let runtime = RhaiScriptRuntime::new_with_motion_and_vector(
-        None,
         None,
         Some(vector_scene.clone()),
         None,

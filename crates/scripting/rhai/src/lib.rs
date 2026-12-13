@@ -32,7 +32,6 @@ use amigo_scripting_api::{
     ScriptTraceService, ScriptValue,
 };
 use amigo_shutter_motion_plugin::Motion2dSceneService;
-use amigo_sprite_2d_plugin::SpriteSceneService;
 use amigo_state::{SceneStateService, SceneTimerService, SessionStateService};
 use amigo_ui::UiThemeService;
 use amigo_vector_2d_plugin::VectorSceneService;
