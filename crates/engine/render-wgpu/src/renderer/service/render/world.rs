@@ -1,11 +1,7 @@
 use super::material_candidates::WgpuMaterialCandidate2d;
 use super::*;
-use crate::renderer::npr::world_pass::{
-    collect_npr_triangle_hatching, push_npr_hatch_segments, push_npr_ink_edge,
-};
 use amigo_material_api::MaterialCandidateDecision2d;
 use amigo_render_api::{LightSource2dCommon, RenderAssetSource, RenderLightMap2dSource};
-use amigo_render_npr::{NprBackgroundCommand, NprDrawCommand, NprMeshDrawCommand, NprRenderInput};
 
 #[derive(Clone, Copy)]
 pub(super) struct WorldRenderContext<'a> {
@@ -17,9 +13,7 @@ pub(super) struct WorldRenderContext<'a> {
     pub meshes: &'a [MeshDrawCommand],
     pub materials: &'a [MaterialDrawCommand],
     pub text3d: Option<&'a [Text3dDrawCommand]>,
-    pub npr_meshes: &'a [NprMeshDrawCommand],
-    pub npr: &'a [NprDrawCommand],
-    pub npr_background: Option<NprBackgroundCommand>,
+    pub extensions: &'a amigo_render_api::RenderPacketExtensions,
     pub render_layers: &'a [RenderLayer2dCommand],
     pub light_routes: &'a [LightRoute2dCommand],
 }
@@ -35,9 +29,7 @@ impl<'a> WorldRenderContext<'a> {
             meshes: request.world_3d.meshes,
             materials: request.world_3d.materials,
             text3d: request.world_3d.text3d,
-            npr_meshes: request.world_3d.extensions.npr_meshes(),
-            npr: request.world_3d.extensions.npr(),
-            npr_background: request.world_3d.extensions.npr_background(),
+            extensions: request.world_3d.extensions,
             render_layers: request.world_2d.render_layers,
             light_routes: request.world_2d.light_routes,
         }
@@ -168,17 +160,17 @@ pub(super) fn execute_world_to_offscreen(
     ui_primitives: &[UiDrawPrimitive],
 ) -> AmigoResult<()> {
     let viewport = Viewport::from_offscreen(target);
-    renderer.npr_stroke_history.begin_frame();
+    for extension in &mut renderer.world_pass_extensions {
+        extension.begin_frame();
+    }
     let mut color_batches = Vec::new();
     let mut texture_batches = Vec::new();
     let mut ui_texture_batches = Vec::new();
-    if let Some(style) = ctx.npr_meshes.first().map(|command| command.style) {
-        let color = ColorRgba::new(
-            style.background[0],
-            style.background[1],
-            style.background[2],
-            style.background[3],
-        );
+    for color in renderer
+        .world_pass_extensions
+        .iter()
+        .filter_map(|extension| extension.background_color(ctx.extensions))
+    {
         let vertices = color_batch_vertices(&mut color_batches, ParticleBlendMode2d::Alpha);
         push_quad(
             vertices,
@@ -228,7 +220,6 @@ pub(super) fn execute_world_to_offscreen(
     }
 
     let camera = resolve_camera_transform(ctx.scene_view);
-    renderer.npr_stroke_history.observe_camera(camera);
     let camera_settings = ctx.scene_view.camera_3d_settings();
     let light_settings = ctx.scene_view.light_3d_settings();
     let material_lookup = material_lookup_from_commands(ctx.materials);
@@ -257,25 +248,16 @@ pub(super) fn execute_world_to_offscreen(
         }
     }
 
-    if selection.layer_filter.allows_layerless() && !ctx.npr_meshes.is_empty() {
-        for command in ctx.npr_meshes {
-            let transform = resolve_transform3(
-                ctx.scene_view,
-                &command.mesh.entity_name,
-                command.mesh.mesh.transform,
-            );
-            append_npr_mesh_triangles(
-                &mut projected_triangles,
-                &viewport,
-                camera,
-                camera_settings,
-                transform,
-                command.mesh.entity_id,
-                command.mesh.mesh.geometry.as_deref(),
-                command.style,
-                &mut renderer.npr_stroke_history,
-            );
-        }
+    for extension in &mut renderer.world_pass_extensions {
+        extension.append_world_triangles(&mut crate::WgpuWorldTriangleContext {
+            extensions: ctx.extensions,
+            scene_view: ctx.scene_view,
+            viewport: &viewport,
+            camera,
+            camera_settings,
+            allows_layerless: selection.layer_filter.allows_layerless(),
+            triangles: &mut projected_triangles,
+        });
     }
 
     projected_triangles.sort_by(|left, right| {
@@ -299,43 +281,12 @@ pub(super) fn execute_world_to_offscreen(
             }
         }
     }
-    let mut hatch_segments = Vec::new();
-    for triangle in &projected_triangles {
-        if let Some(hatch) = triangle.hatch {
-            collect_npr_triangle_hatching(&mut hatch_segments, &viewport, triangle.points, hatch);
-        }
-    }
-    if !hatch_segments.is_empty() {
-        let hatch_vertices = world_depth_vertices(&mut color_batches, true, false);
-        push_npr_hatch_segments(hatch_vertices, &viewport, &mut hatch_segments);
-    }
-    for triangle in projected_triangles {
-        if let Some(ink) = triangle.ink {
-            for (edge, style, depths) in [
-                (
-                    [triangle.points[0], triangle.points[1]],
-                    ink.edges[0],
-                    [triangle.depths[0], triangle.depths[1]],
-                ),
-                (
-                    [triangle.points[1], triangle.points[2]],
-                    ink.edges[1],
-                    [triangle.depths[1], triangle.depths[2]],
-                ),
-                (
-                    [triangle.points[2], triangle.points[0]],
-                    ink.edges[2],
-                    [triangle.depths[2], triangle.depths[0]],
-                ),
-            ] {
-                if let Some(mut style) = style {
-                    style.depths = depths;
-                    let ink_vertices =
-                        world_depth_vertices(&mut color_batches, style.pencil_grain > 0.0, false);
-                    push_npr_ink_edge(ink_vertices, &viewport, edge, style);
-                }
-            }
-        }
+    for extension in &mut renderer.world_pass_extensions {
+        extension.append_world_strokes(&mut crate::WgpuWorldStrokeContext {
+            viewport: &viewport,
+            triangles: &projected_triangles,
+            color_batches: &mut color_batches,
+        });
     }
 
     if let Some(text3d) = ctx
@@ -444,11 +395,11 @@ pub(super) fn execute_world_to_offscreen(
         &ui_texture_batches,
     )?;
 
-    // A blank NPR scene still owns its paper background. Do not make the
-    // background contingent on geometry contributions: the Asset Browser may
-    // intentionally leave the scene empty until the user adds a model.
-    if !ctx.npr.is_empty() || ctx.npr_background.is_some() {
-        renderer.npr.render(target, ctx.npr, ctx.npr_background)?;
+    for extension in &mut renderer.world_pass_extensions {
+        extension.render_after_world(&mut crate::WgpuWorldOverlayContext {
+            extensions: ctx.extensions,
+            target: &mut *target,
+        })?;
     }
     if material_candidates.is_empty() {
         return Ok(());
@@ -462,26 +413,6 @@ pub(super) fn execute_world_to_offscreen(
         &material_candidates,
         &material_decisions,
     )
-}
-
-fn world_depth_vertices(
-    batches: &mut Vec<ColorBatch>,
-    pencil: bool,
-    depth_write: bool,
-) -> &mut Vec<ColorVertex> {
-    if batches
-        .last()
-        .is_none_or(|b| !b.world_depth || b.pencil != pencil || b.depth_write != depth_write)
-    {
-        batches.push(ColorBatch {
-            world_depth: true,
-            depth_write,
-            pencil,
-            blend_mode: ParticleBlendMode2d::Alpha,
-            vertices: Vec::new(),
-        });
-    }
-    &mut batches.last_mut().unwrap().vertices
 }
 
 fn render_layer_opacity(

@@ -680,7 +680,7 @@ impl HostHandler for InteractiveRuntimeHostHandler {
     fn on_window_ready(&mut self, handles: WindowSurfaceHandles) -> AmigoResult<HostControl> {
         let backend = WgpuRenderBackend::default();
         let surface = backend.initialize_for_window(handles)?;
-        let renderer = WgpuSceneRenderer::new(&surface);
+        let renderer = amigo_runtime_bundles::create_scene_renderer(&surface)?;
 
         println!(
             "render init: backend={} adapter={} adapter_backend={} device_type={} queue_ready={}",

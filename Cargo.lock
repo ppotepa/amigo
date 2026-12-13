@@ -1082,7 +1082,6 @@ dependencies = [
  "amigo-playground-native",
  "amigo-plugin-api",
  "amigo-render-api",
- "amigo-render-npr",
  "amigo-runtime",
  "amigo-ui-layout",
  "amigo-window-api",
@@ -1091,6 +1090,19 @@ dependencies = [
  "image",
  "wgpu",
  "windows 0.62.2",
+]
+
+[[package]]
+name = "amigo-render-wgpu-npr"
+version = "0.1.0"
+dependencies = [
+ "amigo-core",
+ "amigo-math",
+ "amigo-render-api",
+ "amigo-render-npr",
+ "amigo-render-wgpu",
+ "bytemuck",
+ "wgpu",
 ]
 
 [[package]]
@@ -1154,6 +1166,7 @@ dependencies = [
  "amigo-render-api",
  "amigo-render-npr",
  "amigo-render-wgpu",
+ "amigo-render-wgpu-npr",
  "amigo-runtime",
  "amigo-runtime-control",
  "amigo-scene",

@@ -1,0 +1,16 @@
+[package]
+name = "amigo-render-wgpu-npr"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[dependencies]
+amigo-core.workspace = true
+amigo-math.workspace = true
+amigo-render-api.workspace = true
+amigo-render-npr.workspace = true
+amigo-render-wgpu.workspace = true
+bytemuck.workspace = true
+wgpu.workspace = true

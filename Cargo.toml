@@ -33,6 +33,7 @@ members = [
     "crates/engine/render-npr",
     "crates/engine/overlay-api",
     "crates/engine/render-wgpu",
+    "crates/engine/render-wgpu-npr",
     "crates/engine/session",
     "crates/platform/window-api",
     "crates/platform/window-winit",
@@ -174,6 +175,7 @@ amigo-render-api = { path = "crates/engine/render-api" }
 amigo-render-npr = { path = "crates/engine/render-npr" }
 amigo-overlay-api = { path = "crates/engine/overlay-api" }
 amigo-render-wgpu = { path = "crates/engine/render-wgpu" }
+amigo-render-wgpu-npr = { path = "crates/engine/render-wgpu-npr" }
 amigo-window-api = { path = "crates/platform/window-api" }
 amigo-window-winit = { path = "crates/platform/window-winit" }
 amigo-file-watch-api = { path = "crates/platform/file-watch-api" }

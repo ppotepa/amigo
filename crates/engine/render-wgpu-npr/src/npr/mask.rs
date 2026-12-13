@@ -143,7 +143,7 @@ mod tests {
     fn gpu_masks_cover_triangle_interiors_and_match_seeded_cpu_noise() {
         use amigo_render_npr::*;
         use amigo_render_npr::{NprBackgroundCommand, NprDrawCommand};
-        let mut target = crate::backend::WgpuRenderBackend::default()
+        let mut target = amigo_render_wgpu::WgpuRenderBackend::default()
             .initialize_offscreen(96, 96)
             .expect("NPR GPU test adapter");
         let renderer = super::super::WgpuNprRenderer::new(&target.device, target.format);

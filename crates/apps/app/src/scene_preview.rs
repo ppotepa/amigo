@@ -264,7 +264,7 @@ impl ScenePreviewHost {
         if recreate {
             let backend = WgpuRenderBackend::default();
             let target = backend.initialize_offscreen(width, height)?;
-            let renderer = WgpuSceneRenderer::new_for_offscreen(&target);
+            let renderer = amigo_runtime_bundles::create_offscreen_scene_renderer(&target)?;
             self.offscreen = Some(ScenePreviewOffscreen { target, renderer });
         }
 
