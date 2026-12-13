@@ -1,7 +1,8 @@
 use std::sync::{Arc, Mutex};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum RenderSessionLifecycleState {
+    #[default]
     Idle,
     Extracting,
     Extracted,
@@ -11,12 +12,6 @@ pub enum RenderSessionLifecycleState {
     Submitted,
     Presented,
     Error,
-}
-
-impl Default for RenderSessionLifecycleState {
-    fn default() -> Self {
-        Self::Idle
-    }
 }
 
 #[derive(Debug, Clone)]

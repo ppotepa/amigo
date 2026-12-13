@@ -361,6 +361,6 @@ impl AssetCatalog {
             .state
             .lock()
             .expect("asset catalog mutex should not be poisoned");
-        state.events.drain(..).collect()
+        std::mem::take(&mut state.events)
     }
 }

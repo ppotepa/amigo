@@ -427,9 +427,7 @@ impl DevConsoleState {
             .inner
             .lock()
             .expect("dev console state mutex should not be poisoned");
-        let Some(cursor) = inner.history_cursor else {
-            return None;
-        };
+        let cursor = inner.history_cursor?;
         let next = cursor + 1;
         if next >= inner.command_history.len() {
             inner.history_cursor = None;

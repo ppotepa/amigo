@@ -7,8 +7,9 @@ use std::sync::{Arc, Mutex};
 /// replace app-owned scene handlers; it records the session-level lifecycle
 /// boundary that later passes will move real scene loading/hydration/commands
 /// behind.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum SceneSessionLifecycleState {
+    #[default]
     Empty,
     Loading,
     DocumentLoaded,
@@ -17,12 +18,6 @@ pub enum SceneSessionLifecycleState {
     TransitionPending,
     Clearing,
     Error,
-}
-
-impl Default for SceneSessionLifecycleState {
-    fn default() -> Self {
-        Self::Empty
-    }
 }
 
 /// Host-independent scene session state.
