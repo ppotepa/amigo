@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use amigo_light_2d_plugin::Material2dLightingMode;
+use amigo_material_api::Material2dLightingMode;
 use amigo_math::{ColorRgba, Vec2};
 use amigo_particles_2d_plugin::scripting::rhai_api::ParticlesRhaiBindings;
 use amigo_particles_2d_plugin::{

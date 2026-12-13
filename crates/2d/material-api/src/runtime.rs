@@ -244,3 +244,87 @@ mod tests {
         assert_eq!(candidate.coverage_kind.as_str(), "glyphs");
     }
 }
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Material2dLightingMode {
+    Unlit,
+    DynamicLights,
+    LightMapSampled,
+    LightGroupSampled,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LightSampleStrategy2d {
+    Point,
+    Line,
+}
+
+impl From<crate::LightSampleStrategy2dSceneCommand> for LightSampleStrategy2d {
+    fn from(value: crate::LightSampleStrategy2dSceneCommand) -> Self {
+        match value {
+            crate::LightSampleStrategy2dSceneCommand::Point => Self::Point,
+            crate::LightSampleStrategy2dSceneCommand::Line => Self::Line,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LightReceiverDarkPolicy2d {
+    Transparent,
+    BaseColor,
+    ShadowTint,
+}
+
+impl From<crate::LightReceiverDarkPolicy2dSceneCommand> for LightReceiverDarkPolicy2d {
+    fn from(value: crate::LightReceiverDarkPolicy2dSceneCommand) -> Self {
+        match value {
+            crate::LightReceiverDarkPolicy2dSceneCommand::Transparent => Self::Transparent,
+            crate::LightReceiverDarkPolicy2dSceneCommand::BaseColor => Self::BaseColor,
+            crate::LightReceiverDarkPolicy2dSceneCommand::ShadowTint => Self::ShadowTint,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct LightReceiverGlobalLight2d {
+    pub id: String,
+    pub response: f32,
+}
+
+impl From<&crate::LightReceiverGlobalLight2dSceneCommand> for LightReceiverGlobalLight2d {
+    fn from(value: &crate::LightReceiverGlobalLight2dSceneCommand) -> Self {
+        Self {
+            id: value.id.clone(),
+            response: value.response.max(0.0),
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct LightReceiver2dBinding {
+    pub groups: Vec<String>,
+    pub source: String,
+    pub channel: String,
+    pub sample_strategy: LightSampleStrategy2d,
+    pub sample_points: u32,
+    pub radius_px: f32,
+    pub exposure: f32,
+    pub dark_policy: LightReceiverDarkPolicy2d,
+    pub global_lights: Vec<LightReceiverGlobalLight2d>,
+}
+
+impl From<&crate::LightReceiver2dBindingSceneCommand> for LightReceiver2dBinding {
+    fn from(value: &crate::LightReceiver2dBindingSceneCommand) -> Self {
+        Self {
+            groups: value.groups.clone(),
+            source: value.source.clone(),
+            channel: value.channel.clone(),
+            sample_strategy: value.sample_strategy.into(),
+            sample_points: value.sample_points.clamp(1, 9),
+            radius_px: value.radius_px.max(0.0),
+            exposure: value.exposure.max(0.0),
+            dark_policy: value.dark_policy.into(),
+            global_lights: value.global_lights.iter().map(Into::into).collect(),
+        }
+    }
+}

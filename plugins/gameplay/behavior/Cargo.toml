@@ -27,4 +27,4 @@ amigo-scripting-rhai-api.workspace = true
 rhai.workspace = true
 
 [dev-dependencies]
-amigo-light-2d-plugin.workspace = true
+amigo-material-api.workspace = true

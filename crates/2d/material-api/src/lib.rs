@@ -1,6 +1,8 @@
+pub mod light_receiver_catalog;
 pub mod runtime;
 pub mod scene_command;
 
+pub use light_receiver_catalog::*;
 pub use runtime::*;
 pub use scene_command::*;
 

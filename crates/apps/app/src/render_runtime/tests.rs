@@ -8,9 +8,8 @@ use amigo_focus_depth_plugin::DepthMap2dSceneService;
 use amigo_layered_image_2d_plugin::LayeredImageSceneService;
 use amigo_light_2d_plugin::{
     GlobalLight2dSceneService, LightGroup2dSceneService, LightMap2dSceneService,
-    Material2dLightingMode,
 };
-use amigo_material_api::MaterialCoverageKind2d;
+use amigo_material_api::{Material2dLightingMode, MaterialCoverageKind2d};
 use amigo_math::{ColorRgba, Transform2, Transform3, Vec2};
 use amigo_particles_2d_plugin::{
     Particle2dEmitterRuntimeInput, Particle2dSceneService, ParticleAlignMode2d,
