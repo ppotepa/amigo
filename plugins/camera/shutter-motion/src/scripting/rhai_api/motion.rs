@@ -1,13 +1,33 @@
 use std::sync::Arc;
 
-use amigo_shutter_motion_plugin::{
-    Facing2d, FreeflightMotionIntent2d, Motion2dSceneService, motion_facing_to_str,
-};
-use rhai::{Dynamic, FLOAT, INT, Map};
+use amigo_runtime::ServiceRegistry;
+use amigo_scripting_rhai_api::RhaiDomainBindings;
+use rhai::{Dynamic, Map, FLOAT, INT};
+
+use crate::{motion_facing_to_str, Facing2d, FreeflightMotionIntent2d, Motion2dSceneService};
+
+/// Installs `world.motion` into the Rhai scripting backend.
+pub struct MotionRhaiBindings;
+
+impl RhaiDomainBindings for MotionRhaiBindings {
+    fn namespace(&self) -> &'static str {
+        "motion"
+    }
+
+    fn register_api(&self, engine: &mut rhai::Engine) {
+        register_api(engine);
+    }
+
+    fn world_value(&self, services: &ServiceRegistry) -> Option<Dynamic> {
+        Some(Dynamic::from(MotionApi {
+            motion_scene: services.resolve::<Motion2dSceneService>(),
+        }))
+    }
+}
 
 #[derive(Clone)]
 pub struct MotionApi {
-    pub(crate) motion_scene: Option<Arc<Motion2dSceneService>>,
+    motion_scene: Option<Arc<Motion2dSceneService>>,
 }
 
 #[derive(Clone, Default)]
@@ -147,7 +167,7 @@ fn dynamic_to_f32(value: Dynamic) -> Option<f32> {
     None
 }
 
-pub(crate) fn register_api(engine: &mut rhai::Engine) {
+fn register_api(engine: &mut rhai::Engine) {
     engine
         .register_type_with_name::<MotionApi>("WorldMotion")
         .register_type_with_name::<MotionStateView>("MotionState")

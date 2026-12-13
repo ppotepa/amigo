@@ -1,16 +1,43 @@
 use std::sync::Arc;
 
 use amigo_2d_physics::Physics2dSceneService;
+use amigo_runtime::ServiceRegistry;
 use amigo_scene::{EntityPoolSceneService, LifetimeSceneService, SceneService};
-use amigo_shutter_motion_plugin::{Motion2dSceneService, projectile_launch_2d};
+use amigo_scripting_rhai_api::RhaiDomainBindings;
+use rhai::Dynamic;
+
+use crate::{projectile_launch_2d, Motion2dSceneService};
+
+/// Installs `world.projectiles` into the Rhai scripting backend.
+pub struct ProjectilesRhaiBindings;
+
+impl RhaiDomainBindings for ProjectilesRhaiBindings {
+    fn namespace(&self) -> &'static str {
+        "projectiles"
+    }
+
+    fn register_api(&self, engine: &mut rhai::Engine) {
+        register_api(engine);
+    }
+
+    fn world_value(&self, services: &ServiceRegistry) -> Option<Dynamic> {
+        Some(Dynamic::from(ProjectilesApi {
+            scene: services.resolve::<SceneService>(),
+            motion_scene: services.resolve::<Motion2dSceneService>(),
+            physics_scene: services.resolve::<Physics2dSceneService>(),
+            pools: services.resolve::<EntityPoolSceneService>(),
+            lifetimes: services.resolve::<LifetimeSceneService>(),
+        }))
+    }
+}
 
 #[derive(Clone)]
 pub struct ProjectilesApi {
-    pub(crate) scene: Option<Arc<SceneService>>,
-    pub(crate) motion_scene: Option<Arc<Motion2dSceneService>>,
-    pub(crate) physics_scene: Option<Arc<Physics2dSceneService>>,
-    pub(crate) pools: Option<Arc<EntityPoolSceneService>>,
-    pub(crate) lifetimes: Option<Arc<LifetimeSceneService>>,
+    scene: Option<Arc<SceneService>>,
+    motion_scene: Option<Arc<Motion2dSceneService>>,
+    physics_scene: Option<Arc<Physics2dSceneService>>,
+    pools: Option<Arc<EntityPoolSceneService>>,
+    lifetimes: Option<Arc<LifetimeSceneService>>,
 }
 
 impl ProjectilesApi {
@@ -68,7 +95,7 @@ impl ProjectilesApi {
     }
 }
 
-pub(crate) fn register_api(engine: &mut rhai::Engine) {
+fn register_api(engine: &mut rhai::Engine) {
     engine
         .register_type_with_name::<ProjectilesApi>("WorldProjectiles")
         .register_fn("fire_from", ProjectilesApi::fire_from)
