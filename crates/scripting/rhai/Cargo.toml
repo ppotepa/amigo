@@ -9,11 +9,12 @@ authors.workspace = true
 [features]
 default = []
 playground = ["dep:amigo-playground-api"]
+editor = ["dep:amigo-panels"]
 
 [dependencies]
 amigo-playground-api = { workspace = true, optional = true }
 serde_json.workspace = true
-amigo-panels.workspace = true
+amigo-panels = { workspace = true, optional = true }
 amigo-2d-physics.workspace = true
 amigo-assets.workspace = true
 amigo-core.workspace = true

@@ -111,8 +111,10 @@ pub(super) fn load_scene_document_for_mod(
             .map_err(|error| AmigoError::Message(error.to_string()))?;
     let transition_plan = amigo_scene::build_scene_transition_plan(root_mod, &document)
         .map_err(|error| AmigoError::Message(error.to_string()))?;
+    #[cfg_attr(not(feature = "editor"), allow(unused_mut))]
     let mut runtime_control_metadata =
         build_scene_metadata_for_runtime(runtime, &document, &relative_document_path);
+    #[cfg(feature = "editor")]
     enrich_runtime_control_metadata_from_authoring(
         &mut runtime_control_metadata,
         root_mod,
@@ -199,6 +201,7 @@ fn load_timeline_2d_documents(
     Ok(timelines)
 }
 
+#[cfg(feature = "editor")]
 fn enrich_runtime_control_metadata_from_authoring(
     metadata: &mut amigo_runtime_control::RuntimeControlSceneMetadata,
     root_mod: &str,
@@ -220,6 +223,7 @@ fn enrich_runtime_control_metadata_from_authoring(
     }
 }
 
+#[cfg(feature = "editor")]
 fn apply_authoring_node_to_runtime_metadata(
     metadata: &mut amigo_runtime_control::RuntimeControlSceneMetadata,
     node: &amigo_editor_authoring::AuthoringNode,
@@ -274,6 +278,7 @@ fn apply_authoring_node_to_runtime_metadata(
     }
 }
 
+#[cfg(feature = "editor")]
 fn target_matches_authoring_target(
     target: &amigo_runtime_control::RuntimeControlTargetMetadata,
     scene_object_id: Option<&str>,

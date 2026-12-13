@@ -199,6 +199,7 @@ fn playground_hud_ui_dropdown_changes_swatch_color() {
     );
 }
 
+#[cfg(feature = "devtools")]
 #[test]
 fn playground_hud_ui_f_keys_and_option_set_work() {
     let (runtime, summary) = bootstrap_with_options(

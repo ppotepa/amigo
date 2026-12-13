@@ -3,9 +3,11 @@ use amigo_core::{AmigoResult, LaunchSelection};
 use amigo_modding::ModdingPlugin;
 use amigo_runtime::{PluginBundle, RuntimeBuilder, RuntimePlugin, ServiceRegistry};
 
+#[cfg(feature = "devtools")]
+use crate::DevtoolsRuntimeBundle;
 use crate::{
-    AudioRuntimeBundle, CoreRuntimeBundle, DevtoolsRuntimeBundle, EmbeddedPluginManifestsPlugin,
-    PlatformRuntimeBundle, ScriptingRuntimeBundle, ThreeDRuntimeBundle, TwoDRuntimeBundle,
+    AudioRuntimeBundle, CoreRuntimeBundle, EmbeddedPluginManifestsPlugin, PlatformRuntimeBundle,
+    ScriptingRuntimeBundle, ThreeDRuntimeBundle, TwoDRuntimeBundle,
 };
 
 pub struct FullRuntimeBundle<F>
@@ -15,6 +17,7 @@ where
     pub launch_selection: LaunchSelection,
     pub app_host_plugins: F,
     pub modding_plugin: ModdingPlugin,
+    #[cfg(feature = "devtools")]
     pub enable_devtools: bool,
 }
 
@@ -59,6 +62,7 @@ where
         #[cfg(feature = "npr")]
         let builder = builder.with_plugin(amigo_npr_playground_plugin::NprPlugin)?;
 
+        #[cfg(feature = "editor")]
         let builder = builder.with_plugin(amigo_panels::PanelsPlugin)?;
 
         #[cfg(all(feature = "npr", feature = "playground"))]
@@ -72,6 +76,7 @@ where
             modding_plugin: self.modding_plugin,
         })?;
 
+        #[cfg(feature = "devtools")]
         let builder = if self.enable_devtools {
             builder.with_bundle(DevtoolsRuntimeBundle)?
         } else {

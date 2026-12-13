@@ -8,7 +8,14 @@ authors.workspace = true
 
 [features]
 default = ["full"]
-full = ["npr", "playground"]
+full = ["editor", "npr", "playground"]
+devtools = ["amigo-runtime-bundles/devtools", "dep:amigo-devtools"]
+editor = [
+    "devtools",
+    "amigo-runtime-bundles/editor",
+    "dep:amigo-editor-authoring",
+    "dep:amigo-editor-ingame",
+]
 npr = [
     "amigo-runtime-bundles/npr",
     "dep:amigo-render-npr",
@@ -28,9 +35,9 @@ amigo-input-api.workspace = true
 amigo-math.workspace = true
 amigo-modding.workspace = true
 amigo-console-api.workspace = true
-amigo-devtools.workspace = true
-amigo-editor-authoring.workspace = true
-amigo-editor-ingame.workspace = true
+amigo-devtools = { workspace = true, optional = true }
+amigo-editor-authoring = { workspace = true, optional = true }
+amigo-editor-ingame = { workspace = true, optional = true }
 amigo-overlay-api.workspace = true
 amigo-render-api.workspace = true
 amigo-render-npr = { workspace = true, optional = true }

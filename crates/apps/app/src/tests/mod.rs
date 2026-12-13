@@ -10,10 +10,12 @@ use amigo_render_wgpu::{UiOverlayNodeKind, UiViewportSize, build_ui_layout_tree}
 use amigo_runtime_bundles::{
     AudioCommand, AudioCommandQueue, AudioMixerService, AudioSceneService, AudioStateService,
 };
+#[cfg_attr(not(feature = "devtools"), allow(unused_imports))]
 use amigo_scene::{
     EntityPoolSceneService, HydratedSceneState, SceneCommand, SceneCommandQueue, SceneKey,
     SceneService,
 };
+#[cfg_attr(not(feature = "devtools"), allow(unused_imports))]
 use amigo_scripting_api::{
     DevConsoleCommand, DevConsoleQueue, DevConsoleState, ScriptCommand, ScriptEvent,
     ScriptEventQueue,

@@ -8,7 +8,8 @@ authors.workspace = true
 
 [features]
 default = ["full"]
-full = ["amigo-app/full", "amigo-runtime-bundles/full"]
+editor = ["amigo-app/editor", "amigo-runtime-bundles/editor"]
+full = ["editor", "amigo-app/full", "amigo-runtime-bundles/full"]
 game = []
 
 [dependencies]

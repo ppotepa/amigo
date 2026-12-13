@@ -52,16 +52,20 @@ fn bootstrap_runtime_session_with_options(
         launch_selection.clone(),
         register_app_host_platform_plugins,
         modding_plugin,
+        #[cfg(feature = "devtools")]
         true,
-    )?
-    .with_plugin(amigo_editor_authoring::EditorAuthoringPlugin::new(
-        options.dev_mode || options.editor_mode,
-    ))?
-    .with_plugin(amigo_editor_ingame::IngameEditorPlugin::new(
-        options.editor_mode,
-    ))?
-    .with_plugin(RuntimeDiagnosticsPlugin::phase1())?
-    .build();
+    )?;
+    #[cfg(feature = "editor")]
+    let runtime = runtime
+        .with_plugin(amigo_editor_authoring::EditorAuthoringPlugin::new(
+            options.dev_mode || options.editor_mode,
+        ))?
+        .with_plugin(amigo_editor_ingame::IngameEditorPlugin::new(
+            options.editor_mode,
+        ))?;
+    let runtime = runtime
+        .with_plugin(RuntimeDiagnosticsPlugin::phase1())?
+        .build();
 
     let mut session = RuntimeSession::from_runtime(runtime, RuntimeSessionProfile::Game);
 
@@ -119,6 +123,7 @@ pub fn run_hosted_with_options(options: BootstrapOptions) -> AmigoResult<()> {
             session.runtime(),
             std::env::current_exe().map_err(|e| amigo_core::AmigoError::Message(e.to_string()))?,
         )?;
+        #[cfg(feature = "editor")]
         amigo_runtime_bundles::enable_external_panels(
             session.runtime(),
             std::env::current_exe().map_err(|e| amigo_core::AmigoError::Message(e.to_string()))?,

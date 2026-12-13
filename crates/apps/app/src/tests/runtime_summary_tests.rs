@@ -1,10 +1,13 @@
+#[cfg_attr(not(feature = "devtools"), allow(unused_imports))]
 use amigo_composite_plugin::PostFx2dService;
+#[cfg_attr(not(feature = "devtools"), allow(unused_imports))]
 use amigo_render_api::{
     PostFx2dStack, PostFxLensDroplets2d, ScopedPostFx2dStack, post_fx_lens_droplets,
 };
 
 use super::*;
 
+#[cfg(feature = "devtools")]
 #[test]
 fn runtime_can_process_console_commands_after_bootstrap() {
     let (runtime, _summary) = bootstrap_with_options(
@@ -38,6 +41,7 @@ fn runtime_can_process_console_commands_after_bootstrap() {
     );
 }
 
+#[cfg(feature = "devtools")]
 #[test]
 fn runtime_render_plan_and_graph_for_default_packet_are_world_to_present() {
     let (runtime, _summary) = bootstrap_with_options(
@@ -95,6 +99,7 @@ fn runtime_render_plan_and_graph_for_default_packet_are_world_to_present() {
     );
 }
 
+#[cfg(feature = "devtools")]
 #[test]
 fn runtime_camera_capture_reports_capture_sources_when_available() {
     let (runtime, _summary) = bootstrap_with_options(
@@ -125,6 +130,7 @@ fn runtime_camera_capture_reports_capture_sources_when_available() {
     }
 }
 
+#[cfg(feature = "devtools")]
 #[test]
 fn runtime_render_graph_with_lens_droplets_has_plan_and_no_surface_write_warnings() {
     let (runtime, _summary) = bootstrap_with_options(
@@ -202,6 +208,7 @@ fn runtime_render_graph_with_lens_droplets_has_plan_and_no_surface_write_warning
     }));
 }
 
+#[cfg(feature = "devtools")]
 #[test]
 fn runtime_can_reload_active_scene_after_bootstrap() {
     let (runtime, _summary) = bootstrap_with_options(
@@ -248,6 +255,7 @@ fn runtime_can_reload_active_scene_after_bootstrap() {
     );
 }
 
+#[cfg(feature = "devtools")]
 #[test]
 fn runtime_can_reload_asset_after_bootstrap() {
     let (runtime, _summary) = bootstrap_with_options(

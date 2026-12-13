@@ -14,15 +14,19 @@ pub(crate) use amigo_render_api::Renderable2dKind;
 pub(crate) use amigo_render_api::{FrameGraphBuildInfo, build_frame_graph_from_plan};
 #[cfg(test)]
 pub(crate) use amigo_render_wgpu::WgpuRenderFramePacket;
+#[cfg(feature = "editor")]
+pub(crate) use amigo_runtime_bundles::WgpuEditorOverlayOutput;
 pub(crate) use amigo_runtime_bundles::WgpuFrameCompositionBuilder;
 pub(crate) use amigo_runtime_bundles::WgpuFrameCompositionOptions;
-pub(crate) use amigo_runtime_bundles::{
-    WgpuEditorOverlayOutput, audio_debug_snapshot, extract_live_host_overlay_packet,
-    input_debug_snapshot, particle_debug_snapshot, render_game_frame_to_cache,
-    update_ui_input_viewport_state, update_wgpu_postfx_renderer_mode,
-    update_wgpu_render_composition_diagnostics,
-};
 pub(crate) use amigo_runtime_bundles::{WgpuFrameSubmitInput, submit_wgpu_frame_render_request};
+#[cfg(feature = "devtools")]
+pub(crate) use amigo_runtime_bundles::{
+    audio_debug_snapshot, input_debug_snapshot, particle_debug_snapshot,
+};
+pub(crate) use amigo_runtime_bundles::{
+    extract_live_host_overlay_packet, render_game_frame_to_cache, update_ui_input_viewport_state,
+    update_wgpu_postfx_renderer_mode, update_wgpu_render_composition_diagnostics,
+};
 
 #[cfg(test)]
 pub(crate) use amigo_runtime_bundles::{
@@ -100,13 +104,18 @@ pub(crate) fn build_render_frame_for_session(
     let runtime = session.runtime();
     let scene = required::<SceneService>(runtime)?;
     let assets = required::<AssetCatalog>(runtime)?;
+    #[cfg(feature = "devtools")]
     let debug_overlay_service = required::<crate::debug_overlay::DebugOverlayService>(runtime)?;
     let dev_console_open = runtime
         .resolve::<amigo_scripting_api::DevConsoleState>()
         .is_some_and(|console| console.is_open());
+    #[cfg(feature = "devtools")]
     let debug_overlay_enabled = debug_overlay_service.is_enabled();
+    #[cfg(feature = "devtools")]
     let wants_render_diagnostics =
         dev_console_open || debug_overlay_service.wants_render_diagnostics();
+    #[cfg(not(feature = "devtools"))]
+    let wants_render_diagnostics = dev_console_open;
 
     let surface_size = surface.size();
     update_ui_input_viewport_state(
@@ -117,9 +126,11 @@ pub(crate) fn build_render_frame_for_session(
 
     session.begin_render_frame_extract();
     session.run_phase(SystemPhase::RenderExtract)?;
+    #[cfg_attr(not(feature = "editor"), allow(unused_mut))]
     let mut render_packet =
         amigo_runtime_bundles::default_wgpu_render_extractor_registry_for_runtime(runtime)
             .extract_all(runtime);
+    #[cfg(feature = "editor")]
     amigo_editor_ingame::append_editor_overlay(
         runtime,
         &mut WgpuEditorOverlayOutput(&mut render_packet),
@@ -204,11 +215,16 @@ pub(crate) fn build_render_frame_for_session(
         };
         #[cfg(feature = "npr")]
         apply_npr_frame_stats(&mut stats, &render_packet);
+        #[cfg(feature = "devtools")]
         stats_service.set(stats.clone());
+        #[cfg(not(feature = "devtools"))]
+        stats_service.set(stats);
+        #[cfg(feature = "devtools")]
         if debug_overlay_enabled || dev_console_open {
             debug_overlay_service.record_render_frame(stats);
         }
     }
+    #[cfg(feature = "devtools")]
     if debug_overlay_enabled || dev_console_open {
         if let Ok(scheduling) = required::<amigo_session::RuntimeSchedulingService>(runtime) {
             debug_overlay_service.record_scheduling_stats(scheduling.stats());
@@ -265,6 +281,16 @@ pub(crate) fn build_render_frame_for_session(
     Ok(())
 }
 
+#[cfg(not(feature = "editor"))]
+pub(crate) fn editor_game_viewport_placement(
+    _runtime: &Runtime,
+    _surface_width: u32,
+    _surface_height: u32,
+) -> Option<amigo_render_wgpu::WgpuGameViewportPlacement> {
+    None
+}
+
+#[cfg(feature = "editor")]
 pub(crate) fn editor_game_viewport_placement(
     runtime: &Runtime,
     surface_width: u32,

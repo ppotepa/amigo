@@ -1,5 +1,6 @@
 use super::super::*;
 
+#[cfg(feature = "devtools")]
 #[test]
 fn core_game_console_scene_processes_placeholder_queues() {
     let (_runtime, summary) = bootstrap_with_options(
@@ -36,6 +37,7 @@ fn core_game_console_scene_processes_placeholder_queues() {
     );
 }
 
+#[cfg(feature = "devtools")]
 #[test]
 fn core_game_diagnostics_scene_writes_refresh_output() {
     let (_runtime, summary) = bootstrap_with_options(

@@ -41,6 +41,7 @@ mod assets;
 /// Public bootstrap entry points for hosted and standalone execution.
 mod bootstrap;
 /// Engine-level runtime debug overlay and live frame metrics.
+#[cfg(feature = "devtools")]
 mod debug_overlay;
 /// Runtime developer console and diagnostic command handlers.
 /// Runtime diagnostics collection and plugin wiring.
