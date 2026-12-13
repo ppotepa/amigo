@@ -28,8 +28,8 @@ pub(crate) use renderable_adapter::*;
 pub(crate) use renderable_adapters::*;
 pub use renderer::{
     ColorBatch, ColorVertex, ProjectedPoint, ProjectedTriangle, Viewport, WgpuTriangleDecoration,
-    append_mesh_triangles, cross, dot, force_opaque, normalize, project_point_with_camera,
-    projected_triangle_is_sane, sub, transform_point_3d, triangle_center,
+    append_mesh_triangles, force_opaque, project_point_with_camera, projected_triangle_is_sane,
+    triangle_center,
 };
 pub use renderer::{
     WgpuEmergencyOverlayLevel, WgpuEmergencyOverlayLine, WgpuFrameRenderRequest,
