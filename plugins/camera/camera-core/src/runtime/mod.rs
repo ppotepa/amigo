@@ -1,17 +1,23 @@
 pub mod control;
 pub mod focus_targets;
+pub mod follow;
+pub mod parallax;
 pub mod plugin_runtime;
 pub mod reset;
 pub mod rig;
 pub mod screen_world;
 pub mod service;
+pub mod sway;
 pub mod systems;
 
 pub use control::*;
 pub use focus_targets::*;
+pub use follow::*;
+pub use parallax::*;
 pub use plugin_runtime::*;
 pub use reset::*;
 pub use rig::*;
 pub use screen_world::*;
 pub use service::*;
+pub use sway::*;
 pub use systems::*;

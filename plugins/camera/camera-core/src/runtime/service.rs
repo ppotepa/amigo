@@ -10,18 +10,17 @@ use amigo_composite_plugin::{
     FocusBlurDebugView2d, FocusTarget2d, PostFx2dInstance, PostFxHost2dId, PostFxPipelineKind,
     PostFxScope2d, RainGlass2d, ScopedPostFx2dStack, ShutterBlur2d,
 };
-use amigo_math::Vec2;
 use amigo_render_api::{
     post_fx_camera_exposure, post_fx_camera_optics, post_fx_color_ramp, post_fx_film_emulsion,
     post_fx_focus_blur, post_fx_rain_glass, post_fx_scan_output, post_fx_shutter_blur,
     render_contribution_roles as roles,
 };
-use amigo_scene::{CameraFollow2dSceneCommand, Parallax2dSceneCommand};
 
 use self::focus_transition::{
     apply_focus_transition_target, focus_transition_start_for, lerp_focus_transition_target,
     transition_target_for_depth,
 };
+use crate::runtime::sway::CameraSway2d;
 use crate::runtime::rig::{
     apply_camera_depth_motion_to_rig, resolve_camera_rig_2d, ResolvedCameraRig2d,
 };
@@ -38,80 +37,6 @@ pub struct CameraService {
     debug_views_2d: Mutex<BTreeMap<CameraId, amigo_render_api::CameraDebugView2d>>,
     focus_transitions_2d: Mutex<BTreeMap<CameraId, CameraFocusTransition2d>>,
     sway_2d: Mutex<BTreeMap<CameraId, CameraSway2d>>,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct CameraSway2d {
-    pub x: f32,
-    pub y: f32,
-    pub z: f32,
-    pub z_offset: f32,
-    pub zoom: f32,
-    pub rotation: f32,
-    pub frequency: f32,
-    pub phase_seconds: f32,
-    pub affects_focus: bool,
-    pub camera_z_m: f32,
-    pub focus_residual_m: f32,
-    pub dolly_signal: f32,
-}
-
-impl Default for CameraSway2d {
-    fn default() -> Self {
-        Self {
-            x: 0.0,
-            y: 0.0,
-            z: 0.0,
-            z_offset: 0.0,
-            zoom: 0.0,
-            rotation: 0.0,
-            frequency: 0.0,
-            phase_seconds: 0.0,
-            affects_focus: false,
-            camera_z_m: 0.0,
-            focus_residual_m: 0.0,
-            dolly_signal: 0.0,
-        }
-    }
-}
-
-impl CameraSway2d {
-    pub fn normalized(mut self) -> Self {
-        self.x = finite_or_zero(self.x).clamp(-1.0, 1.0);
-        self.y = finite_or_zero(self.y).clamp(-1.0, 1.0);
-        self.z = finite_or_zero(self.z).clamp(-1.0, 1.0);
-        self.z_offset = finite_or_zero(self.z_offset).clamp(-1.0, 1.0);
-        self.zoom = finite_or_zero(self.zoom).clamp(-1.0, 1.0);
-        self.rotation = finite_or_zero(self.rotation).clamp(-1.0, 1.0);
-        self.frequency = finite_or_zero(self.frequency).clamp(0.0, 20.0);
-        self.phase_seconds = finite_or_zero(self.phase_seconds).max(0.0);
-        self.camera_z_m = finite_or_zero(self.camera_z_m).clamp(-50.0, 50.0);
-        self.focus_residual_m = finite_or_zero(self.focus_residual_m).clamp(-5.0, 5.0);
-        self.dolly_signal = finite_or_zero(self.dolly_signal).clamp(-1.0, 1.0);
-        self
-    }
-
-    pub fn depth_motion(self) -> CameraDepthMotion2d {
-        CameraDepthMotion2d {
-            camera_z_m: self.camera_z_m,
-            focus_residual_m: self.focus_residual_m,
-            dolly_signal: self.dolly_signal,
-        }
-        .normalized()
-    }
-
-    pub fn focus_offset(self) -> f32 {
-        if self.affects_focus {
-            let periodic = if self.frequency > 0.0 && self.z.abs() > f32::EPSILON {
-                (self.phase_seconds * self.frequency).sin() * self.z
-            } else {
-                0.0
-            };
-            (periodic + self.z_offset).clamp(-1.0, 1.0)
-        } else {
-            0.0
-        }
-    }
 }
 
 impl CameraService {
@@ -1070,49 +995,6 @@ fn push_camera_role_line(
     }
 }
 
-#[derive(Debug, Default)]
-pub struct CameraFollow2dSceneService {
-    commands: Mutex<Vec<CameraFollow2dSceneCommand>>,
-}
-
-impl CameraFollow2dSceneService {
-    pub fn queue(&self, command: CameraFollow2dSceneCommand) {
-        let mut commands = self
-            .commands
-            .lock()
-            .expect("camera follow scene service mutex should not be poisoned");
-        commands.retain(|existing| existing.entity_name != command.entity_name);
-        commands.push(command);
-    }
-
-    pub fn clear(&self) {
-        self.commands
-            .lock()
-            .expect("camera follow scene service mutex should not be poisoned")
-            .clear();
-    }
-
-    pub fn commands(&self) -> Vec<CameraFollow2dSceneCommand> {
-        self.commands
-            .lock()
-            .expect("camera follow scene service mutex should not be poisoned")
-            .clone()
-    }
-
-    pub fn follow(&self, entity_name: &str) -> Option<CameraFollow2dSceneCommand> {
-        self.commands()
-            .into_iter()
-            .find(|command| command.entity_name == entity_name)
-    }
-
-    pub fn entity_names(&self) -> Vec<String> {
-        self.commands()
-            .into_iter()
-            .map(|command| command.entity_name)
-            .collect()
-    }
-}
-
 fn apply_camera_focus_to_rain_glass(rain: &mut RainGlass2d, rig: &ResolvedCameraRig2d) {
     let Some(_) = rain.z_depth else {
         rain.camera_focus_enabled = false;
@@ -1150,14 +1032,6 @@ fn apply_camera_quality_to_rain_glass(rain: &mut RainGlass2d, quality: CameraQua
         resolution_scale = 1.0;
     }
     rain.quality_scale = resolution_scale;
-}
-
-fn finite_or_zero(value: f32) -> f32 {
-    if value.is_finite() {
-        value
-    } else {
-        0.0
-    }
 }
 
 #[cfg(test)]
@@ -1775,57 +1649,5 @@ mod tests {
         let noir = service.main_camera2d().expect("noir camera should resolve");
         assert_eq!(noir.film.profile, "noir_mono_soft");
         assert_eq!(noir.look.profile, "rotten_noir_print");
-    }
-}
-
-#[derive(Debug, Default)]
-pub struct Parallax2dSceneService {
-    commands: Mutex<Vec<Parallax2dSceneCommand>>,
-}
-
-impl Parallax2dSceneService {
-    pub fn queue(&self, command: Parallax2dSceneCommand) {
-        let mut commands = self
-            .commands
-            .lock()
-            .expect("parallax scene service mutex should not be poisoned");
-        commands.retain(|existing| existing.entity_name != command.entity_name);
-        commands.push(command);
-    }
-
-    pub fn clear(&self) {
-        self.commands
-            .lock()
-            .expect("parallax scene service mutex should not be poisoned")
-            .clear();
-    }
-
-    pub fn commands(&self) -> Vec<Parallax2dSceneCommand> {
-        self.commands
-            .lock()
-            .expect("parallax scene service mutex should not be poisoned")
-            .clone()
-    }
-
-    pub fn set_camera_origin(&self, entity_name: &str, camera_origin: Vec2) -> bool {
-        let mut commands = self
-            .commands
-            .lock()
-            .expect("parallax scene service mutex should not be poisoned");
-        let Some(command) = commands
-            .iter_mut()
-            .find(|command| command.entity_name == entity_name)
-        else {
-            return false;
-        };
-        command.camera_origin = Some(camera_origin);
-        true
-    }
-
-    pub fn entity_names(&self) -> Vec<String> {
-        self.commands()
-            .into_iter()
-            .map(|command| command.entity_name)
-            .collect()
     }
 }
