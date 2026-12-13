@@ -73,7 +73,9 @@ discontinuity.
 ## Visibility and loading
 
 The WGPU backend renders background/2D, a depth-writing world-surface pass, and
-the final UI pass separately. Graphite strokes read world depth but do not write
+the final UI pass separately. The NPR part of the world pass is contributed by
+`amigo-render-wgpu-npr` (`WgpuNprWorldPass`, a `WgpuWorldPassExtension`), present only
+with the `npr` feature; commands reach it through `RenderPacketExtensions`. Graphite strokes read world depth but do not write
 it, so translucent marks cannot hide geometry behind them. The offscreen target
 owns a reusable `Depth32Float` attachment.
 
@@ -83,10 +85,10 @@ preparation are ready. It is independent from a mod's own UI scene.
 ## Validation
 
 - `cargo test -p amigo-render-wgpu world_depth_resolves_crossings`
-- `cargo test -p amigo-render-wgpu graphite_coordinates_follow_stroke`
-- `cargo test -p amigo-render-wgpu hatch_lattice_is_shared_at_seams_and_held_through_deformation`
-- `cargo test -p amigo-render-wgpu suggestive_form_line_uses_the_explicit_middle_angle_band`
-- `cargo test -p amigo-render-wgpu hatch_segments_share_one_gesture_phase`
+- `cargo test -p amigo-render-wgpu-npr graphite_coordinates_follow_stroke`
+- `cargo test -p amigo-render-wgpu-npr hatch_lattice_is_shared_at_seams_and_held_through_deformation`
+- `cargo test -p amigo-render-wgpu-npr suggestive_form_line_uses_the_explicit_middle_angle_band`
+- `cargo test -p amigo-render-wgpu-npr hatch_segments_share_one_gesture_phase`
 - `cargo test -p amigo-app npr_city_publishes_a_complete_npr_packet_after_loading`
 
 These tests cover GPU visibility, material coordinates, surface stability,

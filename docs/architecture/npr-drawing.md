@@ -7,6 +7,16 @@ Podlinkowana specyfikacja rozwija teorię powierzchni i kontrolę przerysowywani
 lub ruchu kamery oraz aktualizuje audyt tej części pipeline'u. W tym zakresie
 jego kontrakty, etapy i kryteria odbioru mają pierwszeństwo przed poniższym planem.
 
+Uwaga o ścieżkach (stan 2026-12): fragmenty poniżej, które wskazują `render-api/src/npr.rs`
+albo `render-wgpu/src/renderer/npr*`, `.../render/world.rs` i `render_npr_commands`, opisują układ
+sprzed wydzielenia NPR. Obecnie polecenia NPR leżą w `crates/engine/render-npr/src/packet_commands.rs`,
+a ich wykonanie w `crates/engine/render-wgpu-npr` (`extension.rs`, `npr.rs`, `npr/world_pass.rs`,
+`npr/mask.rs`, `mesh.rs`, `strokes.rs`). Wiersze ADD/MODIFY w §17 dla plików, które jeszcze nie
+istnieją (np. `visibility.rs`, `material.rs`), są planem, nie stanem kodu. Testy
+`npr_pencil_cylinder_streamlines_match_reviewed_golden` i
+`npr_pencil_profile_uses_depth_occluders_without_color_bands` są `#[ignore]` (nieaktualne stałe
+odcisków pakietu, niezgodne także na `main`).
+
 Zakres: rozwój `amigo-render-npr`, wykonania WGPU i warsztatu `npr-playground`.
 Pierwszy cel wizualny: monochromatyczny rysunek grafitowy, z czytelną bryłą,
 kreskowaniem prowadzonym po formie, selektywnym konturem i śladem narzędzia na
@@ -71,8 +81,8 @@ LOD i historii zawiera [audyt stabilności](npr-surface-coherence.md#3-stan-kodu
 | `gesture.rs`, `sample` | Deterministyczne składowe sinusoidalne i próbkowany szum | Początek mechanizmu gestu, ale jeszcze bez trwałej parametryzacji śladu |
 | `tool.rs`, `ToolResponse` | Nacisk, szerokość, grain, `edge_softness` | Miękkość nie dochodzi do faktycznego renderowania śladu |
 | `tessellation.rs`, `tessellate_polyline_variant` | Quady oraz pełne koła z 12 trójkątów przy próbkach | Nadmiar geometrii i nakładające się fragmenty alfa mogą przyciemniać połączenia |
-| `render-wgpu/.../renderer/npr.rs` | Shader kreski jest aliasem shadera fill; kolor × coverage | Brak lokalnych współrzędnych śladu i materiału oddziałującego z papierem |
-| `render-wgpu/.../render/world.rs`, `render_npr_commands` | Indeksy domenowe rozwijane do listy wierzchołków | Tracimy korzyści z indeksowanego mesha |
+| `crates/engine/render-wgpu-npr/src/npr.rs` (`WgpuNprRenderer`, `NprPipelines`) | Shader kreski jest aliasem shadera fill; kolor × coverage | Brak lokalnych współrzędnych śladu i materiału oddziałującego z papierem |
+| `crates/engine/render-wgpu-npr/src/npr/world_pass.rs`, `extension.rs` (`WgpuNprWorldPass`) | Indeksy domenowe rozwijane do listy wierzchołków | Tracimy korzyści z indeksowanego mesha |
 | `geometry.rs`, `icosphere` | Bazowy dwudziestościan bez subdivide | To nie jest dostatecznie gładka kula do oceny subtelnego cieniowania |
 | `topology.rs`, `build_topology` | Krawędź przechowuje najwyżej dwie ściany | Domena potrzebuje jawnej walidacji non-manifold, a nie cichego pomijania kolejnych ścian |
 | `plugins/gfx/npr-playground/src/render/mod.rs`, `rebuild` | Cache geometrii/topologii; porównanie całych ustawień i viewportu | Obrót unieważnia packet; przygotowanie powierzchni warto oddzielić od pracy każdej klatki |
@@ -111,8 +121,14 @@ Własność odpowiedzialności:
 
 - `amigo-render-npr`: algorytmy powierzchni, tonu, wyboru i prowadzenia linii,
   styl, gest, tessellacja, jawny stan temporalny. Bez typów WGPU.
-- `amigo-render-api`: kontrakt przekazania wyniku i diagnostyk renderowania.
-- `amigo-render-wgpu`: wykonanie zadeklarowanych materiałów i passów, zasoby GPU.
+- `amigo-render-api`: neutralny kontrakt klatki i diagnostyk; bez typów NPR. Dane domen
+  przenosi typowany slot `RenderPacketExtensions`. Polecenia NPR (`NprDrawCommand`,
+  `NprMeshDrawCommand`, `NprBackgroundCommand`, cechy `NprRenderOutput`/`NprRenderInput`) są
+  w `amigo-render-npr` (`packet_commands.rs`).
+- `amigo-render-wgpu`: ogólny przebieg świata i punkt rozszerzenia `WgpuWorldPassExtension`; bez wiedzy o NPR.
+- `amigo-render-wgpu-npr`: wykonanie NPR (`WgpuNprWorldPass` implementuje `WgpuWorldPassExtension`),
+  zasoby GPU NPR. Rejestrowane w `crates/runtime/bundles/src/scene_renderer.rs` tylko przy cesze `npr`
+  (`amigo-app/npr` -> `amigo-runtime-bundles/npr`).
 - Plugin: stan sceny, metadane kontrolek, wybór profilu, Update i RenderExtract.
 - Bundles: istniejący bridge extractora. Bez powtórnej ekstrakcji i stylowania.
 - Mod: scena, modele, układ panelu i Rhai. Bez implementacji algorytmów renderera.
@@ -1087,7 +1103,7 @@ obsługuje zadeklarowane profile i testy. Weryfikacja: ukierunkowane `rtk rg -n
 
 | Operacja i dokładna ścieżka | Symbol / zamiar | Walidacja | Nie zmieniać |
 | --- | --- | --- | --- |
-| MODIFY `crates/engine/render-api/src/npr.rs` | `NprDrawCommand`, `NprBackgroundCommand`: jawny materiał i lekkie snapshoty, bez heurystyk presetu | `rtk cargo check -p amigo-render-api` | Pozostałych draw commandów |
+| MODIFY `crates/engine/render-npr/src/packet_commands.rs` (dawniej `render-api/src/npr.rs`) | `NprDrawCommand`, `NprBackgroundCommand`: jawny materiał i lekkie snapshoty, bez heurystyk presetu | `rtk cargo check -p amigo-render-npr` | Pozostałych draw commandów |
 | MODIFY `crates/engine/render-api/src/stats.rs` | `RenderFrameStats`: koszt NPR, role, cache, ograniczenia jakości | `rtk cargo check -p amigo-render-api` | Znaczenia istniejących liczników innych domen |
 | MODIFY `crates/engine/render-wgpu/src/frame_packet.rs` | Przechowywanie nowego snapshotu, poprawny reset zawartości | `rtk cargo check -p amigo-render-wgpu` | Pustego NPR jako pustego wkładu |
 | MOVE `crates/engine/render-wgpu/src/renderer/npr.rs` -> `crates/engine/render-wgpu/src/renderer/npr/mod.rs` | Dopiero przy rozdzieleniu wykonania; jeden finalny moduł `npr` | `rtk cargo check -p amigo-render-wgpu` | Nie zostawiać równoległego `npr.rs` |
@@ -1096,7 +1112,7 @@ obsługuje zadeklarowane profile i testy. Weryfikacja: ukierunkowane `rtk rg -n
 | ADD `crates/engine/render-wgpu/src/renderer/npr/shaders/stroke.wgsl` | Profil odległości, papier, materiał, poprawne pokrycie | `rtk cargo test -p amigo-render-wgpu npr` z faktycznym utworzeniem pipeline'u | Nie umieszczać selekcji kresek w shaderze |
 | ADD `crates/engine/render-wgpu/src/renderer/npr/shaders/paper.wgsl` | Wspólne, filtrowane pole papieru | Jak wyżej plus swatch offscreen | Nie losować innego papieru per obiekt |
 | ADD `crates/engine/render-wgpu/src/renderer/npr/shaders/composite.wgsl` | Dopiero dla targetu depozycji: materiał -> reflektancja | Testy offscreen tonu i mieszania | Nie mylić linear RGB z sRGB |
-| MODIFY `crates/engine/render-wgpu/src/renderer/service/render/world.rs` | `render_npr_commands`: przekazać zbiorczy snapshot do passów, usunąć rozwijanie indeksów | `rtk cargo check -p amigo-render-wgpu`; testy NPR | Starej ścieżki `MeshDrawCommand` i innych passów |
+| MODIFY `crates/engine/render-wgpu-npr/src/npr/world_pass.rs` oraz `extension.rs` (dawniej `render_npr_commands` w `render-wgpu/.../render/world.rs`) | `WgpuNprWorldPass`: przekazać zbiorczy snapshot do passów, usunąć rozwijanie indeksów | `rtk cargo check -p amigo-render-wgpu`; testy NPR | Starej ścieżki `MeshDrawCommand` i innych passów |
 | MODIFY `crates/engine/render-wgpu/src/renderer/service/model.rs` | Zasoby NPR i jawny cykl życia cache | `rtk cargo check -p amigo-render-wgpu` | Nie dodawać pól osobno dla każdego artystycznego presetu |
 | MODIFY `crates/engine/render-wgpu/src/renderer/service/init.rs` | Tworzenie/rebuild zasobów zależnie od device/formatu/sample count | `rtk cargo check -p amigo-render-wgpu` | Nie przebudowywać pipeline'u tylko z powodu resize |
 | MODIFY `crates/runtime/bundles/src/render_extractor_bridges/world_3d.rs` | Lekko przenieść jawny snapshot; zachować rejestrację extractora | `rtk cargo check -p amigo-runtime-bundles` po zielonym backendzie | Nie powtarzać projekcji, stylowania i tessellacji |
@@ -1255,9 +1271,8 @@ numerycznych i obrazowych z tolerancją.
 Testy rzeczywiście tworzą pipeline'y WGSL i renderują próbki offscreen. Sam
 `cargo check` nie dowodzi poprawności layoutów shaderów ani blendowania.
 
-Proponowane ADD `crates/engine/render-wgpu/src/renderer/npr/tests.rs`, po MOVE
-modułu: walidacja layoutów, indeksów/chunków, targetów i offscreen swatches.
-Weryfikacja: `rtk cargo test -p amigo-render-wgpu npr`. Nie zmieniać generycznych
+Proponowane testy w `crates/engine/render-wgpu-npr/src/npr/`: walidacja layoutów, indeksów/chunków, targetów i offscreen swatches.
+Weryfikacja: `rtk cargo test -p amigo-render-wgpu-npr`. Nie zmieniać generycznych
 testów innych rendererów tylko w celu dopasowania nowego wyglądu.
 
 Scenariusze: materiał na jasnym i ciemnym tle, join bez kropki, koniec z miękkim
