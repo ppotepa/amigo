@@ -11,16 +11,16 @@ use super::post_fx::{
 
 use crate::{
     ActivationEntrySceneCommand, ActivationSetSceneCommand, AudioCueSceneCommand,
-    BehaviorConditionSceneCommand, BehaviorSceneCommand, CollisionEventRule2dSceneCommand,
-    EntityPoolSceneCommand, EventPipelineSceneCommand, InputActionMapSceneCommand,
-    LifetimeSceneCommand, Material3dSceneCommand, Mesh3dSceneCommand, PostFx2dDocument,
-    SceneCommand, SceneComponentDocument, SceneDocument, SceneDocumentResult,
-    SceneEntityLifecycleOverride, ScenePropertyValue, ScriptComponentSceneCommand,
-    Text3dSceneCommand, TileMapMarker2dSceneCommand, UiModelBindingsSceneCommand, UiSceneCommand,
+    BehaviorConditionSceneCommand, BehaviorSceneCommand, EntityPoolSceneCommand,
+    EventPipelineSceneCommand, InputActionMapSceneCommand, LifetimeSceneCommand,
+    Material3dSceneCommand, Mesh3dSceneCommand, PostFx2dDocument, SceneCommand,
+    SceneComponentDocument, SceneDocument, SceneDocumentResult, SceneEntityLifecycleOverride,
+    ScenePropertyValue, ScriptComponentSceneCommand, Text3dSceneCommand,
+    TileMapMarker2dSceneCommand, UiModelBindingsSceneCommand, UiSceneCommand,
     UiThemeSetSceneCommand, audio_cue_plugin_scene_command, behavior_plugin_scene_command,
-    collision_event_rule_2d_plugin_scene_command, entity_pool_plugin_scene_command,
-    event_pipeline_plugin_scene_command, input_action_map_plugin_scene_command,
-    lifetime_plugin_scene_command, material_3d_plugin_scene_command, mesh_3d_plugin_scene_command,
+    entity_pool_plugin_scene_command, event_pipeline_plugin_scene_command,
+    input_action_map_plugin_scene_command, lifetime_plugin_scene_command,
+    material_3d_plugin_scene_command, mesh_3d_plugin_scene_command,
     script_component_plugin_scene_command, text_3d_plugin_scene_command,
     tilemap_marker_2d_plugin_scene_command, ui_document_plugin_scene_command,
     ui_model_bindings_plugin_scene_command, ui_theme_set_plugin_scene_command,
@@ -129,21 +129,6 @@ pub fn build_scene_hydration_plan_with_registries(
                 continue;
             }
         }
-    }
-
-    for rule in &document.collision_events {
-        commands.push(SceneCommand::Plugin {
-            command: collision_event_rule_2d_plugin_scene_command(
-                CollisionEventRule2dSceneCommand::new(
-                    source_mod.to_owned(),
-                    rule.id.clone(),
-                    entity_selector_from_document(&rule.source),
-                    entity_selector_from_document(&rule.target),
-                    rule.event.clone(),
-                    rule.once_per_overlap,
-                ),
-            ),
-        });
     }
 
     for cue in &document.audio_cues {

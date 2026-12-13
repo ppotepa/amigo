@@ -53,13 +53,17 @@ impl RuntimePlugin for Physics2dPlugin {
             crate::STATIC_COLLIDER_2D_PLUGIN_SCENE_COMMAND_TYPE,
             crate::CIRCLE_COLLIDER_2D_PLUGIN_SCENE_COMMAND_TYPE,
             crate::TRIGGER_2D_PLUGIN_SCENE_COMMAND_TYPE,
-            amigo_scene::COLLISION_EVENT_RULE_2D_PLUGIN_SCENE_COMMAND_TYPE,
+            crate::COLLISION_EVENT_RULE_2D_PLUGIN_SCENE_COMMAND_TYPE,
         ] {
             plugin_scene_handlers.register(
                 command_type,
                 std::sync::Arc::new(crate::scene_command::Physics2dSceneCommandHandler),
             );
         }
+        amigo_scene::register_scene_document_hydrator(
+            registry,
+            crate::CollisionEventRule2dDocumentHydrator,
+        )?;
         registry.required::<SystemRegistry>()?.register_fn(
             SystemPhase::Update,
             "collision_events_2d",

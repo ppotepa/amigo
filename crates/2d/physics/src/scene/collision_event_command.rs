@@ -1,3 +1,5 @@
+use amigo_scene::{EntitySelector, PluginSceneCommand, PluginSceneCommandPayload};
+
 pub const COLLISION_EVENT_RULE_2D_PLUGIN_SCENE_COMMAND_TYPE: &str =
     "amigo.physics.2d.scene-command.CollisionEventRule2d";
 
@@ -34,7 +36,7 @@ impl CollisionEventRule2dSceneCommand {
 #[derive(Debug, Clone, PartialEq)]
 pub struct CollisionEventRule2dPluginSceneCommandPayload(pub CollisionEventRule2dSceneCommand);
 
-impl crate::PluginSceneCommandPayload for CollisionEventRule2dPluginSceneCommandPayload {
+impl PluginSceneCommandPayload for CollisionEventRule2dPluginSceneCommandPayload {
     fn command_type(&self) -> &'static str {
         COLLISION_EVENT_RULE_2D_PLUGIN_SCENE_COMMAND_TYPE
     }
@@ -43,7 +45,7 @@ impl crate::PluginSceneCommandPayload for CollisionEventRule2dPluginSceneCommand
         &self.0
     }
 
-    fn eq_payload(&self, other: &dyn crate::PluginSceneCommandPayload) -> bool {
+    fn eq_payload(&self, other: &dyn PluginSceneCommandPayload) -> bool {
         other
             .command_as_any()
             .downcast_ref::<CollisionEventRule2dSceneCommand>()
@@ -54,7 +56,7 @@ impl crate::PluginSceneCommandPayload for CollisionEventRule2dPluginSceneCommand
 pub fn collision_event_rule_2d_plugin_scene_command(
     command: CollisionEventRule2dSceneCommand,
 ) -> PluginSceneCommand {
-    crate::PluginSceneCommand::new(std::sync::Arc::new(
+    PluginSceneCommand::new(std::sync::Arc::new(
         CollisionEventRule2dPluginSceneCommandPayload(command),
     ))
 }
