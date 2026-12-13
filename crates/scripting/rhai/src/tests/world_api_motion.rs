@@ -289,7 +289,6 @@ fn projectiles_fire_from_activates_pooled_projectile() {
 
     let runtime = RhaiScriptRuntime::new_with_services(
         Some(scene.clone()),
-        None,
         Some(motion_scene),
         None,
         None,
@@ -359,7 +358,6 @@ fn projectiles_release_returns_pooled_projectile_without_teleporting() {
 
     let runtime = RhaiScriptRuntime::new_with_services(
         Some(scene.clone()),
-        None,
         None,
         None,
         None,

@@ -1247,7 +1247,6 @@ dependencies = [
  "amigo-shutter-motion-plugin",
  "amigo-state",
  "amigo-ui",
- "amigo-vector-2d-plugin",
  "rhai",
  "serde",
  "serde_json",
@@ -1450,7 +1449,9 @@ dependencies = [
  "amigo-render-api",
  "amigo-runtime",
  "amigo-scene",
+ "amigo-scripting-rhai-api",
  "amigo-session",
+ "rhai",
  "serde",
  "serde_yaml",
 ]

@@ -22,7 +22,6 @@ fn installer(namespace: &str) -> Option<Installer> {
         "light2d" => Some(super::light2d::register_api),
         "render2d" => Some(super::render2d::register_api),
         "state" => Some(super::state::register_api),
-        "vector2d" => Some(super::vector2d::register_api),
         "text2d" => Some(super::text2d::register_api),
         "mesh3d" => Some(super::mesh3d::register_api),
         "material3d" => Some(super::material3d::register_api),

@@ -16,7 +16,6 @@ pub(crate) fn default_domain_namespaces() -> Vec<String> {
         "light2d",
         "render2d",
         "state",
-        "vector2d",
         "text2d",
         "mesh3d",
         "material3d",

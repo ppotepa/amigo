@@ -34,7 +34,6 @@ use amigo_scripting_api::{
 use amigo_shutter_motion_plugin::Motion2dSceneService;
 use amigo_state::{SceneStateService, SceneTimerService, SessionStateService};
 use amigo_ui::UiThemeService;
-use amigo_vector_2d_plugin::VectorSceneService;
 use bindings::{ScriptTimeState, WorldApi, register_world_api};
 use package::PackageModuleResolver;
 use rhai::CallFnOptions;

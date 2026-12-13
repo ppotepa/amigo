@@ -24,7 +24,6 @@ fn script_can_write_trace_entries() {
         None,
         None,
         None,
-        None,
         Some(trace.clone()),
     );
 
@@ -60,7 +59,6 @@ fn exposes_scene_state_and_timers_to_scripts() {
     let session = Arc::new(SessionStateService::default());
     let timers = Arc::new(SceneTimerService::default());
     let runtime = RhaiScriptRuntime::new_with_services(
-        None,
         None,
         None,
         None,
@@ -139,7 +137,6 @@ fn script_can_control_particle_emitter() {
         emitter: test_particle_emitter(),
     });
     let runtime = RhaiScriptRuntime::new_with_services(
-        None,
         None,
         None,
         Some(particles.clone()),
@@ -263,7 +260,6 @@ fn script_can_switch_ui_theme() {
         None,
         None,
         None,
-        None,
         Some(themes.clone()),
         None,
         None,
@@ -296,7 +292,6 @@ fn script_can_switch_ui_theme() {
 fn timers_after_can_be_driven_by_script_tick_and_reset() {
     let timers = Arc::new(SceneTimerService::default());
     let runtime = RhaiScriptRuntime::new_with_services(
-        None,
         None,
         None,
         None,

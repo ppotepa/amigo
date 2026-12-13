@@ -40,7 +40,6 @@ pub(crate) mod time;
 pub(crate) mod timers;
 pub(crate) mod trace;
 pub(crate) mod ui;
-pub(crate) mod vector2d;
 pub(crate) mod world_root;
 
 pub(crate) use postfx::PostFxItemRef;
