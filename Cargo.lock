@@ -181,12 +181,15 @@ dependencies = [
  "amigo-capabilities",
  "amigo-core",
  "amigo-math",
+ "amigo-plugin-api",
  "amigo-runtime",
  "amigo-scene",
  "amigo-scripting-api",
  "amigo-session",
  "glam 0.30.10",
  "rapier3d",
+ "serde",
+ "serde_yaml",
 ]
 
 [[package]]

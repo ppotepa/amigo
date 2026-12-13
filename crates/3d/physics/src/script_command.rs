@@ -1,11 +1,10 @@
 use amigo_core::AmigoResult;
 use amigo_math::Vec3;
 use amigo_runtime::Runtime;
-use amigo_scene::{
-    BoxCollider3dSceneCommand, RigidBody3dSceneCommand, SceneCommand,
-    StaticBoxCollider3dSceneCommand,
-};
+use amigo_scene::SceneCommand;
 use amigo_scripting_api::{RuntimeScriptCommandHandler, ScriptCommand};
+
+use crate::{BoxCollider3dSceneCommand, RigidBody3dSceneCommand, StaticBoxCollider3dSceneCommand};
 
 pub struct Physics3dScriptCommandContext<'a> {
     pub selected_mod: &'a str,
@@ -55,7 +54,7 @@ fn submit_dynamic_box(
         return Physics3dScriptCommandOutcome::Unhandled;
     };
     Physics3dScriptCommandOutcome::Submit(SceneCommand::Plugin {
-        command: amigo_scene::rigid_body_3d_plugin_scene_command(RigidBody3dSceneCommand::new(
+        command: crate::rigid_body_3d_plugin_scene_command(RigidBody3dSceneCommand::new(
             source_mod.to_owned(),
             entity_name.to_owned(),
             velocity,
@@ -76,7 +75,7 @@ fn submit_static_box(
         return Physics3dScriptCommandOutcome::Unhandled;
     };
     Physics3dScriptCommandOutcome::Submit(SceneCommand::Plugin {
-        command: amigo_scene::static_box_collider_3d_plugin_scene_command(
+        command: crate::static_box_collider_3d_plugin_scene_command(
             StaticBoxCollider3dSceneCommand::new(
                 source_mod.to_owned(),
                 entity_name.to_owned(),
@@ -120,7 +119,7 @@ impl RuntimeScriptCommandHandler for Physics3dScriptCommandHandler {
                     let offset = if args.len() == 8 { 1 } else { 0 };
                     if args.len() >= offset + 4 {
                         scene_command_queue.submit(SceneCommand::Plugin {
-                            command: amigo_scene::box_collider_3d_plugin_scene_command(
+                            command: crate::box_collider_3d_plugin_scene_command(
                                 BoxCollider3dSceneCommand::new(
                                     if offset == 1 {
                                         args[0].clone()

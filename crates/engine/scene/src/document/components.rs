@@ -138,110 +138,6 @@ pub enum SceneComponentDocumentModel {
         font: String,
         size: f32,
     },
-    #[serde(rename = "PhysicsWorld3D")]
-    PhysicsWorld3d {
-        #[serde(default = "default_physics3d_gravity")]
-        gravity: SceneVec3Document,
-        #[serde(default = "default_physics3d_substeps")]
-        substeps: u32,
-        #[serde(default = "default_physics3d_solver_iterations")]
-        solver_iterations: u32,
-        #[serde(default = "default_physics3d_ccd_substeps")]
-        ccd_substeps: u32,
-    },
-    #[serde(rename = "RigidBody3D")]
-    RigidBody3d {
-        #[serde(default = "default_vec3_zero")]
-        velocity: SceneVec3Document,
-        #[serde(default = "default_vec3_zero")]
-        angular_velocity: SceneVec3Document,
-        #[serde(default = "default_rigid_body_mass_3d")]
-        mass: f32,
-        #[serde(default = "default_linear_damping_3d")]
-        linear_damping: f32,
-        #[serde(default = "default_angular_damping_3d")]
-        angular_damping: f32,
-        #[serde(default = "default_gravity_scale")]
-        gravity_scale: f32,
-        #[serde(default)]
-        restitution: f32,
-        #[serde(default = "default_rigid_body_friction_3d")]
-        friction: f32,
-        #[serde(default)]
-        ccd: bool,
-    },
-    #[serde(rename = "BoxCollider3D")]
-    BoxCollider3d {
-        size: SceneVec3Document,
-        #[serde(default = "default_vec3_zero")]
-        offset: SceneVec3Document,
-    },
-    #[serde(rename = "StaticBoxCollider3D")]
-    StaticBoxCollider3d {
-        size: SceneVec3Document,
-        #[serde(default = "default_vec3_zero")]
-        offset: SceneVec3Document,
-        #[serde(default = "default_rigid_body_friction_3d")]
-        friction: f32,
-        #[serde(default)]
-        restitution: f32,
-    },
-    #[serde(rename = "PhysicsSpawner3D")]
-    PhysicsSpawner3d {
-        entity_prefix: String,
-        mesh: String,
-        material: String,
-        #[serde(default)]
-        material_label: Option<String>,
-        #[serde(default = "default_spawn_interval_seconds")]
-        interval_seconds: f32,
-        #[serde(default = "default_vec3_zero")]
-        origin: SceneVec3Document,
-        #[serde(default = "default_vec3_one")]
-        spawn_scale: SceneVec3Document,
-        #[serde(default = "default_vec3_zero")]
-        grid_spacing: SceneVec3Document,
-        #[serde(default = "default_vec3_zero")]
-        initial_velocity: SceneVec3Document,
-        #[serde(default = "default_vec3_zero")]
-        angular_velocity: SceneVec3Document,
-        #[serde(default = "default_vec3_zero")]
-        spawn_position_jitter: SceneVec3Document,
-        #[serde(default = "default_vec3_zero")]
-        spawn_rotation_jitter: SceneVec3Document,
-        #[serde(default = "default_vec3_zero")]
-        initial_velocity_jitter: SceneVec3Document,
-        #[serde(default = "default_vec3_zero")]
-        angular_velocity_jitter: SceneVec3Document,
-        #[serde(default = "default_rigid_body_mass_3d")]
-        mass: f32,
-        #[serde(default = "default_linear_damping_3d")]
-        linear_damping: f32,
-        #[serde(default = "default_angular_damping_3d")]
-        angular_damping: f32,
-        #[serde(default = "default_gravity_scale")]
-        gravity_scale: f32,
-        #[serde(default)]
-        restitution: f32,
-        #[serde(default = "default_rigid_body_friction_3d")]
-        friction: f32,
-        #[serde(default)]
-        ccd: bool,
-        #[serde(default = "default_vec3_one")]
-        collider_size: SceneVec3Document,
-        #[serde(default)]
-        max_alive: u32,
-        #[serde(default)]
-        counter_entity: Option<String>,
-        #[serde(default = "default_physics3d_counter_prefix")]
-        counter_prefix: String,
-        #[serde(default)]
-        counter_font: Option<String>,
-        #[serde(default = "default_physics3d_counter_size")]
-        counter_size: f32,
-        #[serde(default = "default_vec3_zero")]
-        counter_position: SceneVec3Document,
-    },
     #[serde(rename = "UiDocument")]
     UiDocument {
         target: SceneUiTargetComponentDocument,
@@ -277,11 +173,6 @@ pub fn is_builtin_component_type(kind: &str) -> bool {
             | "Mesh3D"
             | "Material3D"
             | "Text3D"
-            | "PhysicsWorld3D"
-            | "RigidBody3D"
-            | "BoxCollider3D"
-            | "StaticBoxCollider3D"
-            | "PhysicsSpawner3D"
             | "UiDocument"
             | "UiThemeSet"
     )
@@ -316,11 +207,6 @@ impl SceneComponentDocument {
             Self::Mesh3d { .. } => "Mesh3D",
             Self::Material3d { .. } => "Material3D",
             Self::Text3d { .. } => "Text3D",
-            Self::PhysicsWorld3d { .. } => "PhysicsWorld3D",
-            Self::RigidBody3d { .. } => "RigidBody3D",
-            Self::BoxCollider3d { .. } => "BoxCollider3D",
-            Self::StaticBoxCollider3d { .. } => "StaticBoxCollider3D",
-            Self::PhysicsSpawner3d { .. } => "PhysicsSpawner3D",
             Self::UiDocument { .. } => "UiDocument",
             Self::UiThemeSet { .. } => "UiThemeSet",
             Self::Plugin { component_type, .. } => component_type.as_str(),
@@ -355,11 +241,6 @@ impl SceneComponentDocument {
 
     pub fn semantic_class(&self) -> SceneComponentSemanticClass {
         match self {
-            Self::PhysicsWorld3d { .. }
-            | Self::RigidBody3d { .. }
-            | Self::BoxCollider3d { .. }
-            | Self::StaticBoxCollider3d { .. }
-            | Self::PhysicsSpawner3d { .. } => SceneComponentSemanticClass::Physics3d,
             Self::ScriptComponent { .. } => SceneComponentSemanticClass::Script,
             Self::Plugin { .. } => SceneComponentSemanticClass::Plugin,
             _ => SceneComponentSemanticClass::Generic2d,

@@ -1,3 +1,7 @@
+use amigo_assets::AssetKey;
+use amigo_math::Vec3;
+use amigo_scene::{PluginSceneCommand, PluginSceneCommandPayload, SceneAssetDependency};
+
 pub const RIGID_BODY_3D_PLUGIN_SCENE_COMMAND_TYPE: &str =
     "amigo.physics.3d.scene-command.RigidBody3d";
 pub const BOX_COLLIDER_3D_PLUGIN_SCENE_COMMAND_TYPE: &str =
@@ -22,7 +26,7 @@ pub struct PhysicsWorld3dSceneCommand {
 #[derive(Debug, Clone, PartialEq)]
 pub struct PhysicsWorld3dPluginSceneCommandPayload(pub PhysicsWorld3dSceneCommand);
 
-impl crate::PluginSceneCommandPayload for PhysicsWorld3dPluginSceneCommandPayload {
+impl PluginSceneCommandPayload for PhysicsWorld3dPluginSceneCommandPayload {
     fn command_type(&self) -> &'static str {
         PHYSICS_WORLD_3D_PLUGIN_SCENE_COMMAND_TYPE
     }
@@ -31,7 +35,7 @@ impl crate::PluginSceneCommandPayload for PhysicsWorld3dPluginSceneCommandPayloa
         &self.0
     }
 
-    fn eq_payload(&self, other: &dyn crate::PluginSceneCommandPayload) -> bool {
+    fn eq_payload(&self, other: &dyn PluginSceneCommandPayload) -> bool {
         other
             .command_as_any()
             .downcast_ref::<PhysicsWorld3dSceneCommand>()
@@ -41,10 +45,10 @@ impl crate::PluginSceneCommandPayload for PhysicsWorld3dPluginSceneCommandPayloa
 
 pub fn physics_world_3d_plugin_scene_command(
     command: PhysicsWorld3dSceneCommand,
-) -> crate::PluginSceneCommand {
-    crate::PluginSceneCommand::new(std::sync::Arc::new(PhysicsWorld3dPluginSceneCommandPayload(
-        command,
-    )))
+) -> PluginSceneCommand {
+    PluginSceneCommand::new(std::sync::Arc::new(
+        PhysicsWorld3dPluginSceneCommandPayload(command),
+    ))
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -65,7 +69,7 @@ pub struct RigidBody3dSceneCommand {
 #[derive(Debug, Clone, PartialEq)]
 pub struct RigidBody3dPluginSceneCommandPayload(pub RigidBody3dSceneCommand);
 
-impl crate::PluginSceneCommandPayload for RigidBody3dPluginSceneCommandPayload {
+impl PluginSceneCommandPayload for RigidBody3dPluginSceneCommandPayload {
     fn command_type(&self) -> &'static str {
         RIGID_BODY_3D_PLUGIN_SCENE_COMMAND_TYPE
     }
@@ -74,7 +78,7 @@ impl crate::PluginSceneCommandPayload for RigidBody3dPluginSceneCommandPayload {
         &self.0
     }
 
-    fn eq_payload(&self, other: &dyn crate::PluginSceneCommandPayload) -> bool {
+    fn eq_payload(&self, other: &dyn PluginSceneCommandPayload) -> bool {
         other
             .command_as_any()
             .downcast_ref::<RigidBody3dSceneCommand>()
@@ -82,10 +86,8 @@ impl crate::PluginSceneCommandPayload for RigidBody3dPluginSceneCommandPayload {
     }
 }
 
-pub fn rigid_body_3d_plugin_scene_command(
-    command: RigidBody3dSceneCommand,
-) -> crate::PluginSceneCommand {
-    crate::PluginSceneCommand::new(std::sync::Arc::new(RigidBody3dPluginSceneCommandPayload(
+pub fn rigid_body_3d_plugin_scene_command(command: RigidBody3dSceneCommand) -> PluginSceneCommand {
+    PluginSceneCommand::new(std::sync::Arc::new(RigidBody3dPluginSceneCommandPayload(
         command,
     )))
 }
@@ -145,7 +147,7 @@ pub struct BoxCollider3dSceneCommand {
 #[derive(Debug, Clone, PartialEq)]
 pub struct BoxCollider3dPluginSceneCommandPayload(pub BoxCollider3dSceneCommand);
 
-impl crate::PluginSceneCommandPayload for BoxCollider3dPluginSceneCommandPayload {
+impl PluginSceneCommandPayload for BoxCollider3dPluginSceneCommandPayload {
     fn command_type(&self) -> &'static str {
         BOX_COLLIDER_3D_PLUGIN_SCENE_COMMAND_TYPE
     }
@@ -154,7 +156,7 @@ impl crate::PluginSceneCommandPayload for BoxCollider3dPluginSceneCommandPayload
         &self.0
     }
 
-    fn eq_payload(&self, other: &dyn crate::PluginSceneCommandPayload) -> bool {
+    fn eq_payload(&self, other: &dyn PluginSceneCommandPayload) -> bool {
         other
             .command_as_any()
             .downcast_ref::<BoxCollider3dSceneCommand>()
@@ -164,8 +166,8 @@ impl crate::PluginSceneCommandPayload for BoxCollider3dPluginSceneCommandPayload
 
 pub fn box_collider_3d_plugin_scene_command(
     command: BoxCollider3dSceneCommand,
-) -> crate::PluginSceneCommand {
-    crate::PluginSceneCommand::new(std::sync::Arc::new(BoxCollider3dPluginSceneCommandPayload(
+) -> PluginSceneCommand {
+    PluginSceneCommand::new(std::sync::Arc::new(BoxCollider3dPluginSceneCommandPayload(
         command,
     )))
 }
@@ -199,7 +201,7 @@ pub struct StaticBoxCollider3dSceneCommand {
 #[derive(Debug, Clone, PartialEq)]
 pub struct StaticBoxCollider3dPluginSceneCommandPayload(pub StaticBoxCollider3dSceneCommand);
 
-impl crate::PluginSceneCommandPayload for StaticBoxCollider3dPluginSceneCommandPayload {
+impl PluginSceneCommandPayload for StaticBoxCollider3dPluginSceneCommandPayload {
     fn command_type(&self) -> &'static str {
         STATIC_BOX_COLLIDER_3D_PLUGIN_SCENE_COMMAND_TYPE
     }
@@ -208,7 +210,7 @@ impl crate::PluginSceneCommandPayload for StaticBoxCollider3dPluginSceneCommandP
         &self.0
     }
 
-    fn eq_payload(&self, other: &dyn crate::PluginSceneCommandPayload) -> bool {
+    fn eq_payload(&self, other: &dyn PluginSceneCommandPayload) -> bool {
         other
             .command_as_any()
             .downcast_ref::<StaticBoxCollider3dSceneCommand>()
@@ -218,8 +220,8 @@ impl crate::PluginSceneCommandPayload for StaticBoxCollider3dPluginSceneCommandP
 
 pub fn static_box_collider_3d_plugin_scene_command(
     command: StaticBoxCollider3dSceneCommand,
-) -> crate::PluginSceneCommand {
-    crate::PluginSceneCommand::new(std::sync::Arc::new(
+) -> PluginSceneCommand {
+    PluginSceneCommand::new(std::sync::Arc::new(
         StaticBoxCollider3dPluginSceneCommandPayload(command),
     ))
 }
@@ -285,7 +287,7 @@ pub struct PhysicsSpawner3dSceneCommand {
 #[derive(Debug, Clone, PartialEq)]
 pub struct PhysicsSpawner3dPluginSceneCommandPayload(pub PhysicsSpawner3dSceneCommand);
 
-impl crate::PluginSceneCommandPayload for PhysicsSpawner3dPluginSceneCommandPayload {
+impl PluginSceneCommandPayload for PhysicsSpawner3dPluginSceneCommandPayload {
     fn command_type(&self) -> &'static str {
         PHYSICS_SPAWNER_3D_PLUGIN_SCENE_COMMAND_TYPE
     }
@@ -294,23 +296,23 @@ impl crate::PluginSceneCommandPayload for PhysicsSpawner3dPluginSceneCommandPayl
         &self.0
     }
 
-    fn eq_payload(&self, other: &dyn crate::PluginSceneCommandPayload) -> bool {
+    fn eq_payload(&self, other: &dyn PluginSceneCommandPayload) -> bool {
         other
             .command_as_any()
             .downcast_ref::<PhysicsSpawner3dSceneCommand>()
             .is_some_and(|command| command == &self.0)
     }
 
-    fn asset_dependencies(&self) -> Vec<crate::SceneAssetDependency> {
+    fn asset_dependencies(&self) -> Vec<SceneAssetDependency> {
         let command = &self.0;
         vec![
-            crate::SceneAssetDependency::new(
+            SceneAssetDependency::new(
                 command.source_mod.clone(),
                 command.mesh.clone(),
                 "meshes",
                 "mesh-3d",
             ),
-            crate::SceneAssetDependency::new(
+            SceneAssetDependency::new(
                 command.source_mod.clone(),
                 command.material.clone(),
                 "materials",
@@ -322,8 +324,8 @@ impl crate::PluginSceneCommandPayload for PhysicsSpawner3dPluginSceneCommandPayl
 
 pub fn physics_spawner_3d_plugin_scene_command(
     command: PhysicsSpawner3dSceneCommand,
-) -> crate::PluginSceneCommand {
-    crate::PluginSceneCommand::new(std::sync::Arc::new(
+) -> PluginSceneCommand {
+    PluginSceneCommand::new(std::sync::Arc::new(
         PhysicsSpawner3dPluginSceneCommandPayload(command),
     ))
 }
