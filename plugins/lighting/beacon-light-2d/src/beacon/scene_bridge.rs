@@ -1,5 +1,6 @@
+use crate::{BeaconLight2dSceneCommand};
 use super::{BeaconLight2dCommand, BeaconLight2dSceneService};
-use amigo_scene::{BeaconLight2dSceneCommand, SceneService};
+use amigo_scene::{SceneService};
 
 pub fn queue_beacon_light2d_scene_command(
     scene_service: &SceneService,

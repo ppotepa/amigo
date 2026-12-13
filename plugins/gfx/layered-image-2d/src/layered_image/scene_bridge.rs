@@ -1,5 +1,6 @@
-use amigo_scene::{LayeredImage2dSceneCommand, SceneEntityId, SceneService};
+use amigo_scene::{SceneEntityId, SceneService};
 
+use crate::{LayeredImage2dSceneCommand};
 use super::{
     LayeredImageDrawCommand, LayeredImageInstance, LayeredImageLayerOverride,
     LayeredImageSceneService,

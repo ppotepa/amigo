@@ -52,7 +52,7 @@ impl RuntimePlugin for CameraPlugin {
         if let Some(plugin_scene_handlers) = registry.resolve::<ScenePluginCommandHandlerRegistry>()
         {
             plugin_scene_handlers.register(
-                amigo_scene::CAMERA_2D_PLUGIN_SCENE_COMMAND_TYPE,
+                crate::CAMERA_2D_PLUGIN_SCENE_COMMAND_TYPE,
                 Arc::new(CameraSceneCommandHandler),
             );
             plugin_scene_handlers.register(

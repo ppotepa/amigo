@@ -114,9 +114,13 @@ fn sprite_command(command: &SceneCommand) -> Option<&crate::PluginSceneCommand> 
     }
 }
 
-fn text_command(command: &SceneCommand) -> Option<&crate::Text2dSceneCommand> {
+fn text_command(command: &SceneCommand) -> Option<&crate::PluginSceneCommand> {
     match command {
-        SceneCommand::Plugin { command } => command.payload_as::<crate::Text2dSceneCommand>(),
+        SceneCommand::Plugin { command }
+            if command.command_type == "amigo.gfx.text-2d.scene-command.Text2D" =>
+        {
+            Some(command)
+        }
         _ => None,
     }
 }
@@ -132,26 +136,36 @@ fn vector_command(command: &SceneCommand) -> Option<&crate::PluginSceneCommand> 
     }
 }
 
-fn camera_command(command: &SceneCommand) -> Option<&crate::Camera2dSceneCommand> {
+fn camera_command(command: &SceneCommand) -> Option<&crate::PluginSceneCommand> {
     match command {
-        SceneCommand::Plugin { command } => command.payload_as::<crate::Camera2dSceneCommand>(),
-        _ => None,
-    }
-}
-
-fn beacon_command(command: &SceneCommand) -> Option<&crate::BeaconLight2dSceneCommand> {
-    match command {
-        SceneCommand::Plugin { command } => {
-            command.payload_as::<crate::BeaconLight2dSceneCommand>()
+        SceneCommand::Plugin { command }
+            if command.command_type == "amigo.camera.camera-core.scene-command.Camera2d" =>
+        {
+            Some(command)
         }
         _ => None,
     }
 }
 
-fn layered_image_command(command: &SceneCommand) -> Option<&crate::LayeredImage2dSceneCommand> {
+fn beacon_command(command: &SceneCommand) -> Option<&crate::PluginSceneCommand> {
     match command {
-        SceneCommand::Plugin { command } => {
-            command.payload_as::<crate::LayeredImage2dSceneCommand>()
+        SceneCommand::Plugin { command }
+            if command.command_type
+                == "amigo.lighting.beacon-light-2d.scene-command.BeaconLight2d" =>
+        {
+            Some(command)
+        }
+        _ => None,
+    }
+}
+
+fn layered_image_command(command: &SceneCommand) -> Option<&crate::PluginSceneCommand> {
+    match command {
+        SceneCommand::Plugin { command }
+            if command.command_type
+                == "amigo.gfx.layered-image-2d.scene-command.LayeredImage2d" =>
+        {
+            Some(command)
         }
         _ => None,
     }

@@ -6,11 +6,12 @@ use amigo_2d_spatial::{resolve_depth_source, DepthSource2d};
 use amigo_camera::camera_optical_response_from_document;
 use amigo_math::{ColorRgba, Transform2, Vec2};
 use amigo_scene::{
-    BeaconLight2dSceneCommand, LayeredImageViewportFit2dDocument, PluginComponentHydrationContext,
-    PluginComponentHydrator, RenderDepth2dDocument, RenderDepthMode2dDocument, SceneDocumentError,
-    SceneDocumentResult, SceneTransform2Document, SceneTransform3Document, SceneVec2Document,
+    LayeredImageViewportFit2dDocument, PluginComponentHydrationContext, PluginComponentHydrator,
+    RenderDepth2dDocument, RenderDepthMode2dDocument, SceneDocumentError, SceneDocumentResult,
+    SceneTransform2Document, SceneTransform3Document, SceneVec2Document,
 };
 
+use super::command::{BeaconLight2dSceneCommand};
 use super::BeaconLight2dDocument;
 
 #[derive(Default)]
@@ -68,7 +69,7 @@ fn push_beacon_light_command(
         .or_else(|| document.z_depth.map(|value| value.clamp(0.0, 1.0)));
 
     commands.push(amigo_scene::SceneCommand::Plugin {
-        command: amigo_scene::beacon_light_2d_plugin_scene_command(BeaconLight2dSceneCommand {
+        command: crate::beacon_light_2d_plugin_scene_command(BeaconLight2dSceneCommand {
             source_mod: source_mod.to_owned(),
             entity_name: entity_name.to_owned(),
             id: document.id.clone(),

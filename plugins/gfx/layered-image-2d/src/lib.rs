@@ -8,3 +8,4 @@ pub mod scene;
 
 pub use layered_image::*;
 pub use render::*;
+pub use scene::command::*;

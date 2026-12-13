@@ -14,9 +14,11 @@ use amigo_material_2d_plugin::{
 use amigo_math::{ColorRgba, Transform2, Vec2};
 use amigo_render_api::{render_contribution_roles, RenderContributionSet};
 use amigo_runtime::{RuntimePlugin, ServiceRegistry};
-use amigo_scene::{
-    SceneEntityId, SceneService, Text2dAlignSceneCommand, Text2dBlendModeSceneCommand,
-    Text2dSceneCommand, Text2dStyleSceneCommand,
+use amigo_scene::{SceneEntityId, SceneService};
+
+use crate::{
+    Text2dAlignSceneCommand, Text2dBlendModeSceneCommand, Text2dSceneCommand,
+    Text2dStyleSceneCommand,
 };
 mod editor_capability;
 mod reset;

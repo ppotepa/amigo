@@ -10,6 +10,20 @@ pub struct VisualMaps2dSceneCommand {
     pub roughness: Option<f32>,
 }
 
+impl VisualMaps2dSceneCommand {
+    /// Present map assets in fixed order: normal, wetness, emissive, highlight.
+    pub fn map_assets(&self) -> impl Iterator<Item = &AssetKey> {
+        [
+            self.normal.as_ref(),
+            self.wetness.as_ref(),
+            self.emissive.as_ref(),
+            self.highlight.as_ref(),
+        ]
+        .into_iter()
+        .flatten()
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LightSampleStrategy2dSceneCommand {
     Point,
@@ -72,4 +86,23 @@ pub struct Material2dSceneCommand {
     pub optical: Material2dOpticalSceneCommand,
     pub lighting: Material2dLightingSceneCommand,
     pub camera_response: CameraOpticalResponse2dSceneCommand,
+}
+
+#[cfg(test)]
+mod visual_maps_tests {
+    use super::*;
+
+    #[test]
+    fn map_assets_yield_present_maps_in_fixed_order() {
+        let maps = VisualMaps2dSceneCommand {
+            normal: Some(AssetKey::new("m/normal")),
+            wetness: None,
+            emissive: Some(AssetKey::new("m/emissive")),
+            highlight: Some(AssetKey::new("m/highlight")),
+            roughness: None,
+        };
+        let keys: Vec<&str> = maps.map_assets().map(AssetKey::as_str).collect();
+        assert_eq!(keys, vec!["m/normal", "m/emissive", "m/highlight"]);
+        assert_eq!(VisualMaps2dSceneCommand::default().map_assets().count(), 0);
+    }
 }

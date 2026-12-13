@@ -65,7 +65,7 @@ impl RuntimePlugin for LayeredImagePlugin {
             registry.resolve::<amigo_scene::ScenePluginCommandHandlerRegistry>()
         {
             plugin_scene_handlers.register(
-                amigo_scene::LAYERED_IMAGE_2D_PLUGIN_SCENE_COMMAND_TYPE,
+                crate::LAYERED_IMAGE_2D_PLUGIN_SCENE_COMMAND_TYPE,
                 Arc::new(super::scene_command::LayeredImage2dSceneCommandHandler),
             );
         }

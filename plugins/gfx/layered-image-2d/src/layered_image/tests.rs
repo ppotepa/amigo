@@ -5,11 +5,9 @@ use std::sync::Arc;
 use amigo_assets::{AssetCatalog, AssetKey, AssetSourceKind, PreparedAsset, PreparedAssetKind};
 use amigo_math::{Transform2, Vec2};
 use amigo_runtime_control::{ControlValue, RuntimeControlService};
-use amigo_scene::{
-    SceneCommand, SceneEntityId, SceneEvent, SceneEventQueue, SceneService,
-    layered_image_2d_plugin_scene_command,
-};
+use amigo_scene::{SceneCommand, SceneEntityId, SceneEvent, SceneEventQueue, SceneService};
 
+use crate::{layered_image_2d_plugin_scene_command};
 use super::{
     can_handle_layered_image_scene_command, handle_layered_image_scene_command,
     infer_layered_image_asset_from_prepared, LayeredImageBlendMode2d, LayeredImageDrawCommand,
@@ -106,7 +104,7 @@ fn scene_service_updates_base_opacity() {
 #[test]
 fn can_handle_layered_image_scene_command_returns_true_for_layered_image_command() {
     let command = SceneCommand::plugin(layered_image_2d_plugin_scene_command(
-        amigo_scene::LayeredImage2dSceneCommand {
+        crate::LayeredImage2dSceneCommand {
             source_mod: "test-mod".to_owned(),
             entity_name: "background".to_owned(),
             asset: AssetKey::new("test-mod/layered-images/test-scene"),
@@ -130,7 +128,7 @@ fn handle_layered_image_scene_command_queues_image_and_publishes_event() {
     let layered_image_scene_service = LayeredImageSceneService::default();
     let scene_event_queue = SceneEventQueue::default();
     let command = SceneCommand::plugin(layered_image_2d_plugin_scene_command(
-        amigo_scene::LayeredImage2dSceneCommand {
+        crate::LayeredImage2dSceneCommand {
             source_mod: "test-mod".to_owned(),
             entity_name: "background".to_owned(),
             asset: AssetKey::new("test-mod/layered-images/test-scene"),

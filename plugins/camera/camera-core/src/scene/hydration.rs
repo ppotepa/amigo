@@ -1,14 +1,16 @@
 use amigo_camera::RenderContributions2dSceneCommand;
 use amigo_scene::{
-    Camera2dModeDocument, Camera2dSceneCommand, CameraAperture2dSceneCommand,
-    CameraAutoExposure2dSceneCommand, CameraDepthOfField2dSceneCommand,
-    CameraExposure2dSceneCommand, CameraExposureMode2dSceneCommand, CameraFilm2dSceneCommand,
-    CameraFocus2dDocument, CameraFocus2dSceneCommand, CameraLens2dSceneCommand,
-    CameraLensSurface2dSceneCommand, CameraLook2dSceneCommand, CameraShutter2dSceneCommand,
-    PluginComponentHydrationContext, PluginComponentHydrator, SceneCommand, SceneDocumentError,
-    SceneDocumentResult,
+    Camera2dModeDocument, CameraFocus2dDocument, PluginComponentHydrationContext,
+    PluginComponentHydrator, SceneCommand, SceneDocumentError, SceneDocumentResult,
 };
 
+use super::command::{
+    Camera2dSceneCommand, CameraAperture2dSceneCommand, CameraAutoExposure2dSceneCommand,
+    CameraDepthOfField2dSceneCommand, CameraExposure2dSceneCommand,
+    CameraExposureMode2dSceneCommand, CameraFilm2dSceneCommand, CameraFocus2dSceneCommand,
+    CameraLens2dSceneCommand, CameraLensSurface2dSceneCommand, CameraLook2dSceneCommand,
+    CameraShutter2dSceneCommand,
+};
 use super::Camera2dDocument;
 
 #[derive(Default)]
@@ -48,7 +50,7 @@ fn push_camera_command(
     commands: &mut Vec<SceneCommand>,
 ) {
     commands.push(SceneCommand::Plugin {
-        command: amigo_scene::camera_2d_plugin_scene_command(Camera2dSceneCommand {
+        command: crate::camera_2d_plugin_scene_command(Camera2dSceneCommand {
             source_mod: source_mod.to_owned(),
             entity_name: entity_name.to_owned(),
             camera_id: document.id.clone(),

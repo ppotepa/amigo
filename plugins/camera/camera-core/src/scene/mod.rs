@@ -1,4 +1,5 @@
 pub mod commands;
+pub mod command;
 pub mod descriptors;
 pub mod document;
 pub mod graph;
@@ -6,6 +7,7 @@ pub mod hydration;
 mod metadata;
 
 pub use commands::*;
+pub use command::*;
 pub use descriptors::*;
 pub use document::*;
 pub use graph::*;

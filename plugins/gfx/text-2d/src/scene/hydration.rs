@@ -9,12 +9,15 @@ use amigo_math::{ColorRgba, Transform2, Vec2};
 use amigo_scene::{
     Material2dDocument, Material2dOpticalModeDocument, PluginComponentHydrationContext,
     PluginComponentHydrator, SceneDocumentError, SceneDocumentResult, SceneTransform2Document,
-    SceneTransform3Document, SceneVec2Document, Text2dAlignDocument, Text2dAlignSceneCommand,
-    Text2dBlendModeDocument, Text2dBlendModeSceneCommand, Text2dGlowSceneCommand,
-    Text2dOutlineSceneCommand, Text2dSceneCommand, Text2dShadowSceneCommand, Text2dStyleDocument,
-    Text2dStyleSceneCommand,
+    SceneTransform3Document, SceneVec2Document, Text2dAlignDocument, Text2dBlendModeDocument,
+    Text2dStyleDocument,
 };
 
+use super::command::{
+    Text2dAlignSceneCommand, Text2dBlendModeSceneCommand, Text2dGlowSceneCommand,
+    Text2dOutlineSceneCommand, Text2dSceneCommand, Text2dShadowSceneCommand,
+    Text2dStyleSceneCommand,
+};
 use super::Text2dDocument;
 
 #[derive(Default)]

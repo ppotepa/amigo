@@ -3,14 +3,16 @@ use amigo_assets::AssetKey;
 use amigo_material_api::VisualMaps2dSceneCommand;
 use amigo_math::{Transform2, Vec2};
 use amigo_scene::{
-    LayeredImage2dSceneCommand, LayeredImageBlendMode2dDocument,
-    LayeredImageBlendMode2dSceneCommand, LayeredImageLayerOverrideDocument,
-    LayeredImageLayerOverrideSceneCommand, LayeredImageViewportFit2dDocument,
-    PluginComponentHydrationContext, PluginComponentHydrator, SceneDocumentError,
-    SceneDocumentResult, SceneTransform2Document, SceneTransform3Document, SceneVec2Document,
-    VisualMaps2dDocument,
+    LayeredImageBlendMode2dDocument, LayeredImageLayerOverrideDocument,
+    LayeredImageViewportFit2dDocument, PluginComponentHydrationContext, PluginComponentHydrator,
+    SceneDocumentError, SceneDocumentResult, SceneTransform2Document, SceneTransform3Document,
+    SceneVec2Document, VisualMaps2dDocument,
 };
 
+use super::command::{
+    LayeredImage2dSceneCommand, LayeredImageBlendMode2dSceneCommand,
+    LayeredImageLayerOverrideSceneCommand,
+};
 use super::LayeredImage2dDocument;
 
 #[derive(Default)]
@@ -62,7 +64,7 @@ fn push_layered_image_command(
     commands: &mut Vec<amigo_scene::SceneCommand>,
 ) {
     commands.push(amigo_scene::SceneCommand::Plugin {
-        command: amigo_scene::layered_image_2d_plugin_scene_command(LayeredImage2dSceneCommand {
+        command: crate::layered_image_2d_plugin_scene_command(LayeredImage2dSceneCommand {
             source_mod: source_mod.to_owned(),
             entity_name: entity_name.to_owned(),
             render_layer: document.render_layer.clone(),

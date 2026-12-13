@@ -7,3 +7,4 @@ pub mod scene;
 
 pub use beacon::*;
 pub use render::*;
+pub use scene::command::*;

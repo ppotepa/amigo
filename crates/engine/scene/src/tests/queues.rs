@@ -2,12 +2,12 @@ use crate::{
     AabbCollider2dSceneCommand, KinematicBody2dSceneCommand, Material3dSceneCommand,
     Mesh3dSceneCommand, MotionController2dSceneCommand, SceneCommand, SceneCommandQueue,
     SceneEvent, SceneEventQueue, SceneKey, SceneSelectionCommandContext,
-    SceneSelectionCommandOutcome, SceneService, SceneTransitionService, Text2dSceneCommand,
+    SceneSelectionCommandOutcome, SceneService, SceneTransitionService,
     TileMapMarker2dSceneCommand, Trigger2dSceneCommand,
     aabb_collider_2d_plugin_scene_command, can_handle_scene_selection_scene_command,
     handle_scene_selection_scene_command, kinematic_body_2d_plugin_scene_command,
     material_3d_plugin_scene_command, mesh_3d_plugin_scene_command,
-    motion_controller_2d_plugin_scene_command, text_2d_plugin_scene_command,
+    motion_controller_2d_plugin_scene_command,
     tilemap_marker_2d_plugin_scene_command, trigger_2d_plugin_scene_command,
 };
 use crate::{PluginSceneCommand, PluginSceneCommandPayload};
@@ -79,14 +79,8 @@ fn queues_domain_scene_commands() {
     commands.submit(SceneCommand::plugin(sample_plugin_scene_command(
         "test.queues.sample.Sprite",
     )));
-    commands.submit(SceneCommand::plugin(text_2d_plugin_scene_command(
-        Text2dSceneCommand::new(
-            "playground-2d",
-            "playground-2d-label",
-            "AMIGO 2D",
-            AssetKey::new("playground-2d/fonts/debug-ui"),
-            Vec2::new(320.0, 64.0),
-        ),
+    commands.submit(SceneCommand::plugin(sample_plugin_scene_command(
+        "test.queues.sample.Text",
     )));
     commands.submit(SceneCommand::plugin(sample_plugin_scene_command(
         "test.queues.sample.TileMap",

@@ -44,7 +44,7 @@ impl RuntimePlugin for Beacon2dPlugin {
             registry.resolve::<amigo_scene::ScenePluginCommandHandlerRegistry>()
         {
             plugin_scene_handlers.register(
-                amigo_scene::BEACON_LIGHT_2D_PLUGIN_SCENE_COMMAND_TYPE,
+                crate::BEACON_LIGHT_2D_PLUGIN_SCENE_COMMAND_TYPE,
                 Arc::new(crate::Beacon2dSceneCommandHandler),
             );
         }

@@ -39,14 +39,14 @@ impl LayeredImageBlendMode2d {
     }
 }
 
-impl From<amigo_scene::LayeredImageBlendMode2dSceneCommand> for LayeredImageBlendMode2d {
-    fn from(value: amigo_scene::LayeredImageBlendMode2dSceneCommand) -> Self {
+impl From<crate::LayeredImageBlendMode2dSceneCommand> for LayeredImageBlendMode2d {
+    fn from(value: crate::LayeredImageBlendMode2dSceneCommand) -> Self {
         match value {
-            amigo_scene::LayeredImageBlendMode2dSceneCommand::Alpha => Self::Alpha,
-            amigo_scene::LayeredImageBlendMode2dSceneCommand::Additive => Self::Additive,
-            amigo_scene::LayeredImageBlendMode2dSceneCommand::Screen => Self::Screen,
-            amigo_scene::LayeredImageBlendMode2dSceneCommand::Multiply => Self::Multiply,
-            amigo_scene::LayeredImageBlendMode2dSceneCommand::Lighten => Self::Lighten,
+            crate::LayeredImageBlendMode2dSceneCommand::Alpha => Self::Alpha,
+            crate::LayeredImageBlendMode2dSceneCommand::Additive => Self::Additive,
+            crate::LayeredImageBlendMode2dSceneCommand::Screen => Self::Screen,
+            crate::LayeredImageBlendMode2dSceneCommand::Multiply => Self::Multiply,
+            crate::LayeredImageBlendMode2dSceneCommand::Lighten => Self::Lighten,
         }
     }
 }
