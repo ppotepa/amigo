@@ -1,7 +1,6 @@
 use serde::de::DeserializeOwned;
 use serde_yaml::Value;
 
-use amigo_math::Vec3;
 use amigo_scene::{
     PluginComponentHydrationContext, SceneDocumentError, SceneDocumentResult, SceneVec3Document,
 };
@@ -14,10 +13,6 @@ pub(super) fn zero_vec3() -> SceneVec3Document {
 
 pub(super) fn one_vec3() -> SceneVec3Document {
     SceneVec3Document::ONE
-}
-
-pub(super) fn vec3_from_document(value: SceneVec3Document) -> Vec3 {
-    Vec3::new(value.x, value.y, value.z)
 }
 
 pub(super) fn parse_payload_value<T: DeserializeOwned>(payload: &Value) -> SceneDocumentResult<T> {

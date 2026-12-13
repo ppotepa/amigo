@@ -5,10 +5,9 @@ use amigo_scene::{
     SceneVec2Document,
 };
 
-use super::support::{
-    shutter_motion_component_support, vec2_from_document, wrong_payload, SHUTTER_MOTION_PLUGIN_ID,
-};
+use super::support::{shutter_motion_component_support, wrong_payload, SHUTTER_MOTION_PLUGIN_ID};
 use super::{bounds_2d_plugin_scene_command, Bounds2dSceneCommand, BoundsBehavior2dSceneCommand};
+use amigo_scene::hydration_support::vec2_from_document;
 
 pub const BOUNDS_2D_COMPONENT_TYPE: &str = "amigo.camera.shutter-motion.Bounds2D";
 

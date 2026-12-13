@@ -4,11 +4,12 @@ use amigo_scene::{
     SceneDocumentResult,
 };
 
-use super::support::{MATERIAL_3D_PLUGIN_ID, parse_color_rgba_hex};
+use super::support::MATERIAL_3D_PLUGIN_ID;
 use super::{
     MATERIAL_3D_COMPONENT_TYPE, Material3dDocument, Material3dSceneCommand,
     material_3d_plugin_scene_command,
 };
+use amigo_scene::hydration_support::parse_color_rgba_hex;
 
 #[derive(Default)]
 pub struct Material3dPluginComponentHydrator;

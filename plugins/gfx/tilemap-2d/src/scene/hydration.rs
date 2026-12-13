@@ -1,9 +1,6 @@
 use amigo_assets::AssetKey;
-use amigo_math::Vec2;
-use amigo_scene::{
-    PluginComponentHydrationContext, PluginComponentHydrator, SceneDocumentResult,
-    SceneVec2Document,
-};
+use amigo_scene::hydration_support::vec2_from_document;
+use amigo_scene::{PluginComponentHydrationContext, PluginComponentHydrator, SceneDocumentResult};
 
 use super::command::{tilemap_2d_plugin_scene_command, TileMap2dSceneCommand};
 use super::Tilemap2dDocument;
@@ -37,10 +34,6 @@ impl PluginComponentHydrator for TileMap2dPluginComponentHydrator {
     }
 }
 
-fn vec2_from_document(value: SceneVec2Document) -> Vec2 {
-    Vec2::new(value.x, value.y)
-}
-
 fn push_tilemap_command(
     source_mod: &str,
     entity_name: &str,
@@ -67,6 +60,8 @@ fn push_tilemap_command(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use amigo_math::Vec2;
+    use amigo_scene::SceneVec2Document;
     use amigo_scene::{
         PluginComponentHydrationContext, SceneCommand, SceneDocument, SceneEntityDocument,
         SceneMetadataDocument, SceneVisual2dDocument,

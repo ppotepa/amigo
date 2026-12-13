@@ -1,10 +1,8 @@
 use amigo_assets::AssetKey;
 use amigo_math::ColorRgba;
 
-use super::style::{
-    parse_optional_color_rgba_hex, required_ui_text, ui_event_binding_from_component,
-    ui_style_from_component,
-};
+use super::style::{required_ui_text, ui_event_binding_from_component, ui_style_from_component};
+use crate::hydration_support::parse_optional_color_rgba_hex;
 use crate::*;
 
 pub fn ui_document_from_component(
@@ -125,7 +123,6 @@ pub(super) fn ui_node_from_component(
                 scene_id,
                 entity_id,
                 component_kind,
-                "color",
             )?
             .unwrap_or(ColorRgba::WHITE),
         },

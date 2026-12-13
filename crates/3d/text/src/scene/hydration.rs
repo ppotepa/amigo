@@ -4,10 +4,11 @@ use amigo_scene::{
     SceneDocumentResult,
 };
 
-use super::support::{TEXT_3D_PLUGIN_ID, transform3_for_entity};
+use super::support::TEXT_3D_PLUGIN_ID;
 use super::{
     TEXT_3D_COMPONENT_TYPE, Text3dDocument, Text3dSceneCommand, text_3d_plugin_scene_command,
 };
+use amigo_scene::hydration_support::transform3_for_entity;
 
 #[derive(Default)]
 pub struct Text3dPluginComponentHydrator;

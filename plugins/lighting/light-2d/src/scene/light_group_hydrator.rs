@@ -4,11 +4,11 @@ use amigo_scene::{
     SceneDocumentHydrationContext, SceneDocumentHydrator, SceneDocumentResult,
 };
 
-use super::hydration::parse_color_rgba_hex;
 use super::light_group_command::{
     light_group_2d_plugin_scene_command, LightGroup2dSceneCommand,
     LightGroup2dSourceKindSceneCommand, LightGroup2dSourceSceneCommand,
 };
+use amigo_scene::hydration_support::parse_color_rgba_hex_labeled;
 
 pub const LIGHT_2D_DOCUMENT_HYDRATOR_ID: &str = "light-2d";
 pub const LIGHT_2D_DOCUMENT_HYDRATOR_ORDER: i32 = 20;
@@ -38,11 +38,12 @@ impl SceneDocumentHydrator for Light2dDocumentHydrator {
                     source_mod: source_mod.to_owned(),
                     id: group.id.clone(),
                     label: group.label.clone(),
-                    color: parse_color_rgba_hex(
+                    color: parse_color_rgba_hex_labeled(
                         &group.color,
                         &document.scene.id,
                         "visual2d",
                         "LightGroup2D",
+                        "color",
                     )?,
                     intensity: group.intensity.max(0.0),
                     render_contributions: RenderContributions2dSceneCommand {

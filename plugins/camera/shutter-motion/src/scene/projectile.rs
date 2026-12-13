@@ -6,10 +6,10 @@ use amigo_scene::{
 };
 
 use super::support::{
-    shutter_motion_component_support, vec2_from_document, wrong_payload, zero_vec2,
-    SHUTTER_MOTION_PLUGIN_ID,
+    shutter_motion_component_support, wrong_payload, zero_vec2, SHUTTER_MOTION_PLUGIN_ID,
 };
 use super::{projectile_emitter_2d_plugin_scene_command, ProjectileEmitter2dSceneCommand};
+use amigo_scene::hydration_support::vec2_from_document;
 
 pub const PROJECTILE_EMITTER_2D_COMPONENT_TYPE: &str =
     "amigo.camera.shutter-motion.ProjectileEmitter2D";

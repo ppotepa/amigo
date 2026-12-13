@@ -3,9 +3,7 @@ use amigo_scene::{
     SceneDocumentResult,
 };
 
-use super::support::{
-    BEHAVIOR_PLUGIN_ID, color_ramp_from_document, curve1d_from_optional_document,
-};
+use super::support::BEHAVIOR_PLUGIN_ID;
 use super::{
     BEHAVIOR_COMPONENT_TYPE, BehaviorConditionSceneCommand, BehaviorDocument,
     BehaviorKindSceneCommand, BehaviorSceneCommand, ParticleProfileBurstSceneCommand,
@@ -15,6 +13,7 @@ use super::{
     SceneParticleProfilePhaseDocument, SceneParticleProfileScalarDocument,
     SceneParticleProfileVelocityModeDocument, behavior_plugin_scene_command,
 };
+use amigo_scene::hydration_support::{color_ramp_from_document, curve1d_from_optional_document};
 
 #[derive(Default)]
 pub struct BehaviorPluginComponentHydrator;
