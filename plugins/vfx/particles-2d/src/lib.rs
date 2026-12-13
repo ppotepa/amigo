@@ -9,6 +9,7 @@ mod model;
 pub mod participation;
 mod plugin;
 pub mod render;
+pub mod render_layer_participants;
 mod reset;
 mod runtime;
 mod runtime_capabilities;

@@ -51,86 +51,18 @@ pub fn refresh_focus_targets_2d_system(runtime: &Runtime) -> AmigoResult<()> {
         push_layer_focus_target(&mut output, layer, depth_space);
     }
 
-    if let Some(text2d) = runtime.resolve::<amigo_text_2d_plugin::Text2dSceneService>() {
-        for command in text2d.commands() {
-            push_entity_focus_target(
-                &mut output,
-                &scene,
-                &layer_lookup,
-                depth_space,
-                &command.entity_name,
-                &command.render_layer,
-                "Text2D",
-            );
-        }
-    }
-    if let Some(sprites) = runtime.resolve::<amigo_sprite_2d_plugin::SpriteSceneService>() {
-        for command in sprites.commands() {
-            push_entity_focus_target(
-                &mut output,
-                &scene,
-                &layer_lookup,
-                depth_space,
-                &command.entity_name,
-                &command.render_layer,
-                "Sprite2D",
-            );
-        }
-    }
-    if let Some(layered_images) =
-        runtime.resolve::<amigo_layered_image_2d_plugin::LayeredImageSceneService>()
+    if let Some(participants) =
+        runtime.resolve::<amigo_2d_composition::RenderLayerParticipant2dRegistry>()
     {
-        for command in layered_images.commands() {
+        for participant in participants.participants(runtime) {
             push_entity_focus_target(
                 &mut output,
                 &scene,
                 &layer_lookup,
                 depth_space,
-                &command.entity_name,
-                &command.render_layer,
-                "LayeredImage2D",
-            );
-        }
-    }
-    if let Some(vectors) = runtime.resolve::<amigo_vector_2d_plugin::VectorSceneService>() {
-        for command in vectors.commands() {
-            push_entity_focus_target(
-                &mut output,
-                &scene,
-                &layer_lookup,
-                depth_space,
-                &command.entity_name,
-                &command.render_layer,
-                "Vector2D",
-            );
-        }
-    }
-    if let Some(beacons) =
-        runtime.resolve::<amigo_beacon_light_2d_plugin::BeaconLight2dSceneService>()
-    {
-        for command in beacons.commands() {
-            push_entity_focus_target(
-                &mut output,
-                &scene,
-                &layer_lookup,
-                depth_space,
-                &command.entity_name,
-                &command.render_layer,
-                "BeaconLight2D",
-            );
-        }
-    }
-    if let Some(particles) = runtime.resolve::<amigo_particles_2d_plugin::Particle2dSceneService>()
-    {
-        for command in particles.draw_commands() {
-            push_entity_focus_target(
-                &mut output,
-                &scene,
-                &layer_lookup,
-                depth_space,
-                &command.emitter_entity_name,
-                &command.render_layer,
-                "ParticleEmitter2D",
+                &participant.entity_name,
+                &participant.render_layer,
+                participant.kind,
             );
         }
     }
@@ -227,19 +159,32 @@ fn focus_depth_for_layer(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use amigo_assets::AssetKey;
-    use amigo_math::Transform2;
-    use amigo_scene::SceneEntityId;
-    use amigo_text_2d_plugin::{Text2d, Text2dDrawCommand, Text2dStyle};
+    use amigo_2d_composition::{RenderLayerParticipant2d, RenderLayerParticipantProvider2d};
+
+    struct TestParticipants;
+
+    impl RenderLayerParticipantProvider2d for TestParticipants {
+        fn provider_id(&self) -> &'static str {
+            "00-test"
+        }
+
+        fn participants(&self, _runtime: &Runtime) -> Vec<RenderLayerParticipant2d> {
+            vec![RenderLayerParticipant2d {
+                entity_name: "title".to_owned(),
+                render_layer: "title.depth2d".to_owned(),
+                kind: "Text2D",
+            }]
+        }
+    }
 
     #[test]
-    fn refresh_focus_targets_registers_text2d_entity_with_layer_distance() {
+    fn refresh_focus_targets_registers_participant_entity_with_layer_distance() {
         let runtime = amigo_runtime::RuntimeBuilder::default()
             .with_service(amigo_scene::SceneService::default())
             .unwrap()
             .with_service(amigo_2d_composition::RenderLayer2dSceneService::default())
             .unwrap()
-            .with_service(amigo_text_2d_plugin::Text2dSceneService::default())
+            .with_service(amigo_2d_composition::RenderLayerParticipant2dRegistry::default())
             .unwrap()
             .with_service(CameraFocusTarget2dService::default())
             .unwrap()
@@ -265,25 +210,10 @@ mod tests {
             },
             optical_role: amigo_2d_spatial::OpticalLayerRole2d::ForegroundMedium,
         });
-        let text = runtime
-            .required::<amigo_text_2d_plugin::Text2dSceneService>()
-            .unwrap();
-        text.queue(Text2dDrawCommand {
-            entity_id: SceneEntityId::new(1),
-            entity_name: "title".to_owned(),
-            render_layer: "title.depth2d".to_owned(),
-            text: Text2d {
-                content: "ROTTEN CLUB".to_owned(),
-                font: AssetKey::new("test/font"),
-                bounds: Vec2::new(200.0, 40.0),
-                transform: Transform2::default(),
-                style: Text2dStyle::default(),
-                post_fx_host_id: None,
-            },
-            z_index: 0.0,
-            material: None,
-            render_contributions: amigo_render_api::RenderContributionSet::default(),
-        });
+        runtime
+            .required::<amigo_2d_composition::RenderLayerParticipant2dRegistry>()
+            .unwrap()
+            .register(std::sync::Arc::new(TestParticipants));
 
         refresh_focus_targets_2d_system(&runtime).unwrap();
 

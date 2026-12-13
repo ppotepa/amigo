@@ -3,6 +3,7 @@ pub mod diagnostics;
 pub mod participation;
 pub mod plugin;
 pub mod render;
+pub mod render_layer_participants;
 pub mod runtime;
 pub mod scene;
 pub mod vector;

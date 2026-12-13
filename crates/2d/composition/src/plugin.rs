@@ -17,6 +17,7 @@ impl RuntimePlugin for Composition2dPlugin {
     }
 
     fn register(&self, registry: &mut ServiceRegistry) -> AmigoResult<()> {
+        crate::participants::ensure_render_layer_participant_registry_2d(registry)?;
         registry.register(RenderLayer2dSceneService::default())?;
         registry.register(LightRoute2dSceneService::default())?;
         if let (Some(control), Some(render_layers)) = (

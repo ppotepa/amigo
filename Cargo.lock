@@ -349,6 +349,7 @@ dependencies = [
 name = "amigo-beacon-light-2d-plugin"
 version = "0.1.0"
 dependencies = [
+ "amigo-2d-composition",
  "amigo-2d-spatial",
  "amigo-camera",
  "amigo-capabilities",
@@ -659,21 +660,15 @@ dependencies = [
  "amigo-2d-composition",
  "amigo-2d-spatial",
  "amigo-assets",
- "amigo-beacon-light-2d-plugin",
  "amigo-camera-core-plugin",
  "amigo-capabilities",
  "amigo-core",
- "amigo-layered-image-2d-plugin",
  "amigo-math",
- "amigo-particles-2d-plugin",
  "amigo-plugin-api",
  "amigo-render-api",
  "amigo-runtime",
  "amigo-scene",
  "amigo-session",
- "amigo-sprite-2d-plugin",
- "amigo-text-2d-plugin",
- "amigo-vector-2d-plugin",
  "serde",
  "serde_yaml",
 ]
@@ -746,6 +741,7 @@ dependencies = [
 name = "amigo-layered-image-2d-plugin"
 version = "0.1.0"
 dependencies = [
+ "amigo-2d-composition",
  "amigo-2d-spatial",
  "amigo-assets",
  "amigo-capabilities",
@@ -929,6 +925,7 @@ dependencies = [
 name = "amigo-particles-2d-plugin"
 version = "0.1.0"
 dependencies = [
+ "amigo-2d-composition",
  "amigo-camera",
  "amigo-capabilities",
  "amigo-console-api",
@@ -1295,6 +1292,7 @@ dependencies = [
 name = "amigo-sprite-2d-plugin"
 version = "0.1.0"
 dependencies = [
+ "amigo-2d-composition",
  "amigo-assets",
  "amigo-camera",
  "amigo-camera-optics-plugin",
@@ -1339,6 +1337,7 @@ dependencies = [
 name = "amigo-text-2d-plugin"
 version = "0.1.0"
 dependencies = [
+ "amigo-2d-composition",
  "amigo-assets",
  "amigo-camera",
  "amigo-capabilities",
@@ -1432,6 +1431,7 @@ dependencies = [
 name = "amigo-vector-2d-plugin"
 version = "0.1.0"
 dependencies = [
+ "amigo-2d-composition",
  "amigo-camera",
  "amigo-camera-optics-plugin",
  "amigo-capabilities",
