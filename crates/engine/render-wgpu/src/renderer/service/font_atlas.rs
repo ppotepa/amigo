@@ -3,7 +3,9 @@ use std::fs;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use amigo_assets::AssetKey;
-use amigo_font::{Font2dAsset, Font2dFormat, Font2dSource, font2d_asset_from_prepared};
+use amigo_font::{
+    Font2dAsset, Font2dFormat, Font2dSource, font2d_asset_from_prepared, missing_characters,
+};
 use amigo_math::{ColorRgba, Vec2};
 use amigo_render_api::RenderAssetSource;
 use fontdue::{Font, FontSettings};
@@ -48,6 +50,17 @@ impl WgpuSceneRenderer {
         }
     }
 
+    fn warn_text_missing_glyphs(&mut self, asset: &Font2dAsset, font: &AssetKey, content: &str) {
+        for ch in missing_characters(&asset.glyphs, content) {
+            self.warn_font_missing_glyph_once(format!(
+                "font {}: missing glyph '{}' (U+{:04X}) in text",
+                font.as_str(),
+                ch.escape_default(),
+                ch as u32
+            ));
+        }
+    }
+
     #[allow(clippy::too_many_arguments)]
     pub(crate) fn append_ui_ttf_font_texture_batch(
         &mut self,
@@ -77,6 +90,7 @@ impl WgpuSceneRenderer {
         let (effective_font_size, lines) =
             layout_ui_text_lines(content, rect.width, font_size, word_wrap, fit_to_width);
 
+        self.warn_text_missing_glyphs(&asset, font, content);
         let Some(atlas) = self.ensure_ttf_font_atlas(device, queue, &asset, effective_font_size)
         else {
             self.warn_font_missing_glyph_once(format!("atlas build failed: {}", font.as_str()));
@@ -148,6 +162,7 @@ impl WgpuSceneRenderer {
             .max(1.0)
         });
         let lines = content.split('\n').map(str::to_owned).collect::<Vec<_>>();
+        self.warn_text_missing_glyphs(&asset, font, content);
         let Some(atlas) = self.ensure_ttf_font_atlas(device, queue, &asset, requested_size) else {
             self.warn_font_missing_glyph_once(format!("atlas build failed: {}", font.as_str()));
             return false;
@@ -209,6 +224,7 @@ impl WgpuSceneRenderer {
                 .max(1.0))
         .max(1.0);
         let lines = content.split('\n').map(str::to_owned).collect::<Vec<_>>();
+        self.warn_text_missing_glyphs(&asset, font, content);
         let Some(atlas) = self.ensure_ttf_font_atlas(device, queue, &asset, requested_size) else {
             self.warn_font_missing_glyph_once(format!("atlas build failed: {}", font.as_str()));
             return false;
