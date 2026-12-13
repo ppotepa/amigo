@@ -1,6 +1,6 @@
 use amigo_assets::AssetKey;
 use amigo_math::{Transform2, Vec2};
-use amigo_render_api::LayeredImageBlendMode2d;
+use amigo_render_api::{LayeredImageBlendMode2d, LayeredImageViewportFit2d};
 use amigo_scene::SceneEntityId;
 
 pub fn parse_blend_mode_strict(value: &str) -> Option<LayeredImageBlendMode2d> {
@@ -36,21 +36,21 @@ impl From<crate::LayeredImageBlendMode2dSceneCommand> for LayeredImageBlendMode2
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum LayeredImageViewportFit2d {
-    Fixed,
-    Stretch,
-    Contain,
-    Cover,
-}
-
-impl From<amigo_2d_spatial::LayeredImageViewportFit2dSceneCommand> for LayeredImageViewportFit2d {
-    fn from(value: amigo_2d_spatial::LayeredImageViewportFit2dSceneCommand) -> Self {
-        match value {
-            amigo_2d_spatial::LayeredImageViewportFit2dSceneCommand::Fixed => Self::Fixed,
-            amigo_2d_spatial::LayeredImageViewportFit2dSceneCommand::Stretch => Self::Stretch,
-            amigo_2d_spatial::LayeredImageViewportFit2dSceneCommand::Contain => Self::Contain,
-            amigo_2d_spatial::LayeredImageViewportFit2dSceneCommand::Cover => Self::Cover,
+pub fn viewport_fit_from_scene_command(
+    value: amigo_2d_spatial::LayeredImageViewportFit2dSceneCommand,
+) -> LayeredImageViewportFit2d {
+    match value {
+        amigo_2d_spatial::LayeredImageViewportFit2dSceneCommand::Fixed => {
+            LayeredImageViewportFit2d::Fixed
+        }
+        amigo_2d_spatial::LayeredImageViewportFit2dSceneCommand::Stretch => {
+            LayeredImageViewportFit2d::Stretch
+        }
+        amigo_2d_spatial::LayeredImageViewportFit2dSceneCommand::Contain => {
+            LayeredImageViewportFit2d::Contain
+        }
+        amigo_2d_spatial::LayeredImageViewportFit2dSceneCommand::Cover => {
+            LayeredImageViewportFit2d::Cover
         }
     }
 }
