@@ -1,72 +1,11 @@
 use super::*;
 
 #[test]
-fn update_function_can_advance_sprite_animation_frames() {
-    let sprite_scene = Arc::new(SpriteSceneService::default());
-    sprite_scene.queue(SpriteDrawCommand {
-        entity_id: SceneEntityId::new(17),
-        entity_name: "playground-2d-spritesheet".to_owned(),
-        render_layer: String::new(),
-        sprite: Sprite {
-            texture: AssetKey::new("playground-2d/spritesheets/hello-world-spritesheet"),
-            size: Vec2::new(256.0, 128.0),
-            sheet: Some(SpriteSheet {
-                columns: 4,
-                rows: 2,
-                frame_count: 8,
-                frame_size: Vec2::new(32.0, 32.0),
-                fps: 8.0,
-                looping: true,
-            }),
-            sheet_is_explicit: true,
-            animation_override: None,
-            visual_maps: None,
-            frame_index: 0,
-            frame_elapsed: 0.0,
-        },
-        transform: Transform2::default(),
-        z_index: 0.0,
-        material: None,
-        render_contributions: amigo_render_api::RenderContributionSet::default(),
-    });
-
-    let runtime = RhaiScriptRuntime::new(
-        None,
-        Some(sprite_scene.clone()),
-        None,
-        None,
-        None,
-        None,
-        None,
-        None,
-        None,
-        None,
-    );
-
-    runtime
-        .execute(
-            "sprite-animation-test",
-            r#"
-                fn update(dt) {
-                    let advanced = world.sprite2d.advance("playground-2d-spritesheet", dt);
-                }
-            "#,
-        )
-        .expect("script execution should succeed");
-    runtime
-        .call_update("sprite-animation-test", 0.25)
-        .expect("update function should succeed");
-
-    assert_eq!(sprite_scene.frame_of("playground-2d-spritesheet"), Some(2));
-}
-
-#[test]
 fn exposes_scene_state_and_timers_to_scripts() {
     let state = Arc::new(SceneStateService::default());
     let session = Arc::new(SessionStateService::default());
     let timers = Arc::new(SceneTimerService::default());
     let runtime = RhaiScriptRuntime::new_with_services(
-        None,
         None,
         None,
         None,
@@ -146,7 +85,6 @@ fn script_can_control_particle_emitter() {
         emitter: test_particle_emitter(),
     });
     let runtime = RhaiScriptRuntime::new_with_services(
-        None,
         None,
         None,
         None,
@@ -272,7 +210,6 @@ fn script_can_switch_ui_theme() {
         None,
         None,
         None,
-        None,
         Some(themes.clone()),
         None,
         None,
@@ -305,7 +242,6 @@ fn script_can_switch_ui_theme() {
 fn timers_after_can_be_driven_by_script_tick_and_reset() {
     let timers = Arc::new(SceneTimerService::default());
     let runtime = RhaiScriptRuntime::new_with_services(
-        None,
         None,
         None,
         None,

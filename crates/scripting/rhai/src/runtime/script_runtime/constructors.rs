@@ -1,7 +1,6 @@
 impl RhaiScriptRuntime {
     pub fn new(
         scene: Option<Arc<SceneService>>,
-        sprite_scene: Option<Arc<SpriteSceneService>>,
         asset_catalog: Option<Arc<AssetCatalog>>,
         input_state: Option<Arc<InputState>>,
         launch_selection: Option<Arc<LaunchSelection>>,
@@ -13,7 +12,6 @@ impl RhaiScriptRuntime {
     ) -> Self {
         Self::new_with_motion(
             scene,
-            sprite_scene,
             None,
             None,
             asset_catalog,
@@ -29,7 +27,6 @@ impl RhaiScriptRuntime {
 
     pub fn new_with_motion(
         scene: Option<Arc<SceneService>>,
-        sprite_scene: Option<Arc<SpriteSceneService>>,
         motion_scene: Option<Arc<Motion2dSceneService>>,
         physics_scene: Option<Arc<Physics2dSceneService>>,
         asset_catalog: Option<Arc<AssetCatalog>>,
@@ -43,7 +40,6 @@ impl RhaiScriptRuntime {
     ) -> Self {
         Self::new_with_motion_and_vector(
             scene,
-            sprite_scene,
             None,
             motion_scene,
             physics_scene,
@@ -61,7 +57,6 @@ impl RhaiScriptRuntime {
     #[allow(clippy::too_many_arguments)]
     pub fn new_with_motion_and_vector(
         scene: Option<Arc<SceneService>>,
-        sprite_scene: Option<Arc<SpriteSceneService>>,
         vector_scene: Option<Arc<VectorSceneService>>,
         motion_scene: Option<Arc<Motion2dSceneService>>,
         physics_scene: Option<Arc<Physics2dSceneService>>,
@@ -76,7 +71,6 @@ impl RhaiScriptRuntime {
     ) -> Self {
         Self::new_with_services(
             scene,
-            sprite_scene,
             vector_scene,
             motion_scene,
             None,
@@ -100,7 +94,6 @@ impl RhaiScriptRuntime {
     #[allow(clippy::too_many_arguments)]
     fn new_with_services(
         scene: Option<Arc<SceneService>>,
-        sprite_scene: Option<Arc<SpriteSceneService>>,
         vector_scene: Option<Arc<VectorSceneService>>,
         motion_scene: Option<Arc<Motion2dSceneService>>,
         particle_scene: Option<Arc<Particle2dSceneService>>,
@@ -121,7 +114,6 @@ impl RhaiScriptRuntime {
     ) -> Self {
         Self::new_with_services_and_ui_theme(
             scene,
-            sprite_scene,
             vector_scene,
             motion_scene,
             particle_scene,
@@ -146,7 +138,6 @@ impl RhaiScriptRuntime {
     #[allow(clippy::too_many_arguments)]
     fn new_with_services_and_ui_theme(
         scene: Option<Arc<SceneService>>,
-        sprite_scene: Option<Arc<SpriteSceneService>>,
         vector_scene: Option<Arc<VectorSceneService>>,
         motion_scene: Option<Arc<Motion2dSceneService>>,
         particle_scene: Option<Arc<Particle2dSceneService>>,
@@ -168,7 +159,6 @@ impl RhaiScriptRuntime {
     ) -> Self {
         Self::new_with_services_and_ui_theme_and_particle_presets_with_post_fx(
             scene,
-            sprite_scene,
             vector_scene,
             motion_scene,
             particle_scene,
@@ -204,7 +194,6 @@ impl RhaiScriptRuntime {
     #[allow(clippy::too_many_arguments)]
     fn new_with_services_and_ui_theme_and_particle_presets(
         scene: Option<Arc<SceneService>>,
-        sprite_scene: Option<Arc<SpriteSceneService>>,
         vector_scene: Option<Arc<VectorSceneService>>,
         motion_scene: Option<Arc<Motion2dSceneService>>,
         particle_scene: Option<Arc<Particle2dSceneService>>,
@@ -229,7 +218,6 @@ impl RhaiScriptRuntime {
     ) -> Self {
         Self::new_with_services_and_ui_theme_and_particle_presets_with_post_fx(
             scene,
-            sprite_scene,
             vector_scene,
             motion_scene,
             particle_scene,
@@ -264,7 +252,6 @@ impl RhaiScriptRuntime {
     #[allow(clippy::too_many_arguments)]
     fn new_with_services_and_ui_theme_and_particle_presets_with_post_fx(
         scene: Option<Arc<SceneService>>,
-        sprite_scene: Option<Arc<SpriteSceneService>>,
         vector_scene: Option<Arc<VectorSceneService>>,
         motion_scene: Option<Arc<Motion2dSceneService>>,
         particle_scene: Option<Arc<Particle2dSceneService>>,
@@ -307,7 +294,6 @@ impl RhaiScriptRuntime {
         let timer_service = timer_service.unwrap_or_else(|| Arc::new(SceneTimerService::default()));
         let world = WorldApi::new(
             scene.clone(),
-            sprite_scene.clone(),
             vector_scene.clone(),
             motion_scene.clone(),
             particle_scene.clone(),

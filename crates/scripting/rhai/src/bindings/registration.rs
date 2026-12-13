@@ -11,7 +11,6 @@ pub(crate) fn default_domain_namespaces() -> Vec<String> {
         "mod",
         "motion",
         "particles",
-        "sprite2d",
         "layered_image2d",
         "beacon2d",
         "light2d",

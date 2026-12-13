@@ -43,7 +43,6 @@ fn script_can_use_input_actions() {
         None,
         None,
         None,
-        None,
         Some(input),
         None,
         None,
@@ -118,7 +117,6 @@ fn script_can_drive_freeflight_with_arcade_actions() {
     });
 
     let runtime = RhaiScriptRuntime::new_with_services_and_ui_theme_and_particle_presets(
-        None,
         None,
         None,
         Some(motion.clone()),
@@ -206,7 +204,6 @@ fn script_can_drive_freeflight_with_arcade_emitter() {
     });
 
     let runtime = RhaiScriptRuntime::new_with_services_and_ui_theme_and_particle_presets(
-        None,
         None,
         None,
         Some(motion.clone()),

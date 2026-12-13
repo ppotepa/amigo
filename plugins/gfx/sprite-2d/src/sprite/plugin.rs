@@ -61,6 +61,11 @@ impl RuntimePlugin for SpritePlugin {
                     .with_binding("sprite2d"),
             )?;
 
+        amigo_scripting_rhai_api::register_rhai_domain_bindings(
+            registry,
+            crate::scripting::rhai_api::Sprite2dRhaiBindings,
+        )?;
+
         let scene_handlers =
             registry.required::<amigo_scene::RuntimeSceneCommandHandlerRegistry>()?;
         amigo_scene::register_runtime_scene_command_handler(

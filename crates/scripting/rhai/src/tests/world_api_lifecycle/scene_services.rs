@@ -12,7 +12,6 @@ fn script_component_lifecycle_receives_entity_params_and_delta() {
         None,
         None,
         None,
-        None,
         Some(console_queue.clone()),
     );
     let params = BTreeMap::from([
@@ -71,7 +70,6 @@ fn script_component_lifecycle_receives_entity_params_and_delta() {
 fn script_can_write_trace_entries() {
     let trace = Arc::new(ScriptTraceService::default());
     let runtime = RhaiScriptRuntime::new_with_services_and_ui_theme_and_particle_presets(
-        None,
         None,
         None,
         None,
