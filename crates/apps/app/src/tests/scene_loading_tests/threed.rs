@@ -1,6 +1,7 @@
 use super::super::*;
 
 use amigo_npr_playground_plugin::playground::{NprPlaygroundIntent, NprPlaygroundService};
+use amigo_render_npr::NprRenderInput;
 use std::{
     fs, thread,
     time::{Duration, Instant},
@@ -59,7 +60,10 @@ fn capture_ready_npr_frame(preview: &mut crate::ScenePreviewHost) -> crate::Scen
             .snapshot()
             .state
             == amigo_session::RuntimeLoadingState::Ready;
-        if ready_before_frame && (!packet.npr().is_empty() || !packet.npr_meshes().is_empty()) {
+        if ready_before_frame
+            && (!packet.extensions().npr().is_empty()
+                || !packet.extensions().npr_meshes().is_empty())
+        {
             return frame;
         }
         ready_before_frame = loading_ready;
@@ -278,11 +282,12 @@ fn npr_city_publishes_a_complete_npr_packet_after_loading() {
     )
     .extract_all(preview.runtime().unwrap());
     assert!(
-        packet.npr_meshes().len() >= 80,
+        packet.extensions().npr_meshes().len() >= 80,
         "NPR city should publish every model-space mesh every frame"
     );
     let style_for = |entity: &str| {
         packet
+            .extensions()
             .npr_meshes()
             .iter()
             .find(|command| command.mesh.entity_name == entity)
@@ -301,7 +306,7 @@ fn npr_city_publishes_a_complete_npr_packet_after_loading() {
         civilian_style.hatching_angle_degrees
     );
     assert!(
-        packet.npr().is_empty(),
+        packet.extensions().npr().is_empty(),
         "animated NPR scenes must not retain camera-dependent drawing packets"
     );
     assert!(
@@ -369,6 +374,7 @@ fn npr_city_publishes_a_complete_npr_packet_after_loading() {
         )
         .extract_all(preview.runtime().unwrap());
         packet
+            .extensions()
             .npr_meshes()
             .iter()
             .find(|command| command.mesh.entity_name == "hero-officer")
@@ -435,13 +441,13 @@ fn npr_playground_offscreen_matches_packet_contract() {
         preview.runtime().unwrap(),
     )
     .extract_all(preview.runtime().unwrap());
-    let stats = &packet.npr()[0].packet.stats;
+    let stats = &packet.extensions().npr()[0].packet.stats;
     assert_eq!(stats.geometry, 1);
     assert_eq!(stats.topology_edges, 18);
     assert_eq!(stats.feature_segments, 12);
     assert_eq!(stats.viewport, [512, 512]);
     assert_eq!(
-        packet.npr()[0].packet.fingerprint().hash,
+        packet.extensions().npr()[0].packet.fingerprint().hash,
         12_131_211_759_204_130_156
     );
     assert!(
@@ -473,7 +479,7 @@ fn npr_pencil_profile_uses_depth_occluders_without_color_bands() {
         preview.runtime().unwrap(),
     )
     .extract_all(preview.runtime().unwrap());
-    let command = &packet.npr()[0];
+    let command = &packet.extensions().npr()[0];
     assert!(!command.packet.occluders.is_empty());
     assert!(command.packet.fills.is_empty());
     assert!(command.packet.stats.hatching_strokes > 0);
@@ -548,7 +554,7 @@ fn npr_pencil_cylinder_streamlines_match_reviewed_golden() {
         preview.runtime().unwrap(),
     )
     .extract_all(preview.runtime().unwrap());
-    let command = &packet.npr()[0];
+    let command = &packet.extensions().npr()[0];
     assert_eq!(service.domain_snapshot().settings.objects.len(), 1);
     assert_eq!(service.domain_snapshot().settings.selected, "cylinder");
     assert!(!command.packet.occluders.is_empty());
@@ -674,7 +680,7 @@ fn panel_playground_uses_layer_metadata_and_rhai_without_npr() {
     let runtime = preview.runtime().unwrap();
     let packet = amigo_runtime_bundles::default_wgpu_render_extractor_registry_for_runtime(runtime)
         .extract_all(runtime);
-    assert!(packet.npr().is_empty());
+    assert!(packet.extensions().npr().is_empty());
 }
 
 #[test]

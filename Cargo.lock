@@ -238,6 +238,7 @@ dependencies = [
  "amigo-particles-2d-plugin",
  "amigo-playground-api",
  "amigo-render-api",
+ "amigo-render-npr",
  "amigo-render-wgpu",
  "amigo-runtime",
  "amigo-runtime-bundles",
@@ -1054,7 +1055,6 @@ dependencies = [
  "amigo-material-api",
  "amigo-math",
  "amigo-plugin-api",
- "amigo-render-npr",
  "amigo-session",
  "serde",
 ]
@@ -1063,6 +1063,7 @@ dependencies = [
 name = "amigo-render-npr"
 version = "0.1.0"
 dependencies = [
+ "amigo-render-api",
  "glam 0.30.10",
  "serde",
 ]
@@ -1152,6 +1153,7 @@ dependencies = [
  "amigo-plugin-index",
  "amigo-plugin-manifest",
  "amigo-render-api",
+ "amigo-render-npr",
  "amigo-render-wgpu",
  "amigo-runtime",
  "amigo-runtime-control",

@@ -1,6 +1,7 @@
 use std::sync::Arc;
 
 use amigo_render_api::RenderFrameExtractor;
+use amigo_render_npr::NprRenderOutput;
 use amigo_render_wgpu::WgpuRenderFramePacket;
 use amigo_runtime::Runtime;
 use amigo_scene::SceneService;
@@ -120,20 +121,19 @@ impl RenderFrameExtractor<Runtime, WgpuRenderFramePacket> for WgpuNprRenderExtra
             );
             let styles = npr_state.runtime_mesh_styles(&meshes);
             for (mesh, style) in meshes.iter().cloned().zip(styles) {
-                packet.push_npr_mesh_draw_command(amigo_render_api::NprMeshDrawCommand {
-                    mesh,
-                    style,
-                });
+                packet.extensions_mut().push_npr_mesh_draw_command(
+                    amigo_render_npr::NprMeshDrawCommand { mesh, style },
+                );
             }
             if !meshes.is_empty() {
                 return;
             }
         }
         for command in service.commands() {
-            packet.push_npr_draw_command(command);
+            packet.extensions_mut().push_npr_draw_command(command);
         }
         if let Some(background) = service.background() {
-            packet.set_npr_background(background);
+            packet.extensions_mut().set_npr_background(background);
         }
     }
 }

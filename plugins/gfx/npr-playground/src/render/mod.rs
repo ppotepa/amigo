@@ -1,8 +1,9 @@
 use crate::state::{ObjectSettings, Settings, style_preset_id};
 mod layers;
 mod model;
-use amigo_render_api::{MeshDrawCommand, NprBackgroundCommand, NprDrawCommand};
+use amigo_render_api::MeshDrawCommand;
 use amigo_render_npr::*;
+use amigo_render_npr::{NprBackgroundCommand, NprDrawCommand};
 use glam::{Mat4, Quat, Vec3};
 use model::ModelGeometry;
 use std::{

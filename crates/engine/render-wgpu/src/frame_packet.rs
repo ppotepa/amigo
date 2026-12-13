@@ -1,5 +1,6 @@
 use amigo_render_api::MaterialDrawCommand;
 use amigo_render_api::MeshDrawCommand;
+use amigo_render_api::RenderPacketExtensions;
 use amigo_render_api::Text3dDrawCommand;
 use amigo_render_api::{
     CameraCaptureInput2d, CameraDebugView2d, LightSource2dCommon, RenderContribution2d,
@@ -7,7 +8,6 @@ use amigo_render_api::{
     RenderLightMap2dSource, Renderable2dItem, Renderable2dKind, ScopedPostFx2dStack,
 };
 use amigo_render_api::{LightRoute2dCommand, RenderLayer2dCommand};
-use amigo_render_api::{NprBackgroundCommand, NprDrawCommand, NprMeshDrawCommand, NprRenderOutput};
 
 use crate::UiOverlayDocument;
 
@@ -32,9 +32,7 @@ pub struct WgpuRenderFramePacket {
     world_3d_meshes: Vec<MeshDrawCommand>,
     world_3d_materials: Vec<MaterialDrawCommand>,
     world_3d_text: Vec<Text3dDrawCommand>,
-    npr_meshes: Vec<NprMeshDrawCommand>,
-    npr: Vec<NprDrawCommand>,
-    npr_background: Option<NprBackgroundCommand>,
+    extensions: RenderPacketExtensions,
     game_ui_overlay: Vec<UiOverlayDocument>,
     debug_overlay: Vec<UiOverlayDocument>,
     post_fx_stacks: Vec<ScopedPostFx2dStack>,
@@ -73,15 +71,12 @@ impl WgpuRenderFramePacket {
         self.world_3d_text.push(command);
     }
 
-    pub fn push_npr_draw_command(&mut self, command: NprDrawCommand) {
-        self.npr.push(command);
+    pub fn extensions(&self) -> &RenderPacketExtensions {
+        &self.extensions
     }
 
-    pub fn push_npr_mesh_draw_command(&mut self, command: NprMeshDrawCommand) {
-        self.npr_meshes.push(command);
-    }
-    pub fn set_npr_background(&mut self, background: NprBackgroundCommand) {
-        self.npr_background = Some(background);
+    pub fn extensions_mut(&mut self) -> &mut RenderPacketExtensions {
+        &mut self.extensions
     }
 
     pub fn push_game_ui_overlay(&mut self, overlay: UiOverlayDocument) {
@@ -147,9 +142,7 @@ impl WgpuRenderFramePacket {
         self.world_3d_meshes.clear();
         self.world_3d_materials.clear();
         self.world_3d_text.clear();
-        self.npr_meshes.clear();
-        self.npr.clear();
-        self.npr_background = None;
+        self.extensions.clear();
         self.post_fx_stacks.clear();
         self.active_camera_2d_entity = None;
         self.camera_capture_input_2d = None;
@@ -271,17 +264,6 @@ impl WgpuRenderFramePacket {
         &self.world_3d_text
     }
 
-    pub fn npr(&self) -> &[NprDrawCommand] {
-        &self.npr
-    }
-
-    pub fn npr_meshes(&self) -> &[NprMeshDrawCommand] {
-        &self.npr_meshes
-    }
-    pub fn npr_background(&self) -> Option<NprBackgroundCommand> {
-        self.npr_background
-    }
-
     pub fn game_ui_overlay(&self) -> &[UiOverlayDocument] {
         &self.game_ui_overlay
     }
@@ -370,14 +352,5 @@ impl amigo_render_api::Material3dRenderOutput for WgpuRenderFramePacket {
 impl amigo_render_api::Text3dRenderOutput for WgpuRenderFramePacket {
     fn push_text3d_render_command(&mut self, command: Text3dDrawCommand) {
         self.push_world_3d_text(command);
-    }
-}
-
-impl NprRenderOutput for WgpuRenderFramePacket {
-    fn push_npr_draw_command(&mut self, command: NprDrawCommand) {
-        self.push_npr_draw_command(command);
-    }
-    fn set_npr_background(&mut self, background: NprBackgroundCommand) {
-        self.set_npr_background(background);
     }
 }
