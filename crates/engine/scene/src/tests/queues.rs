@@ -1,13 +1,13 @@
 use crate::{
-    AabbCollider2dSceneCommand, KinematicBody2dSceneCommand, Material3dSceneCommand,
+    Material3dSceneCommand,
     Mesh3dSceneCommand, SceneCommand, SceneCommandQueue,
     SceneEvent, SceneEventQueue, SceneKey, SceneSelectionCommandContext,
     SceneSelectionCommandOutcome, SceneService, SceneTransitionService,
-    TileMapMarker2dSceneCommand, Trigger2dSceneCommand,
-    aabb_collider_2d_plugin_scene_command, can_handle_scene_selection_scene_command,
-    handle_scene_selection_scene_command, kinematic_body_2d_plugin_scene_command,
+    TileMapMarker2dSceneCommand, 
+    can_handle_scene_selection_scene_command,
+    handle_scene_selection_scene_command,
     material_3d_plugin_scene_command, mesh_3d_plugin_scene_command,
-    tilemap_marker_2d_plugin_scene_command, trigger_2d_plugin_scene_command,
+    tilemap_marker_2d_plugin_scene_command,
 };
 use crate::{PluginSceneCommand, PluginSceneCommandPayload};
 use amigo_assets::AssetKey;
@@ -85,36 +85,6 @@ fn queues_domain_scene_commands() {
         "test.queues.sample.TileMap",
     )));
     commands.submit(SceneCommand::plugin(
-        kinematic_body_2d_plugin_scene_command(KinematicBody2dSceneCommand::new(
-            "playground-sidescroller",
-            "playground-sidescroller-player",
-            Vec2::ZERO,
-            1.0,
-            720.0,
-        )),
-    ));
-    commands.submit(SceneCommand::plugin(aabb_collider_2d_plugin_scene_command(
-        AabbCollider2dSceneCommand::new(
-            "playground-sidescroller",
-            "playground-sidescroller-player",
-            Vec2::new(20.0, 30.0),
-            Vec2::new(0.0, 1.0),
-            "player",
-            vec!["world".to_owned(), "trigger".to_owned()],
-        ),
-    )));
-    commands.submit(SceneCommand::plugin(trigger_2d_plugin_scene_command(
-        Trigger2dSceneCommand::new(
-            "playground-sidescroller",
-            "playground-sidescroller-coin",
-            Vec2::new(16.0, 16.0),
-            Vec2::ZERO,
-            "trigger",
-            vec!["player".to_owned()],
-            Some("coin.collected".to_owned()),
-        ),
-    )));
-    commands.submit(SceneCommand::plugin(
         tilemap_marker_2d_plugin_scene_command(TileMapMarker2dSceneCommand::new(
             "playground-sidescroller",
             "playground-sidescroller-player",
@@ -140,8 +110,8 @@ fn queues_domain_scene_commands() {
         ),
     )));
 
-    assert_eq!(commands.pending().len(), 10);
-    assert_eq!(commands.drain().len(), 10);
+    assert_eq!(commands.pending().len(), 7);
+    assert_eq!(commands.drain().len(), 7);
 }
 
 #[test]

@@ -1,5 +1,6 @@
-use amigo_scene::{AabbCollider2dSceneCommand, SceneEntityId, SceneService};
+use amigo_scene::{SceneEntityId, SceneService};
 
+use crate::AabbCollider2dSceneCommand;
 use crate::Physics2dSceneService;
 use crate::model::{AabbCollider2d, AabbCollider2dCommand, CollisionLayer, CollisionMask};
 

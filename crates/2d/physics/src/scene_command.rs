@@ -51,11 +51,11 @@ pub fn can_handle_physics_scene_command(command: &SceneCommand) -> bool {
         SceneCommand::Plugin { command }
             if matches!(
                 command.command_type.as_str(),
-                amigo_scene::KINEMATIC_BODY_2D_PLUGIN_SCENE_COMMAND_TYPE
-                    | amigo_scene::AABB_COLLIDER_2D_PLUGIN_SCENE_COMMAND_TYPE
-                    | amigo_scene::STATIC_COLLIDER_2D_PLUGIN_SCENE_COMMAND_TYPE
-                    | amigo_scene::CIRCLE_COLLIDER_2D_PLUGIN_SCENE_COMMAND_TYPE
-                    | amigo_scene::TRIGGER_2D_PLUGIN_SCENE_COMMAND_TYPE
+                crate::KINEMATIC_BODY_2D_PLUGIN_SCENE_COMMAND_TYPE
+                    | crate::AABB_COLLIDER_2D_PLUGIN_SCENE_COMMAND_TYPE
+                    | crate::STATIC_COLLIDER_2D_PLUGIN_SCENE_COMMAND_TYPE
+                    | crate::CIRCLE_COLLIDER_2D_PLUGIN_SCENE_COMMAND_TYPE
+                    | crate::TRIGGER_2D_PLUGIN_SCENE_COMMAND_TYPE
                     | amigo_scene::COLLISION_EVENT_RULE_2D_PLUGIN_SCENE_COMMAND_TYPE
             )
     )
@@ -67,10 +67,10 @@ pub fn handle_physics_scene_command(
 ) -> AmigoResult<PhysicsSceneCommandOutcome> {
     match command {
         SceneCommand::Plugin { command }
-            if command.command_type == amigo_scene::KINEMATIC_BODY_2D_PLUGIN_SCENE_COMMAND_TYPE =>
+            if command.command_type == crate::KINEMATIC_BODY_2D_PLUGIN_SCENE_COMMAND_TYPE =>
         {
             let Some(command) = command
-                .payload_as::<amigo_scene::KinematicBody2dSceneCommand>()
+                .payload_as::<crate::KinematicBody2dSceneCommand>()
                 .cloned()
             else {
                 return Err(AmigoError::Message(
@@ -93,10 +93,10 @@ pub fn handle_physics_scene_command(
             })
         }
         SceneCommand::Plugin { command }
-            if command.command_type == amigo_scene::AABB_COLLIDER_2D_PLUGIN_SCENE_COMMAND_TYPE =>
+            if command.command_type == crate::AABB_COLLIDER_2D_PLUGIN_SCENE_COMMAND_TYPE =>
         {
             let Some(command) = command
-                .payload_as::<amigo_scene::AabbCollider2dSceneCommand>()
+                .payload_as::<crate::AabbCollider2dSceneCommand>()
                 .cloned()
             else {
                 return Err(AmigoError::Message(
@@ -119,11 +119,10 @@ pub fn handle_physics_scene_command(
             })
         }
         SceneCommand::Plugin { command }
-            if command.command_type
-                == amigo_scene::STATIC_COLLIDER_2D_PLUGIN_SCENE_COMMAND_TYPE =>
+            if command.command_type == crate::STATIC_COLLIDER_2D_PLUGIN_SCENE_COMMAND_TYPE =>
         {
             let Some(command) = command
-                .payload_as::<amigo_scene::StaticCollider2dSceneCommand>()
+                .payload_as::<crate::StaticCollider2dSceneCommand>()
                 .cloned()
             else {
                 return Err(AmigoError::Message(
@@ -146,11 +145,10 @@ pub fn handle_physics_scene_command(
             })
         }
         SceneCommand::Plugin { command }
-            if command.command_type
-                == amigo_scene::CIRCLE_COLLIDER_2D_PLUGIN_SCENE_COMMAND_TYPE =>
+            if command.command_type == crate::CIRCLE_COLLIDER_2D_PLUGIN_SCENE_COMMAND_TYPE =>
         {
             let Some(command) = command
-                .payload_as::<amigo_scene::CircleCollider2dSceneCommand>()
+                .payload_as::<crate::CircleCollider2dSceneCommand>()
                 .cloned()
             else {
                 return Err(AmigoError::Message(
@@ -173,10 +171,10 @@ pub fn handle_physics_scene_command(
             })
         }
         SceneCommand::Plugin { command }
-            if command.command_type == amigo_scene::TRIGGER_2D_PLUGIN_SCENE_COMMAND_TYPE =>
+            if command.command_type == crate::TRIGGER_2D_PLUGIN_SCENE_COMMAND_TYPE =>
         {
             let Some(command) = command
-                .payload_as::<amigo_scene::Trigger2dSceneCommand>()
+                .payload_as::<crate::Trigger2dSceneCommand>()
                 .cloned()
             else {
                 return Err(AmigoError::Message(
