@@ -1,3 +1,6 @@
 [submodule "crates/tools/amigo-codemap"]
 	path = crates/tools/amigo-codemap
 	url = https://github.com/ppotepa/amigo-codemap.git
+[submodule "mods/chaotic-evil"]
+	path = mods/chaotic-evil
+	url = https://github.com/ppotepa/chaotic-evil.git
