@@ -1,4 +1,4 @@
-use super::style::{parse_color_rgba_hex, ui_theme_from_component};
+use super::style::ui_theme_from_component;
 use super::*;
 use amigo_assets::AssetKey;
 use amigo_render_api::PostFxScope2d;
@@ -12,18 +12,16 @@ use super::post_fx::{
 use crate::{
     ActivationEntrySceneCommand, ActivationSetSceneCommand, AudioCueSceneCommand,
     BehaviorConditionSceneCommand, BehaviorSceneCommand, EntityPoolSceneCommand,
-    EventPipelineSceneCommand, InputActionMapSceneCommand, LifetimeSceneCommand,
-    Material3dSceneCommand, Mesh3dSceneCommand, PostFx2dDocument, SceneCommand,
-    SceneComponentDocument, SceneDocument, SceneDocumentResult, SceneEntityLifecycleOverride,
-    ScenePropertyValue, ScriptComponentSceneCommand, Text3dSceneCommand,
+    EventPipelineSceneCommand, InputActionMapSceneCommand, LifetimeSceneCommand, PostFx2dDocument,
+    SceneCommand, SceneComponentDocument, SceneDocument, SceneDocumentResult,
+    SceneEntityLifecycleOverride, ScenePropertyValue, ScriptComponentSceneCommand,
     TileMapMarker2dSceneCommand, UiModelBindingsSceneCommand, UiSceneCommand,
     UiThemeSetSceneCommand, audio_cue_plugin_scene_command, behavior_plugin_scene_command,
     entity_pool_plugin_scene_command, event_pipeline_plugin_scene_command,
     input_action_map_plugin_scene_command, lifetime_plugin_scene_command,
-    material_3d_plugin_scene_command, mesh_3d_plugin_scene_command,
-    script_component_plugin_scene_command, text_3d_plugin_scene_command,
-    tilemap_marker_2d_plugin_scene_command, ui_document_plugin_scene_command,
-    ui_model_bindings_plugin_scene_command, ui_theme_set_plugin_scene_command,
+    script_component_plugin_scene_command, tilemap_marker_2d_plugin_scene_command,
+    ui_document_plugin_scene_command, ui_model_bindings_plugin_scene_command,
+    ui_theme_set_plugin_scene_command,
 };
 
 #[derive(Debug, Clone, PartialEq)]

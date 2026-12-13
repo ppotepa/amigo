@@ -467,52 +467,6 @@ fn add_component_references(
                 true,
             );
         }
-        ComponentDocument::Mesh3d { mesh } => {
-            add_external_ref(
-                graph,
-                component_node,
-                "mesh",
-                SceneReferenceKind::UsesMesh,
-                SceneReferenceTargetKind::Mesh,
-                mesh,
-                true,
-            );
-        }
-        ComponentDocument::Material3d { source, albedo, .. } => {
-            if let Some(source) = source {
-                add_external_ref(
-                    graph,
-                    component_node.clone(),
-                    "source",
-                    SceneReferenceKind::UsesMaterial,
-                    SceneReferenceTargetKind::Material,
-                    source,
-                    false,
-                );
-            }
-            if let Some(albedo) = albedo {
-                add_external_ref(
-                    graph,
-                    component_node,
-                    "albedo",
-                    SceneReferenceKind::UsesAsset,
-                    SceneReferenceTargetKind::Asset,
-                    albedo,
-                    false,
-                );
-            }
-        }
-        ComponentDocument::Text3d { font, .. } => {
-            add_external_ref(
-                graph,
-                component_node,
-                "font",
-                SceneReferenceKind::UsesFont,
-                SceneReferenceTargetKind::Font,
-                font,
-                true,
-            );
-        }
         _ if component.plugin_payload().is_some() => {
             let Some((component_type, payload)) = component.plugin_payload() else {
                 return;

@@ -1,13 +1,13 @@
 use std::sync::Arc;
 
+use amigo_3d_material::{Material3dSceneCommand, material_3d_plugin_scene_command};
+use amigo_3d_mesh::{Mesh3dSceneCommand, mesh_3d_plugin_scene_command};
+use amigo_3d_text::{Text3dSceneCommand, text_3d_plugin_scene_command};
 use amigo_assets::AssetKey;
 use amigo_core::{AmigoError, AmigoResult};
 use amigo_math::{ColorRgba, Transform3, Vec3};
 use amigo_runtime::Runtime;
-use amigo_scene::{
-    Material3dSceneCommand, Mesh3dSceneCommand, SceneCommand, SceneCommandQueue, SceneService,
-    Text3dSceneCommand,
-};
+use amigo_scene::{SceneCommand, SceneCommandQueue, SceneService};
 use glam::EulerRot;
 use rapier3d::prelude::*;
 
@@ -296,7 +296,7 @@ fn submit_spawned_cube(
         transform: Some(transform),
     });
     scene_command_queue.submit(SceneCommand::Plugin {
-        command: amigo_scene::mesh_3d_plugin_scene_command(Mesh3dSceneCommand {
+        command: mesh_3d_plugin_scene_command(Mesh3dSceneCommand {
             source_mod: command.source_mod.clone(),
             entity_name: entity_name.clone(),
             mesh_asset: AssetKey::new(command.spawner.mesh.clone()),
@@ -304,7 +304,7 @@ fn submit_spawned_cube(
         }),
     });
     scene_command_queue.submit(SceneCommand::Plugin {
-        command: amigo_scene::material_3d_plugin_scene_command(Material3dSceneCommand {
+        command: material_3d_plugin_scene_command(Material3dSceneCommand {
             source_mod: command.source_mod.clone(),
             entity_name: entity_name.clone(),
             label: command.spawner.material_label.clone(),
@@ -359,7 +359,7 @@ fn submit_spawn_counter(
     let mut transform = Transform3::default();
     transform.translation = command.spawner.counter_position;
     scene_command_queue.submit(SceneCommand::Plugin {
-        command: amigo_scene::text_3d_plugin_scene_command(Text3dSceneCommand {
+        command: text_3d_plugin_scene_command(Text3dSceneCommand {
             source_mod: command.source_mod.clone(),
             entity_name: entity_name.clone(),
             content: format!("{}{}", command.spawner.counter_prefix, count),

@@ -23,7 +23,7 @@ pub fn can_handle_text3d_scene_command(command: &SceneCommand) -> bool {
     matches!(
         command,
         SceneCommand::Plugin { command }
-            if command.command_type == amigo_scene::TEXT_3D_PLUGIN_SCENE_COMMAND_TYPE
+            if command.command_type == crate::TEXT_3D_PLUGIN_SCENE_COMMAND_TYPE
     )
 }
 
@@ -33,12 +33,9 @@ pub fn handle_text3d_scene_command(
 ) -> AmigoResult<Text3dSceneCommandOutcome> {
     match command {
         SceneCommand::Plugin { command }
-            if command.command_type == amigo_scene::TEXT_3D_PLUGIN_SCENE_COMMAND_TYPE =>
+            if command.command_type == crate::TEXT_3D_PLUGIN_SCENE_COMMAND_TYPE =>
         {
-            let Some(command) = command
-                .payload_as::<amigo_scene::Text3dSceneCommand>()
-                .cloned()
-            else {
+            let Some(command) = command.payload_as::<crate::Text3dSceneCommand>().cloned() else {
                 return Err(AmigoError::Message(
                     "text-3d plugin command payload mismatch".to_owned(),
                 ));

@@ -1,16 +1,13 @@
 use crate::{
-    Material3dSceneCommand,
-    Mesh3dSceneCommand, SceneCommand, SceneCommandQueue,
+    SceneCommand, SceneCommandQueue,
     SceneEvent, SceneEventQueue, SceneKey, SceneSelectionCommandContext,
     SceneSelectionCommandOutcome, SceneService, SceneTransitionService,
     TileMapMarker2dSceneCommand, 
     can_handle_scene_selection_scene_command,
     handle_scene_selection_scene_command,
-    material_3d_plugin_scene_command, mesh_3d_plugin_scene_command,
     tilemap_marker_2d_plugin_scene_command,
 };
 use crate::{PluginSceneCommand, PluginSceneCommandPayload};
-use amigo_assets::AssetKey;
 use amigo_math::{Transform3, Vec2};
 use std::{any::Any, sync::Arc};
 
@@ -94,24 +91,8 @@ fn queues_domain_scene_commands() {
             Vec2::new(0.0, 8.0),
         )),
     ));
-    commands.submit(SceneCommand::plugin(mesh_3d_plugin_scene_command(
-        Mesh3dSceneCommand::new(
-            "playground-3d",
-            "playground-3d-probe",
-            AssetKey::new("playground-3d/meshes/probe"),
-        ),
-    )));
-    commands.submit(SceneCommand::plugin(material_3d_plugin_scene_command(
-        Material3dSceneCommand::new(
-            "playground-3d",
-            "playground-3d-probe",
-            "debug-surface",
-            Some(AssetKey::new("playground-3d/materials/debug-surface")),
-        ),
-    )));
-
-    assert_eq!(commands.pending().len(), 7);
-    assert_eq!(commands.drain().len(), 7);
+    assert_eq!(commands.pending().len(), 5);
+    assert_eq!(commands.drain().len(), 5);
 }
 
 #[test]

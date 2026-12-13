@@ -1,6 +1,6 @@
 use std::path::PathBuf;
 
-use amigo_math::{ColorRgba, Transform3, Vec3};
+use amigo_math::Transform3;
 
 use super::super::{
     build_scene_hydration_plan, entity_selector_from_document, scene_key_from_document,
@@ -167,27 +167,6 @@ fn layered_image_command(command: &SceneCommand) -> Option<&crate::PluginSceneCo
         {
             Some(command)
         }
-        _ => None,
-    }
-}
-
-fn mesh_command(command: &SceneCommand) -> Option<&crate::Mesh3dSceneCommand> {
-    match command {
-        SceneCommand::Plugin { command } => command.payload_as::<crate::Mesh3dSceneCommand>(),
-        _ => None,
-    }
-}
-
-fn material_command(command: &SceneCommand) -> Option<&crate::Material3dSceneCommand> {
-    match command {
-        SceneCommand::Plugin { command } => command.payload_as::<crate::Material3dSceneCommand>(),
-        _ => None,
-    }
-}
-
-fn text3d_command(command: &SceneCommand) -> Option<&crate::Text3dSceneCommand> {
-    match command {
-        SceneCommand::Plugin { command } => command.payload_as::<crate::Text3dSceneCommand>(),
         _ => None,
     }
 }
@@ -566,40 +545,6 @@ fn converts_selector_documents_to_runtime_selectors() {
 }
 
 #[test]
-fn builds_hydration_plan_for_material_scene_document() {
-    let workspace_root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .parent()
-        .and_then(|path| path.parent())
-        .and_then(|path| path.parent())
-        .expect("workspace root should exist")
-        .to_path_buf();
-
-    let document = load_scene_document_from_path(
-        workspace_root.join("mods/playground-3d/scenes/material-lab/scene.yml"),
-    )
-    .expect("material lab scene should parse");
-
-    let plan = build_scene_hydration_plan("playground-3d", &document).expect("plan should build");
-
-    assert!(plan.commands.iter().any(|command| matches!(
-        command,
-        SceneCommand::SpawnNamedEntity {
-            name,
-            transform: Some(Transform3 { translation, scale, .. })
-        } if name == "playground-3d-material-probe"
-            && *translation == Vec3::ZERO
-            && *scale == Vec3::ONE
-    )));
-    assert!(plan.commands.iter().any(|command| {
-        material_command(command).is_some_and(|command| {
-            command.entity_name == "playground-3d-material-probe"
-                && command.label == "debug-surface"
-                && command.albedo == ColorRgba::WHITE
-        })
-    }));
-}
-
-#[test]
 fn builds_hydration_plan_for_playground_2d_main_scene() {
     let workspace_root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .parent()
@@ -620,33 +565,6 @@ fn builds_hydration_plan_for_playground_2d_main_scene() {
             sprite_command(command).is_none() && text_command(command).is_none()
         })
     );
-}
-
-#[test]
-fn builds_hydration_plan_for_playground_3d_main_scene() {
-    let workspace_root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .parent()
-        .and_then(|path| path.parent())
-        .and_then(|path| path.parent())
-        .expect("workspace root should exist")
-        .to_path_buf();
-
-    let document = load_scene_document_from_path(
-        workspace_root.join("mods/playground-3d/scenes/hello-world-cube/scene.yml"),
-    )
-    .expect("playground 3d main scene should parse");
-
-    let plan = build_scene_hydration_plan("playground-3d", &document).expect("plan should build");
-
-    assert!(plan.commands.iter().any(|command| {
-        mesh_command(command).is_some_and(|command| command.entity_name == "playground-3d-cube")
-    }));
-    assert!(plan.commands.iter().any(|command| {
-        material_command(command).is_some_and(|command| command.entity_name == "playground-3d-cube")
-    }));
-    assert!(plan.commands.iter().any(|command| {
-        text3d_command(command).is_some_and(|command| command.entity_name == "playground-3d-hello")
-    }));
 }
 
 #[test]

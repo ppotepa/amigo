@@ -11,7 +11,7 @@ use amigo_assets::AssetKey;
 use amigo_capabilities::{DEFAULT_CAPABILITY_VERSION, register_domain_plugin};
 pub use amigo_render_api::{Mesh3d, MeshDrawCommand, MeshGeometry3d, MeshTopologyEdge3d};
 use amigo_runtime::{RuntimePlugin, ServiceRegistry};
-use amigo_scene::{Mesh3dSceneCommand, SceneEntityId, SceneService};
+use amigo_scene::{SceneEntityId, SceneService};
 mod component_metadata;
 mod editor_capability;
 mod geometry_asset;
@@ -19,6 +19,7 @@ pub use geometry_asset::*;
 mod render_extraction;
 mod reset;
 mod runtime_capabilities;
+mod scene;
 mod scene_command;
 mod script_command;
 pub use component_metadata::*;
@@ -26,6 +27,7 @@ pub use editor_capability::*;
 pub use render_extraction::*;
 pub use reset::*;
 pub use runtime_capabilities::*;
+pub use scene::*;
 pub use scene_command::*;
 pub use script_command::*;
 
@@ -354,9 +356,8 @@ impl RuntimePlugin for MeshPlugin {
     fn register(&self, registry: &mut ServiceRegistry) -> amigo_core::AmigoResult<()> {
         registry.register(MeshSceneService::default())?;
         amigo_scene::register_scene_reset_handler(registry, MeshSceneResetHandler)?;
-        amigo_scene::register_component_metadata_provider(
+        amigo_scene::register_scene_component_plugin_spec::<crate::Mesh3dSceneComponentSpec>(
             registry,
-            Mesh3dComponentMetadataProvider,
         )?;
         registry.register(MeshDomainInfo {
             crate_name: "amigo-3d-mesh",
@@ -372,11 +373,11 @@ impl RuntimePlugin for MeshPlugin {
         let plugin_scene_handlers =
             registry.required::<amigo_scene::ScenePluginCommandHandlerRegistry>()?;
         plugin_scene_handlers.register(
-            amigo_scene::MESH_3D_PLUGIN_SCENE_COMMAND_TYPE,
+            crate::MESH_3D_PLUGIN_SCENE_COMMAND_TYPE,
             std::sync::Arc::new(crate::scene_command::Mesh3dSceneCommandHandler),
         );
         plugin_scene_handlers.register(
-            amigo_scene::MESH_ANIMATION_3D_PLUGIN_SCENE_COMMAND_TYPE,
+            crate::MESH_ANIMATION_3D_PLUGIN_SCENE_COMMAND_TYPE,
             std::sync::Arc::new(crate::scene_command::Mesh3dSceneCommandHandler),
         );
         registry
@@ -426,10 +427,11 @@ mod tests {
         Mesh3d, Mesh3dEditorCapability, MeshDrawCommand, MeshGeometry3d, MeshSceneService,
         extract_mesh3d_render_commands, prepare_render_topology, queue_mesh_scene_command,
     };
+    use crate::Mesh3dSceneCommand;
     use amigo_assets::AssetKey;
     use amigo_editor_api::EditorCapability;
     use amigo_math::{Transform3, Vec3};
-    use amigo_scene::{Mesh3dSceneCommand, SceneService};
+    use amigo_scene::SceneService;
 
     #[test]
     fn stores_mesh_draw_commands() {

@@ -6,12 +6,13 @@ use std::sync::Mutex;
 use amigo_capabilities::{DEFAULT_CAPABILITY_VERSION, register_domain_plugin};
 pub use amigo_render_api::{Material3d, MaterialDrawCommand};
 use amigo_runtime::{RuntimePlugin, ServiceRegistry};
-use amigo_scene::{Material3dSceneCommand, SceneEntityId, SceneService};
+use amigo_scene::{SceneEntityId, SceneService};
 mod component_metadata;
 mod editor_capability;
 mod render_extraction;
 mod reset;
 mod runtime_capabilities;
+mod scene;
 mod scene_command;
 mod script_command;
 pub use component_metadata::*;
@@ -19,6 +20,7 @@ pub use editor_capability::*;
 pub use render_extraction::*;
 pub use reset::*;
 pub use runtime_capabilities::*;
+pub use scene::*;
 pub use scene_command::*;
 pub use script_command::*;
 
@@ -76,9 +78,8 @@ impl RuntimePlugin for MaterialPlugin {
     fn register(&self, registry: &mut ServiceRegistry) -> amigo_core::AmigoResult<()> {
         registry.register(MaterialSceneService::default())?;
         amigo_scene::register_scene_reset_handler(registry, MaterialSceneResetHandler)?;
-        amigo_scene::register_component_metadata_provider(
+        amigo_scene::register_scene_component_plugin_spec::<crate::Material3dSceneComponentSpec>(
             registry,
-            Material3dComponentMetadataProvider,
         )?;
         registry.register(MaterialDomainInfo {
             crate_name: "amigo-3d-material",
@@ -94,7 +95,7 @@ impl RuntimePlugin for MaterialPlugin {
         let plugin_scene_handlers =
             registry.required::<amigo_scene::ScenePluginCommandHandlerRegistry>()?;
         plugin_scene_handlers.register(
-            amigo_scene::MATERIAL_3D_PLUGIN_SCENE_COMMAND_TYPE,
+            crate::MATERIAL_3D_PLUGIN_SCENE_COMMAND_TYPE,
             std::sync::Arc::new(crate::scene_command::Material3dSceneCommandHandler),
         );
         let script_handlers =
@@ -132,10 +133,11 @@ mod tests {
         Material3d, Material3dEditorCapability, MaterialDrawCommand, MaterialSceneService,
         queue_material_scene_command,
     };
+    use crate::Material3dSceneCommand;
     use amigo_assets::AssetKey;
     use amigo_editor_api::EditorCapability;
     use amigo_math::ColorRgba;
-    use amigo_scene::{Material3dSceneCommand, SceneService};
+    use amigo_scene::SceneService;
 
     #[test]
     fn stores_material_draw_commands() {
