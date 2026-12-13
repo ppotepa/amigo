@@ -71,7 +71,7 @@ Examples: `mods/npr-playground` (drawing studio, looks, camera, animation) and
 network listener, runtime shader authoring or in-process egui overlay is introduced.
 
 Validation: `cargo test -p amigo-panel-api`, `cargo test -p amigo-panels`,
-`cargo test -p amigo-npr-playground-plugin`, and the app's targeted NPR golden test.
+`cargo test -p amigo-npr-playground-plugin`, and the app's targeted NPR test (`npr_playground_offscreen_matches_packet_contract`).
 The egui host requires Rust 1.92 or newer (eframe 0.35 / WGPU 29).
 
 ## Workshop presentation contract
@@ -131,7 +131,7 @@ Regression commands:
 cargo test -p amigo-panels
 cargo test -p amigo-app --test panel_entrypoint --test panel_lifecycle
 cargo test -p amigo-launcher --test panel_entrypoint
-cargo test -p amigo-app npr_playground_offscreen_matches_reviewed_golden
+cargo test -p amigo-app npr_playground_offscreen_matches_packet_contract
 ```
 
 The executable tests run outside the repository directory to catch accidental
