@@ -1,7 +1,6 @@
 use super::style::{parse_color_rgba_hex, ui_theme_from_component};
 use super::*;
 use amigo_assets::AssetKey;
-use amigo_camera::{RenderContributions2dSceneCommand, camera_optical_response_from_document};
 use amigo_render_api::PostFxScope2d;
 use std::collections::BTreeMap;
 
@@ -16,11 +15,9 @@ use crate::{
     Bounds2dSceneCommand, BoxCollider3dSceneCommand, CameraFollow2dSceneCommand,
     CircleCollider2dSceneCommand, CollisionEventRule2dSceneCommand, EntityPoolSceneCommand,
     EventPipelineSceneCommand, FreeflightMotion2dSceneCommand, InputActionMapSceneCommand,
-    KinematicBody2dSceneCommand, LifetimeSceneCommand, LightGroup2dSceneCommand,
-    LightGroup2dSourceDocument, LightGroup2dSourceKindSceneCommand, LightGroup2dSourceSceneCommand,
-    Material3dSceneCommand, Mesh3dSceneCommand, MotionController2dSceneCommand,
-    Parallax2dSceneCommand, PhysicsSpawner3dSceneCommand, PhysicsWorld3dSceneCommand,
-    PostFx2dDocument, ProjectileEmitter2dSceneCommand, RenderContributionsDocument,
+    KinematicBody2dSceneCommand, LifetimeSceneCommand, Material3dSceneCommand, Mesh3dSceneCommand,
+    MotionController2dSceneCommand, Parallax2dSceneCommand, PhysicsSpawner3dSceneCommand,
+    PhysicsWorld3dSceneCommand, PostFx2dDocument, ProjectileEmitter2dSceneCommand,
     RigidBody3dSceneCommand, SceneCommand, SceneComponentDocument, SceneDocument,
     SceneDocumentResult, SceneEntityLifecycleOverride, ScenePropertyValue,
     ScriptComponentSceneCommand, StaticBoxCollider3dSceneCommand, StaticCollider2dSceneCommand,
@@ -33,16 +30,15 @@ use crate::{
     entity_pool_plugin_scene_command, event_pipeline_plugin_scene_command,
     freeflight_motion_2d_plugin_scene_command, input_action_map_plugin_scene_command,
     kinematic_body_2d_plugin_scene_command, lifetime_plugin_scene_command,
-    light_group_2d_plugin_scene_command, material_3d_plugin_scene_command,
-    mesh_3d_plugin_scene_command, motion_controller_2d_plugin_scene_command,
-    parallax_2d_plugin_scene_command, physics_spawner_3d_plugin_scene_command,
-    physics_world_3d_plugin_scene_command, projectile_emitter_2d_plugin_scene_command,
-    rigid_body_3d_plugin_scene_command, script_component_plugin_scene_command,
-    static_box_collider_3d_plugin_scene_command, static_collider_2d_plugin_scene_command,
-    text_3d_plugin_scene_command, tilemap_marker_2d_plugin_scene_command,
-    trigger_2d_plugin_scene_command, ui_document_plugin_scene_command,
-    ui_model_bindings_plugin_scene_command, ui_theme_set_plugin_scene_command,
-    velocity_2d_plugin_scene_command,
+    material_3d_plugin_scene_command, mesh_3d_plugin_scene_command,
+    motion_controller_2d_plugin_scene_command, parallax_2d_plugin_scene_command,
+    physics_spawner_3d_plugin_scene_command, physics_world_3d_plugin_scene_command,
+    projectile_emitter_2d_plugin_scene_command, rigid_body_3d_plugin_scene_command,
+    script_component_plugin_scene_command, static_box_collider_3d_plugin_scene_command,
+    static_collider_2d_plugin_scene_command, text_3d_plugin_scene_command,
+    tilemap_marker_2d_plugin_scene_command, trigger_2d_plugin_scene_command,
+    ui_document_plugin_scene_command, ui_model_bindings_plugin_scene_command,
+    ui_theme_set_plugin_scene_command, velocity_2d_plugin_scene_command,
 };
 
 #[derive(Debug, Clone, PartialEq)]
@@ -95,7 +91,7 @@ pub fn build_scene_hydration_plan_with_registries(
     if let Some(document_hydrators) = document_hydrators {
         document_hydrators.hydrate(source_mod, document, &mut commands)?;
     }
-    hydrate_visual2d(source_mod, document, &mut commands)?;
+    hydrate_post_fx_2d(document, &mut commands)?;
 
     for entity in &document.entities {
         let entity_name = entity.display_name();
@@ -253,38 +249,10 @@ fn hydrate_plugin_component_payload(
 include!("plan/components_core.rs");
 include!("plan/components_domains.rs");
 
-fn hydrate_visual2d(
-    source_mod: &str,
+fn hydrate_post_fx_2d(
     document: &SceneDocument,
     commands: &mut Vec<SceneCommand>,
 ) -> SceneDocumentResult<()> {
-    for group in &document.visual2d.light_groups {
-        commands.push(SceneCommand::Plugin {
-            command: light_group_2d_plugin_scene_command(LightGroup2dSceneCommand {
-                source_mod: source_mod.to_owned(),
-                id: group.id.clone(),
-                label: group.label.clone(),
-                color: parse_color_rgba_hex(
-                    &group.color,
-                    &document.scene.id,
-                    "visual2d",
-                    "LightGroup2D",
-                )?,
-                intensity: group.intensity.max(0.0),
-                render_contributions: RenderContributions2dSceneCommand {
-                    roles: light_group_render_contribution_defaults(&group.render_contributions)
-                        .into_roles(),
-                },
-                camera_response: camera_optical_response_from_document(group.camera_response),
-                sources: group
-                    .sources
-                    .iter()
-                    .map(light_group_source_from_document)
-                    .collect(),
-            }),
-        });
-    }
-
     let mut stacks = Vec::new();
     let mut lens_reports = Vec::new();
 
@@ -390,16 +358,6 @@ fn hydrate_visual2d(
     Ok(())
 }
 
-fn light_group_render_contribution_defaults(
-    contributions: &RenderContributionsDocument,
-) -> RenderContributionsDocument {
-    contributions.clone().with_defaults([
-        ("lighting.emit", true),
-        ("bloom.source", false),
-        ("camera.fx_source", false),
-    ])
-}
-
 fn component_post_fx_documents(component: &SceneComponentDocument) -> Option<&[PostFx2dDocument]> {
     component.post_fx_documents()
 }
@@ -478,28 +436,4 @@ fn layered_image_part_post_fx_documents(
     component: &SceneComponentDocument,
 ) -> Option<Vec<(&str, &[PostFx2dDocument])>> {
     component.layered_image_part_post_fx_documents()
-}
-
-fn light_group_source_from_document(
-    source: &LightGroup2dSourceDocument,
-) -> LightGroup2dSourceSceneCommand {
-    match source {
-        LightGroup2dSourceDocument::LightmapChannel {
-            source,
-            channel,
-            response,
-        } => LightGroup2dSourceSceneCommand {
-            kind: LightGroup2dSourceKindSceneCommand::LightMapChannel {
-                source: source.clone(),
-                channel: channel.clone(),
-            },
-            response: response.max(0.0),
-        },
-        LightGroup2dSourceDocument::GlobalLight { id, response } => {
-            LightGroup2dSourceSceneCommand {
-                kind: LightGroup2dSourceKindSceneCommand::GlobalLight { id: id.clone() },
-                response: response.max(0.0),
-            }
-        }
-    }
 }
