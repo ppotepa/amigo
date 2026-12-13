@@ -1,3 +1,4 @@
+use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use amigo_2d_physics::Physics2dSceneService;
@@ -94,6 +95,7 @@ pub struct WorldApi {
     debug: DebugApi,
     runtime: RuntimeApi,
     pub inspect_requests: Option<Arc<InspectRequestService>>,
+    domains: Arc<BTreeMap<String, rhai::Dynamic>>,
 }
 
 impl WorldApi {
@@ -257,6 +259,7 @@ impl WorldApi {
                 diagnostics,
             },
             inspect_requests,
+            domains: Arc::new(BTreeMap::new()),
         }
     }
 
@@ -408,8 +411,31 @@ impl WorldApi {
         true
     }
 
+    /// Attaches the world.<namespace> values contributed by registered domain bindings.
+    pub(crate) fn with_domains(mut self, domains: BTreeMap<String, rhai::Dynamic>) -> Self {
+        self.domains = Arc::new(domains);
+        self
+    }
+
+    fn domain_value(&self, namespace: &str) -> Result<rhai::Dynamic, Box<rhai::EvalAltResult>> {
+        self.domains.get(namespace).cloned().ok_or_else(|| {
+            format!("world.{namespace} is not available: the domain is inactive").into()
+        })
+    }
+
     pub(crate) fn runtime_capabilities(&self) -> Vec<String> {
         crate::bindings::runtime::runtime_capabilities(self.runtime.diagnostics.as_ref())
+    }
+}
+
+/// Exposes world.<namespace> for every domain-registered namespace.
+pub(crate) fn register_domain_getters<'a>(
+    engine: &mut rhai::Engine,
+    namespaces: impl IntoIterator<Item = &'a str>,
+) {
+    for namespace in namespaces {
+        let name = namespace.to_owned();
+        engine.register_get_result(namespace, move |world: &mut WorldApi| world.domain_value(&name));
     }
 }
 

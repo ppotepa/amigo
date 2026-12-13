@@ -29,7 +29,11 @@ pub(crate) fn default_domain_namespaces() -> Vec<String> {
     .collect()
 }
 
-pub(crate) fn register_all(engine: &mut rhai::Engine, provider_namespaces: &[String]) {
+pub(crate) fn register_all(
+    engine: &mut rhai::Engine,
+    provider_namespaces: &[String],
+    domains: &amigo_scripting_rhai_api::ResolvedRhaiDomains,
+) {
     super::common::register_api(engine);
     super::world_root::register_api(engine);
     super::scene::register_api(engine);
@@ -45,5 +49,5 @@ pub(crate) fn register_all(engine: &mut rhai::Engine, provider_namespaces: &[Str
     super::debug::register_api(engine);
     super::runtime::register_api(engine);
     super::handle_refs::register_api(engine);
-    super::installers::install_declared(engine, provider_namespaces);
+    super::installers::install_declared(engine, provider_namespaces, domains);
 }

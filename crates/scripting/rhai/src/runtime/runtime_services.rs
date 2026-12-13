@@ -28,6 +28,7 @@ pub(crate) struct RhaiRuntimeServices {
     pub inspect_requests: Option<Arc<amigo_editor_api::InspectRequestService>>,
     pub runtime_control: Option<Arc<amigo_runtime_control::RuntimeControlService>>,
     pub binding_namespaces: Vec<String>,
+    pub domains: amigo_scripting_rhai_api::ResolvedRhaiDomains,
 }
 
 impl RhaiRuntimeServices {
@@ -65,6 +66,10 @@ impl RhaiRuntimeServices {
                 .resolve::<amigo_scripting_api::ScriptBindingProviderRegistry>()
                 .map(|providers| providers.namespaces())
                 .unwrap_or_else(crate::bindings::registration::default_domain_namespaces),
+            domains: registry
+                .resolve::<amigo_scripting_rhai_api::RhaiDomainBindingsRegistry>()
+                .map(|bindings| bindings.resolve(registry))
+                .unwrap_or_default(),
         }
     }
 }
@@ -101,6 +106,7 @@ impl RhaiScriptRuntime {
             services.inspect_requests,
             services.runtime_control,
             services.binding_namespaces,
+            services.domains,
         )
     }
 }

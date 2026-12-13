@@ -49,6 +49,10 @@ pub(crate) use render2d::RenderLayer2dHandle;
 pub(crate) use time::ScriptTimeState;
 pub(crate) use world_root::WorldApi;
 
-pub fn register_world_api(engine: &mut rhai::Engine, provider_namespaces: &[String]) {
-    registration::register_all(engine, provider_namespaces);
+pub fn register_world_api(
+    engine: &mut rhai::Engine,
+    provider_namespaces: &[String],
+    domains: &amigo_scripting_rhai_api::ResolvedRhaiDomains,
+) {
+    registration::register_all(engine, provider_namespaces, domains);
 }

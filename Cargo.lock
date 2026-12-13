@@ -1249,6 +1249,7 @@ dependencies = [
  "amigo-runtime-control",
  "amigo-scene",
  "amigo-scripting-api",
+ "amigo-scripting-rhai-api",
  "amigo-session",
  "amigo-shutter-motion-plugin",
  "amigo-sprite-2d-plugin",
@@ -1259,6 +1260,15 @@ dependencies = [
  "serde",
  "serde_json",
  "serde_yaml",
+]
+
+[[package]]
+name = "amigo-scripting-rhai-api"
+version = "0.1.0"
+dependencies = [
+ "amigo-core",
+ "amigo-runtime",
+ "rhai",
 ]
 
 [[package]]
