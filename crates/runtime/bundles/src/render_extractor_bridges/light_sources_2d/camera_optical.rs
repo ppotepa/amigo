@@ -4,61 +4,61 @@ pub(super) fn collect_camera_capture_visual_sources(
     camera_capture_input: Option<&CameraCaptureInput2d>,
     sources: &mut Vec<LightSource2dCommon>,
 ) {
-    if let Some(input) = camera_capture_input {
-        if let Some(emissive) = &input.emissive {
-            let source = if matches!(emissive.availability, VisualSourceAvailability2d::Missing) {
-                skipped_light_source!(
-                    emissive.id.0.clone(),
-                    "SceneEmissive",
-                    LightEmitterKind2d::EmissiveVisualSource,
-                    Some(emissive.id.0.clone()),
-                    None,
-                    None,
-                    None,
-                    None,
-                    None,
-                    None,
-                    None,
-                    None,
-                    None,
-                    None,
-                    None,
-                    vec![LightContributionKind2d::EmissiveBuffer],
-                    format!(
-                        "availability={} origin={:?}",
-                        visual_source_availability_label(emissive.availability),
-                        emissive.origin
-                    ),
-                    None,
-                )
-            } else {
-                active_light_source!(
-                    emissive.id.0.clone(),
-                    "SceneEmissive",
-                    LightEmitterKind2d::EmissiveVisualSource,
-                    Some(emissive.id.0.clone()),
-                    None,
-                    None,
-                    None,
-                    None,
-                    None,
-                    None,
-                    None,
-                    None,
-                    None,
-                    None,
-                    None,
-                    vec![LightContributionKind2d::EmissiveBuffer],
-                    format!(
-                        "availability={} origin={:?}",
-                        visual_source_availability_label(emissive.availability),
-                        emissive.origin
-                    ),
-                    None,
-                )
-            };
-            sources.push(source);
-        }
+    if let Some(input) = camera_capture_input
+        && let Some(emissive) = &input.emissive
+    {
+        let source = if matches!(emissive.availability, VisualSourceAvailability2d::Missing) {
+            skipped_light_source!(
+                emissive.id.0.clone(),
+                "SceneEmissive",
+                LightEmitterKind2d::EmissiveVisualSource,
+                Some(emissive.id.0.clone()),
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+                vec![LightContributionKind2d::EmissiveBuffer],
+                format!(
+                    "availability={} origin={:?}",
+                    visual_source_availability_label(emissive.availability),
+                    emissive.origin
+                ),
+                None,
+            )
+        } else {
+            active_light_source!(
+                emissive.id.0.clone(),
+                "SceneEmissive",
+                LightEmitterKind2d::EmissiveVisualSource,
+                Some(emissive.id.0.clone()),
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+                vec![LightContributionKind2d::EmissiveBuffer],
+                format!(
+                    "availability={} origin={:?}",
+                    visual_source_availability_label(emissive.availability),
+                    emissive.origin
+                ),
+                None,
+            )
+        };
+        sources.push(source);
     }
 }
 

@@ -304,7 +304,7 @@ fn wetness_normal_source(stacks: &[amigo_render_api::ScopedPostFx2dStack]) -> Op
                     .noise_normal
                     .as_deref()
                     .is_some_and(|path| !path.trim().is_empty()))
-            .then(|| wet.noise_normal.as_deref())
+            .then_some(wet.noise_normal.as_deref())
             .flatten()
         })
 }
