@@ -108,8 +108,6 @@ fn require_wgpu_runtime_frame_services(runtime: &Runtime) -> AmigoResult<()> {
     let _ = runtime.required::<amigo_ui::UiThemeService>()?;
     let _ = runtime.required::<amigo_composite_plugin::PostFx2dService>()?;
     let _ = runtime.required::<amigo_scripting_api::DevConsoleState>()?;
-    let _ = runtime.required::<amigo_devtools::ConsoleCompletionState>()?;
-    let _ = runtime.required::<amigo_devtools::DebugOverlayService>()?;
     let _ = runtime.required::<amigo_ui::UiInputViewportState>()?;
     Ok(())
 }

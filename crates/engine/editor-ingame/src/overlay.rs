@@ -9,9 +9,9 @@ use amigo_editor_authoring::{
 };
 use amigo_math::ColorRgba;
 use amigo_overlay_api::{
-    UiLayoutNode, UiOverlayDocument, UiOverlayLayer, UiOverlayNode, UiOverlayNodeKind,
-    UiOverlayStyle, UiOverlayViewport, UiOverlayViewportScaling, UiRect, UiViewportSize,
-    build_ui_layout_tree,
+    EditorOverlayRenderOutput, UiLayoutNode, UiOverlayDocument, UiOverlayLayer, UiOverlayNode,
+    UiOverlayNodeKind, UiOverlayStyle, UiOverlayViewport, UiOverlayViewportScaling, UiRect,
+    UiViewportSize, build_ui_layout_tree,
 };
 use amigo_runtime::Runtime;
 use amigo_ui::UiInputViewportState;
@@ -45,10 +45,6 @@ use tree::*;
 
 const TREE_TWISTY_COLLAPSED: &str = "+";
 const TREE_TWISTY_EXPANDED: &str = "-";
-
-pub trait EditorOverlayRenderOutput {
-    fn push_editor_overlay_document(&mut self, document: UiOverlayDocument);
-}
 
 pub fn append_editor_overlay(runtime: &Runtime, output: &mut impl EditorOverlayRenderOutput) {
     let Some(state) = runtime.resolve::<IngameEditorState>() else {

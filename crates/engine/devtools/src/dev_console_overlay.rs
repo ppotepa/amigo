@@ -1,17 +1,13 @@
 use amigo_assets::AssetKey;
 use amigo_math::ColorRgba;
 use amigo_overlay_api::{
-    UiOverlayDocument, UiOverlayLayer, UiOverlayNode, UiOverlayNodeKind, UiOverlayStyle,
-    UiOverlayViewport, UiOverlayViewportScaling, UiViewportSize,
+    DevConsoleOverlayRenderOutput, UiOverlayDocument, UiOverlayLayer, UiOverlayNode,
+    UiOverlayNodeKind, UiOverlayStyle, UiOverlayViewport, UiOverlayViewportScaling, UiViewportSize,
 };
 use amigo_scripting_api::{DevConsoleInputSnapshot, DevConsoleOutputLine, DevConsoleState};
 
 use crate::ConsoleCompletionSnapshot;
 use crate::dev_console_theme::DevConsoleTheme;
-
-pub trait DevConsoleOverlayRenderOutput {
-    fn push_dev_console_overlay_document(&mut self, document: UiOverlayDocument);
-}
 
 pub struct DevConsoleOverlayRenderExtractor;
 

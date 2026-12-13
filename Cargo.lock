@@ -881,6 +881,7 @@ version = "0.1.0"
 dependencies = [
  "amigo-assets",
  "amigo-math",
+ "amigo-scripting-api",
  "amigo-ui-layout",
 ]
 

@@ -50,7 +50,7 @@ pub struct CameraFocusPlanInfo {
 
 pub struct WgpuEditorOverlayOutput<'a>(pub &'a mut amigo_render_wgpu::WgpuRenderFramePacket);
 
-impl amigo_editor_ingame::EditorOverlayRenderOutput for WgpuEditorOverlayOutput<'_> {
+impl amigo_overlay_api::EditorOverlayRenderOutput for WgpuEditorOverlayOutput<'_> {
     fn push_editor_overlay_document(&mut self, document: amigo_overlay_api::UiOverlayDocument) {
         self.0.push_debug_overlay(document);
     }
@@ -222,13 +222,17 @@ pub fn render_game_frame_to_cache(
     let render_layers = required::<RenderLayer2dSceneService>(runtime)?;
     let light_routes = required::<LightRoute2dSceneService>(runtime)?;
     let particles = required::<Particle2dSceneService>(runtime)?;
-    let debug_overlay_service = required::<amigo_devtools::DebugOverlayService>(runtime)?;
+    let debug_overlay_service = runtime.resolve::<amigo_devtools::DebugOverlayService>();
     let dev_console_open = runtime
         .resolve::<DevConsoleState>()
         .is_some_and(|console| console.is_open());
-    let debug_overlay_enabled = debug_overlay_service.is_enabled();
-    let wants_render_diagnostics =
-        dev_console_open || debug_overlay_service.wants_render_diagnostics();
+    let debug_overlay_enabled = debug_overlay_service
+        .as_ref()
+        .is_some_and(|service| service.is_enabled());
+    let wants_render_diagnostics = dev_console_open
+        || debug_overlay_service
+            .as_ref()
+            .is_some_and(|service| service.wants_render_diagnostics());
 
     let render_packet = extract_game_frame_packet(session, include_game_ui)?;
 
@@ -298,11 +302,15 @@ pub fn render_game_frame_to_cache(
             ..npr_frame_stats(&render_packet)
         };
         stats_service.set(stats.clone());
-        if debug_overlay_enabled || dev_console_open {
+        if let Some(debug_overlay_service) = &debug_overlay_service
+            && (debug_overlay_enabled || dev_console_open)
+        {
             debug_overlay_service.record_render_frame(stats);
         }
     }
-    if debug_overlay_enabled || dev_console_open {
+    if let Some(debug_overlay_service) = &debug_overlay_service
+        && (debug_overlay_enabled || dev_console_open)
+    {
         if let Ok(scheduling) = required::<amigo_session::RuntimeSchedulingService>(runtime) {
             debug_overlay_service.record_scheduling_stats(scheduling.stats());
         }

@@ -36,7 +36,7 @@ impl amigo_ui::UiOverlayRenderOutput for WgpuUiOverlayOutput<'_> {
     }
 }
 
-impl amigo_devtools::DebugOverlayRenderOutput for WgpuDebugOverlayOutput<'_> {
+impl amigo_overlay_api::DebugOverlayRenderOutput for WgpuDebugOverlayOutput<'_> {
     fn push_debug_overlay_document(&mut self, document: amigo_overlay_api::UiOverlayDocument) {
         self.0.push_debug_overlay(document);
     }
@@ -44,7 +44,7 @@ impl amigo_devtools::DebugOverlayRenderOutput for WgpuDebugOverlayOutput<'_> {
 
 struct WgpuDevConsoleOverlayOutput<'a>(&'a mut WgpuRenderFramePacket);
 
-impl amigo_devtools::DevConsoleOverlayRenderOutput for WgpuDevConsoleOverlayOutput<'_> {
+impl amigo_overlay_api::DevConsoleOverlayRenderOutput for WgpuDevConsoleOverlayOutput<'_> {
     fn push_dev_console_overlay_document(
         &mut self,
         document: amigo_overlay_api::UiOverlayDocument,

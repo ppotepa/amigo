@@ -8,7 +8,6 @@ mod debug_overlay_service;
 mod dev_console_overlay;
 mod dev_console_theme;
 mod editor_capability;
-mod emergency_notice;
 mod graph;
 mod input_router;
 mod model;
@@ -27,9 +26,7 @@ pub(crate) use amigo_console_api::{
     RuntimeConsoleCommandHandler, RuntimeConsoleCommandRegistry, parse_console_command,
     register_runtime_console_command_handler,
 };
-pub use builder::{
-    DebugOverlayRenderExtractor, DebugOverlayRenderOutput, build_debug_overlay_document,
-};
+pub use builder::{DebugOverlayRenderExtractor, build_debug_overlay_document};
 pub use capabilities::{register_console_command_capabilities, register_devtools_capabilities};
 pub use command_runtime::dispatch_console_command;
 pub use completion::{
@@ -39,12 +36,11 @@ pub use completion::{
 pub use console_input_controller::{DevConsoleInputController, DevConsoleInputOutcome};
 pub use debug_overlay_service::DebugOverlayService;
 pub use dev_console_overlay::{
-    DevConsoleOverlayRenderExtractor, DevConsoleOverlayRenderOutput, build_dev_console_overlay,
+    DevConsoleOverlayRenderExtractor, build_dev_console_overlay,
     build_dev_console_overlay_with_theme,
 };
 pub use dev_console_theme::DevConsoleTheme;
 pub use editor_capability::*;
-pub use emergency_notice::{EmergencyNotice, EmergencyNoticeLevel, EmergencyNoticeService};
 pub use input_router::{
     ConsoleInputKind, ConsoleInputRoute, RoutedConsoleInput, classify_console_input,
     looks_like_rhai, route_console_input, should_try_rhai_route,
