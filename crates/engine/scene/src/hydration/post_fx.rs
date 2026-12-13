@@ -32,16 +32,6 @@ pub fn component_post_fx_host_id(
     ))
 }
 
-pub fn image_part_post_fx_host_id(
-    scene_object_id: &str,
-    component_index: usize,
-    part_id: &str,
-) -> PostFxHost2dId {
-    PostFxHost2dId::new(format!(
-        "image_part:{scene_object_id}:{component_index}:{part_id}"
-    ))
-}
-
 pub fn build_scoped_post_fx_stack(
     host_id: PostFxHost2dId,
     scope: PostFxScope2d,

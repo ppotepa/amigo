@@ -392,3 +392,56 @@ fn on_detach(entity, params) {}
 
     assert_script_component_diagnostic(&error, "update", "update exploded");
 }
+
+#[test]
+fn moved_components_keep_their_semantic_class_in_the_scene_graph() {
+    use amigo_scene::{
+        ComponentGraphProviderRegistry, MetadataTraitKind, SceneComponentDocument,
+        SceneComponentSemanticClass, component_2d_traits,
+    };
+
+    let (runtime, _summary) = bootstrap_with_options(
+        BootstrapOptions::new(mods_root())
+            .with_active_mods(vec!["core".to_owned(), "core-game".to_owned()])
+            .with_startup_mod("core-game")
+            .with_startup_scene("console"),
+    )
+    .expect("bootstrap should succeed");
+    let providers = runtime
+        .resolve::<ComponentGraphProviderRegistry>()
+        .expect("graph provider registry should exist");
+
+    for (component_type, class) in [
+        (
+            "amigo.gfx.sprite-2d.Sprite2D",
+            SceneComponentSemanticClass::Sprite2d,
+        ),
+        (
+            "amigo.camera.shutter-motion.Velocity2D",
+            SceneComponentSemanticClass::Motion2d,
+        ),
+        (
+            "amigo.2d.physics.KinematicBody2D",
+            SceneComponentSemanticClass::Physics2d,
+        ),
+        (
+            "amigo.3d.physics.PhysicsWorld3D",
+            SceneComponentSemanticClass::Physics3d,
+        ),
+        (
+            "amigo.scripting-rhai.ScriptComponent",
+            SceneComponentSemanticClass::Script,
+        ),
+    ] {
+        assert_eq!(providers.semantic_class(component_type), Some(class));
+    }
+
+    let script = SceneComponentDocument::Plugin {
+        component_type: "amigo.scripting-rhai.ScriptComponent".to_owned(),
+        payload: serde_yaml::Value::Null,
+    };
+    let traits = component_2d_traits(&script, Some(&providers));
+    assert!(traits.contains(&MetadataTraitKind::Scriptable));
+    assert!(traits.contains(&MetadataTraitKind::RuntimeControllable));
+    assert!(traits.contains(&MetadataTraitKind::Patchable));
+}

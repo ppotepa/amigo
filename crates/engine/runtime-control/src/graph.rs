@@ -193,11 +193,6 @@ fn sanitize_entity_lookup(value: &str) -> String {
 
 fn preferred_target_alias(entity: &SceneEntityDocument) -> Option<String> {
     let id_target = sanitize_entity_lookup(entity.id.as_str());
-    if let Some(layer) = primary_render_layer(entity)
-        && layer.contains('.')
-    {
-        return Some(layer);
-    }
     if let Some(suffix) = entity.id.strip_prefix("beacon-") {
         return Some(format!(
             "lighting.beacon.{}",
@@ -205,13 +200,6 @@ fn preferred_target_alias(entity: &SceneEntityDocument) -> Option<String> {
         ));
     }
     Some(id_target)
-}
-
-fn primary_render_layer(entity: &SceneEntityDocument) -> Option<String> {
-    entity
-        .components
-        .iter()
-        .find_map(|component| component.primary_render_layer().map(str::to_owned))
 }
 
 fn console_component_name(kind: &str) -> String {

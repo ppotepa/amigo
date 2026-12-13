@@ -1,6 +1,7 @@
 use std::collections::BTreeMap;
 use std::sync::RwLock;
 
+use crate::document::SceneComponentSemanticClass;
 use crate::{
     SceneComponentPayload, SceneGraphDiagnostic, SceneGraphNodeId, SceneReferenceEdge,
     SceneReferenceKind, SceneReferenceTargetKind, SemanticSceneGraph,
@@ -108,9 +109,14 @@ impl PluginComponentGraphContext<'_> {
     }
 }
 
+struct RegisteredGraphProvider {
+    provider: Box<dyn PluginComponentGraphProvider>,
+    semantic_class: SceneComponentSemanticClass,
+}
+
 #[derive(Default)]
 pub struct ComponentGraphProviderRegistry {
-    providers: RwLock<BTreeMap<String, Box<dyn PluginComponentGraphProvider>>>,
+    providers: RwLock<BTreeMap<String, RegisteredGraphProvider>>,
 }
 
 impl ComponentGraphProviderRegistry {
@@ -118,10 +124,33 @@ impl ComponentGraphProviderRegistry {
     where
         P: PluginComponentGraphProvider + 'static,
     {
+        self.register_with_class(provider, SceneComponentSemanticClass::Plugin);
+    }
+
+    /// Registers a provider together with the semantic class its component
+    /// declares; the class decides the graph traits of the component node.
+    pub fn register_with_class<P>(&self, provider: P, semantic_class: SceneComponentSemanticClass)
+    where
+        P: PluginComponentGraphProvider + 'static,
+    {
         self.providers
             .write()
             .expect("component graph provider registry poisoned")
-            .insert(provider.component_type().to_owned(), Box::new(provider));
+            .insert(
+                provider.component_type().to_owned(),
+                RegisteredGraphProvider {
+                    provider: Box::new(provider),
+                    semantic_class,
+                },
+            );
+    }
+
+    pub fn semantic_class(&self, component_type: &str) -> Option<SceneComponentSemanticClass> {
+        self.providers
+            .read()
+            .expect("component graph provider registry poisoned")
+            .get(component_type)
+            .map(|entry| entry.semantic_class)
     }
 
     pub fn with_provider<R>(
@@ -135,7 +164,7 @@ impl ComponentGraphProviderRegistry {
             .expect("component graph provider registry poisoned");
         providers
             .get(component_type)
-            .map(|provider| f(provider.as_ref()))
+            .map(|entry| f(entry.provider.as_ref()))
     }
 
     pub fn provider_ids(&self) -> Vec<&'static str> {
@@ -143,7 +172,7 @@ impl ComponentGraphProviderRegistry {
             .read()
             .expect("component graph provider registry poisoned")
             .values()
-            .map(|provider| provider.provider_id())
+            .map(|entry| entry.provider.provider_id())
             .collect()
     }
 }

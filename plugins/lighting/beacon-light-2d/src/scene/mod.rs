@@ -17,6 +17,8 @@ pub struct BeaconLight2dSceneComponentSpec;
 impl amigo_scene::SceneComponentPluginSpec for BeaconLight2dSceneComponentSpec {
     const PLUGIN_ID: &'static str = "amigo.lighting.beacon-light-2d";
     const COMPONENT_TYPE: &'static str = "amigo.lighting.beacon-light-2d.BeaconLight2D";
+    const SEMANTIC_CLASS: amigo_scene::SceneComponentSemanticClass =
+        amigo_scene::SceneComponentSemanticClass::BeaconLight2d;
 
     type Payload = BeaconLight2dDocument;
     type DescriptorProvider = BeaconLight2dSceneDescriptorProvider;

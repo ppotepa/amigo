@@ -23,6 +23,8 @@ pub struct Camera2dSceneComponentSpec;
 impl amigo_scene::SceneComponentPluginSpec for Camera2dSceneComponentSpec {
     const PLUGIN_ID: &'static str = "amigo.camera.camera-core";
     const COMPONENT_TYPE: &'static str = "amigo.camera.camera-core.Camera2D";
+    const SEMANTIC_CLASS: amigo_scene::SceneComponentSemanticClass =
+        amigo_scene::SceneComponentSemanticClass::Camera2d;
 
     type Payload = Camera2dDocument;
     type DescriptorProvider = Camera2dSceneDescriptorProvider;
@@ -37,6 +39,8 @@ pub struct CameraFollow2dSceneComponentSpec;
 impl amigo_scene::SceneComponentPluginSpec for CameraFollow2dSceneComponentSpec {
     const PLUGIN_ID: &'static str = "amigo.camera.camera-core";
     const COMPONENT_TYPE: &'static str = CAMERA_FOLLOW_2D_COMPONENT_TYPE;
+    const SEMANTIC_CLASS: amigo_scene::SceneComponentSemanticClass =
+        amigo_scene::SceneComponentSemanticClass::Camera2d;
 
     type Payload = CameraFollow2dDocument;
     type DescriptorProvider = CameraFollow2dSceneDescriptorProvider;

@@ -124,10 +124,6 @@ impl SceneComponentDocument {
         }
     }
 
-    pub fn primary_render_layer(&self) -> Option<&str> {
-        None
-    }
-
     pub fn plugin_payload(&self) -> Option<(&str, &Value)> {
         match self {
             Self::Plugin {
@@ -135,25 +131,6 @@ impl SceneComponentDocument {
                 payload,
             } => Some((component_type.as_str(), payload)),
             _ => None,
-        }
-    }
-
-    pub fn post_fx_documents(&self) -> Option<&[PostFx2dDocument]> {
-        None
-    }
-
-    pub fn layered_image_part_post_fx_documents(&self) -> Option<Vec<(&str, &[PostFx2dDocument])>> {
-        None
-    }
-
-    pub fn is_particle_emitter_2d(&self) -> bool {
-        false
-    }
-
-    pub fn semantic_class(&self) -> SceneComponentSemanticClass {
-        match self {
-            Self::Plugin { .. } => SceneComponentSemanticClass::Plugin,
-            _ => SceneComponentSemanticClass::Generic2d,
         }
     }
 }

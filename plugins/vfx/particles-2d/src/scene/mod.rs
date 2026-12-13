@@ -29,6 +29,8 @@ pub struct ParticleEmitter2dSceneComponentSpec;
 impl amigo_scene::SceneComponentPluginSpec for ParticleEmitter2dSceneComponentSpec {
     const PLUGIN_ID: &'static str = "amigo.vfx.particles-2d";
     const COMPONENT_TYPE: &'static str = "amigo.vfx.particles-2d.ParticleEmitter2D";
+    const SEMANTIC_CLASS: amigo_scene::SceneComponentSemanticClass =
+        amigo_scene::SceneComponentSemanticClass::ParticleEmitter2d;
 
     type Payload = ParticleEmitter2dDocument;
     type DescriptorProvider = ParticleEmitter2dSceneDescriptorProvider;

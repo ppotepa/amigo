@@ -431,3 +431,35 @@ entities:
         })
     );
 }
+
+#[test]
+fn component_class_declared_by_spec_decides_graph_traits() {
+    use crate::graph::component_2d_traits;
+    use crate::{MetadataTraitKind, SceneComponentDocument, SceneComponentSemanticClass};
+
+    let registry = ComponentGraphProviderRegistry::default();
+    registry.register(TestSpriteGraphProvider);
+    registry.register_with_class(TestTextGraphProvider, SceneComponentSemanticClass::Text2d);
+
+    let component = |component_type: &str| SceneComponentDocument::Plugin {
+        component_type: component_type.to_owned(),
+        payload: Value::Null,
+    };
+
+    assert_eq!(
+        registry.semantic_class("amigo.test.Sprite2D"),
+        Some(SceneComponentSemanticClass::Plugin)
+    );
+    assert_eq!(
+        component_2d_traits(&component("amigo.test.Sprite2D"), Some(&registry)),
+        vec![MetadataTraitKind::Component2D]
+    );
+    let text_traits = component_2d_traits(&component("amigo.test.Text2D"), Some(&registry));
+    assert!(text_traits.contains(&MetadataTraitKind::Renderable2D));
+    assert!(text_traits.contains(&MetadataTraitKind::Patchable));
+    // Without a registry (or for an unknown type) the generic plugin traits apply.
+    assert_eq!(
+        component_2d_traits(&component("amigo.test.Text2D"), None),
+        vec![MetadataTraitKind::Component2D]
+    );
+}

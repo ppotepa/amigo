@@ -4,17 +4,16 @@ use amigo_render_api::PostFxScope2d;
 use std::collections::BTreeMap;
 
 use super::post_fx::{
-    build_scoped_post_fx_stack, component_post_fx_host_id, draw_layer_post_fx_host_id,
-    frame_post_fx_host_id, image_part_post_fx_host_id, scene_object_post_fx_host_id,
+    build_scoped_post_fx_stack, draw_layer_post_fx_host_id, frame_post_fx_host_id,
+    scene_object_post_fx_host_id,
 };
 
 use crate::{
     ActivationEntrySceneCommand, ActivationSetSceneCommand, AudioCueSceneCommand,
-    EntityPoolSceneCommand, LifetimeSceneCommand, PostFx2dDocument, SceneCommand,
-    SceneComponentDocument, SceneDocument, SceneDocumentResult, SceneEntityLifecycleOverride,
-    ScenePropertyValue, TileMapMarker2dSceneCommand, audio_cue_plugin_scene_command,
-    entity_pool_plugin_scene_command, lifetime_plugin_scene_command,
-    tilemap_marker_2d_plugin_scene_command,
+    EntityPoolSceneCommand, LifetimeSceneCommand, SceneCommand, SceneComponentDocument,
+    SceneDocument, SceneDocumentResult, SceneEntityLifecycleOverride, ScenePropertyValue,
+    TileMapMarker2dSceneCommand, audio_cue_plugin_scene_command, entity_pool_plugin_scene_command,
+    lifetime_plugin_scene_command, tilemap_marker_2d_plugin_scene_command,
 };
 
 #[derive(Debug, Clone, PartialEq)]
@@ -109,16 +108,6 @@ pub fn build_scene_hydration_plan_with_registries(
             )? {
                 continue;
             }
-            if hydrate_component_domains(
-                source_mod,
-                document,
-                entity,
-                &entity_name,
-                component,
-                &mut commands,
-            )? {
-                continue;
-            }
         }
     }
 
@@ -209,7 +198,6 @@ fn hydrate_plugin_component_payload(
 }
 
 include!("plan/components_core.rs");
-include!("plan/components_domains.rs");
 
 fn hydrate_post_fx_2d(
     document: &SceneDocument,
@@ -263,51 +251,6 @@ fn hydrate_post_fx_2d(
             stacks.push(stack);
         }
         lens_reports.extend(reports);
-
-        for (component_index, component) in entity.components.iter().enumerate() {
-            if let Some(component_docs) = component_post_fx_documents(component) {
-                let (stack, reports) = build_scoped_post_fx_stack(
-                    component_post_fx_host_id(&entity.id, component_index, component.kind()),
-                    PostFxScope2d::SceneObjectPixels {
-                        scene_object_id: entity.id.clone(),
-                    },
-                    component_docs,
-                    &document.scene.id,
-                    &entity.id,
-                    component.kind(),
-                )?;
-                if let Some(stack) = stack {
-                    stacks.push(stack);
-                }
-                lens_reports.extend(reports);
-            }
-
-            if let Some(layer_override_docs) = layered_image_part_post_fx_documents(component) {
-                for (part_id, docs) in layer_override_docs {
-                    let (stack, reports) = build_scoped_post_fx_stack(
-                        image_part_post_fx_host_id(&entity.id, component_index, part_id),
-                        PostFxScope2d::ImagePart {
-                            owner_scene_object_id: entity.id.clone(),
-                            component_id: Some(format!(
-                                "{}:{}:{}",
-                                entity.id,
-                                component_index,
-                                component.kind()
-                            )),
-                            part_id: part_id.to_string(),
-                        },
-                        docs,
-                        &document.scene.id,
-                        &entity.id,
-                        component.kind(),
-                    )?;
-                    if let Some(stack) = stack {
-                        stacks.push(stack);
-                    }
-                    lens_reports.extend(reports);
-                }
-            }
-        }
     }
 
     if !stacks.is_empty() || !lens_reports.is_empty() {
@@ -318,10 +261,6 @@ fn hydrate_post_fx_2d(
     }
 
     Ok(())
-}
-
-fn component_post_fx_documents(component: &SceneComponentDocument) -> Option<&[PostFx2dDocument]> {
-    component.post_fx_documents()
 }
 
 fn runtime_properties_for_entity(
@@ -392,10 +331,4 @@ fn runtime_properties_for_entity(
     }
 
     properties
-}
-
-fn layered_image_part_post_fx_documents(
-    component: &SceneComponentDocument,
-) -> Option<Vec<(&str, &[PostFx2dDocument])>> {
-    component.layered_image_part_post_fx_documents()
 }

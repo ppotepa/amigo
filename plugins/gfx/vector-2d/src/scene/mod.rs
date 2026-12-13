@@ -17,6 +17,8 @@ pub struct Vector2dSceneComponentSpec;
 impl amigo_scene::SceneComponentPluginSpec for Vector2dSceneComponentSpec {
     const PLUGIN_ID: &'static str = "amigo.gfx.vector-2d";
     const COMPONENT_TYPE: &'static str = "amigo.gfx.vector-2d.VectorShape2D";
+    const SEMANTIC_CLASS: amigo_scene::SceneComponentSemanticClass =
+        amigo_scene::SceneComponentSemanticClass::VectorShape2d;
 
     type Payload = Vector2dDocument;
     type DescriptorProvider = Vector2dSceneDescriptorProvider;

@@ -25,6 +25,8 @@ pub struct Velocity2dSceneComponentSpec;
 impl amigo_scene::SceneComponentPluginSpec for Velocity2dSceneComponentSpec {
     const PLUGIN_ID: &'static str = "amigo.camera.shutter-motion";
     const COMPONENT_TYPE: &'static str = VELOCITY_2D_COMPONENT_TYPE;
+    const SEMANTIC_CLASS: amigo_scene::SceneComponentSemanticClass =
+        amigo_scene::SceneComponentSemanticClass::Motion2d;
 
     type Payload = Velocity2dDocument;
     type DescriptorProvider = Velocity2dSceneDescriptorProvider;
@@ -53,6 +55,8 @@ pub struct FreeflightMotion2dSceneComponentSpec;
 impl amigo_scene::SceneComponentPluginSpec for FreeflightMotion2dSceneComponentSpec {
     const PLUGIN_ID: &'static str = "amigo.camera.shutter-motion";
     const COMPONENT_TYPE: &'static str = FREEFLIGHT_MOTION_2D_COMPONENT_TYPE;
+    const SEMANTIC_CLASS: amigo_scene::SceneComponentSemanticClass =
+        amigo_scene::SceneComponentSemanticClass::Motion2d;
 
     type Payload = FreeflightMotion2dDocument;
     type DescriptorProvider = FreeflightMotion2dSceneDescriptorProvider;
@@ -67,6 +71,8 @@ pub struct MotionController2dSceneComponentSpec;
 impl amigo_scene::SceneComponentPluginSpec for MotionController2dSceneComponentSpec {
     const PLUGIN_ID: &'static str = "amigo.camera.shutter-motion";
     const COMPONENT_TYPE: &'static str = MOTION_CONTROLLER_2D_COMPONENT_TYPE;
+    const SEMANTIC_CLASS: amigo_scene::SceneComponentSemanticClass =
+        amigo_scene::SceneComponentSemanticClass::Motion2d;
 
     type Payload = MotionController2dDocument;
     type DescriptorProvider = MotionController2dSceneDescriptorProvider;
