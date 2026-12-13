@@ -4,10 +4,11 @@ use amigo_scene::{
     SceneDocumentResult,
 };
 
-use super::support::{MESH_3D_PLUGIN_ID, transform3_for_entity};
+use super::support::MESH_3D_PLUGIN_ID;
 use super::{
     MESH_3D_COMPONENT_TYPE, Mesh3dDocument, Mesh3dSceneCommand, mesh_3d_plugin_scene_command,
 };
+use amigo_scene::hydration_support::transform3_for_entity;
 
 #[derive(Default)]
 pub struct Mesh3dPluginComponentHydrator;

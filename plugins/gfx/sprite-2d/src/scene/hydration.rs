@@ -5,12 +5,11 @@ use amigo_material_api::{
     Material2dLightingSceneCommand, Material2dOpticalModeSceneCommand,
     Material2dOpticalSceneCommand, Material2dSceneCommand, VisualMaps2dSceneCommand,
 };
-use amigo_math::{Transform2, Vec2};
+use amigo_scene::hydration_support::{transform2_for_entity, vec2_from_document};
 use amigo_scene::{
     Material2dDocument, Material2dOpticalModeDocument, PluginComponentHydrationContext,
     PluginComponentHydrator, SceneDocumentError, SceneDocumentResult, SceneSpriteAnimationDocument,
-    SceneSpriteSheetDocument, SceneTransform2Document, SceneTransform3Document, SceneVec2Document,
-    VisualMaps2dDocument,
+    SceneSpriteSheetDocument, VisualMaps2dDocument,
 };
 
 use super::command::{
@@ -95,34 +94,6 @@ fn sprite_render_contribution_defaults() -> [(&'static str, bool); 6] {
     ]
 }
 
-fn transform2_for_entity(entity: &amigo_scene::SceneEntityDocument) -> Transform2 {
-    entity
-        .transform2
-        .map(transform2_from_document)
-        .or_else(|| entity.transform3.map(transform2_from_transform3_document))
-        .unwrap_or_default()
-}
-
-fn transform2_from_document(document: SceneTransform2Document) -> Transform2 {
-    Transform2 {
-        translation: vec2_from_document(document.translation),
-        rotation_radians: document.rotation_radians,
-        scale: vec2_from_document(document.scale),
-    }
-}
-
-fn transform2_from_transform3_document(document: SceneTransform3Document) -> Transform2 {
-    Transform2 {
-        translation: Vec2::new(document.translation.x, document.translation.y),
-        rotation_radians: document.rotation_euler.z,
-        scale: Vec2::new(document.scale.x, document.scale.y),
-    }
-}
-
-fn vec2_from_document(value: SceneVec2Document) -> Vec2 {
-    Vec2::new(value.x, value.y)
-}
-
 fn sprite_sheet_from_document(value: SceneSpriteSheetDocument) -> SpriteSheet2dSceneCommand {
     SpriteSheet2dSceneCommand {
         columns: value.columns.max(1),
@@ -189,6 +160,8 @@ fn material2d_scene_command(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use amigo_math::Vec2;
+    use amigo_scene::SceneVec2Document;
     use amigo_scene::{
         PluginComponentHydrationContext, RenderContributionsDocument, SceneCommand, SceneDocument,
         SceneEntityDocument, SceneMetadataDocument, SceneVisual2dDocument,

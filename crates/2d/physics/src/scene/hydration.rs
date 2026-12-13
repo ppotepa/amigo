@@ -3,7 +3,7 @@ use amigo_scene::{
     PluginComponentHydrationContext, PluginComponentHydrator, SceneCommand, SceneDocumentResult,
 };
 
-use super::support::{PHYSICS_2D_PLUGIN_ID, vec2_from_document, wrong_payload};
+use super::support::{PHYSICS_2D_PLUGIN_ID, wrong_payload};
 use super::{
     AABB_COLLIDER_2D_COMPONENT_TYPE, AabbCollider2dDocument, AabbCollider2dSceneCommand,
     CIRCLE_COLLIDER_2D_COMPONENT_TYPE, CircleCollider2dDocument, CircleCollider2dSceneCommand,
@@ -14,6 +14,7 @@ use super::{
     kinematic_body_2d_plugin_scene_command, static_collider_2d_plugin_scene_command,
     trigger_2d_plugin_scene_command,
 };
+use amigo_scene::hydration_support::vec2_from_document;
 #[derive(Default)]
 pub struct KinematicBody2dPluginComponentHydrator;
 

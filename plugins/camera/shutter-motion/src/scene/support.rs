@@ -1,7 +1,6 @@
 use serde::de::DeserializeOwned;
 use serde_yaml::Value;
 
-use amigo_math::Vec2;
 use amigo_scene::{
     PluginComponentHydrationContext, SceneDocumentError, SceneDocumentResult, SceneVec2Document,
 };
@@ -10,10 +9,6 @@ pub(super) const SHUTTER_MOTION_PLUGIN_ID: &str = "amigo.camera.shutter-motion";
 
 pub(super) fn zero_vec2() -> SceneVec2Document {
     SceneVec2Document::ZERO
-}
-
-pub(super) fn vec2_from_document(value: SceneVec2Document) -> Vec2 {
-    Vec2::new(value.x, value.y)
 }
 
 pub(super) fn parse_payload_value<T: DeserializeOwned>(payload: &Value) -> SceneDocumentResult<T> {

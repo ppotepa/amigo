@@ -31,6 +31,8 @@ mod error;
 mod graph;
 /// Hydration pipeline that expands documents into runtime work.
 mod hydration;
+/// Shared document-to-runtime conversion helpers for hydrating components.
+pub mod hydration_support;
 /// Declarative metadata traits used by engine, backend DTOs, editor UI, and tools.
 mod metadata_traits;
 /// Commands for the particle domain.

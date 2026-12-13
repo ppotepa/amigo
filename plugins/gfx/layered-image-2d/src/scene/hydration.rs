@@ -1,12 +1,11 @@
 use amigo_2d_spatial::LayeredImageViewportFit2dSceneCommand;
 use amigo_assets::AssetKey;
 use amigo_material_api::VisualMaps2dSceneCommand;
-use amigo_math::{Transform2, Vec2};
+use amigo_scene::hydration_support::{transform2_for_entity, vec2_from_document};
 use amigo_scene::{
     LayeredImageBlendMode2dDocument, LayeredImageLayerOverrideDocument,
     LayeredImageViewportFit2dDocument, PluginComponentHydrationContext, PluginComponentHydrator,
-    SceneDocumentError, SceneDocumentResult, SceneTransform2Document, SceneTransform3Document,
-    SceneVec2Document, VisualMaps2dDocument,
+    SceneDocumentError, SceneDocumentResult, VisualMaps2dDocument,
 };
 
 use super::command::{
@@ -84,34 +83,6 @@ fn push_layered_image_command(
     });
 }
 
-fn transform2_for_entity(entity: &amigo_scene::SceneEntityDocument) -> Transform2 {
-    entity
-        .transform2
-        .map(transform2_from_document)
-        .or_else(|| entity.transform3.map(transform2_from_transform3_document))
-        .unwrap_or_default()
-}
-
-fn transform2_from_document(document: SceneTransform2Document) -> Transform2 {
-    Transform2 {
-        translation: vec2_from_document(document.translation),
-        rotation_radians: document.rotation_radians,
-        scale: vec2_from_document(document.scale),
-    }
-}
-
-fn transform2_from_transform3_document(document: SceneTransform3Document) -> Transform2 {
-    Transform2 {
-        translation: Vec2::new(document.translation.x, document.translation.y),
-        rotation_radians: document.rotation_euler.z,
-        scale: Vec2::new(document.scale.x, document.scale.y),
-    }
-}
-
-fn vec2_from_document(value: SceneVec2Document) -> Vec2 {
-    Vec2::new(value.x, value.y)
-}
-
 fn visual_maps_from_document(maps: &VisualMaps2dDocument) -> VisualMaps2dSceneCommand {
     VisualMaps2dSceneCommand {
         normal: maps.normal.clone().map(AssetKey::new),
@@ -164,6 +135,8 @@ fn blend_mode_from_document(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use amigo_math::Vec2;
+    use amigo_scene::SceneVec2Document;
     use amigo_scene::{
         PluginComponentHydrationContext, SceneCommand, SceneDocument, SceneEntityDocument,
         SceneMetadataDocument, SceneVisual2dDocument,

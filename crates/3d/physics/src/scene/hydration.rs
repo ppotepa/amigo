@@ -4,7 +4,7 @@ use amigo_scene::{
     PluginComponentHydrationContext, PluginComponentHydrator, SceneCommand, SceneDocumentResult,
 };
 
-use super::support::{PHYSICS_3D_PLUGIN_ID, vec3_from_document, wrong_payload};
+use super::support::{PHYSICS_3D_PLUGIN_ID, wrong_payload};
 use super::{
     BOX_COLLIDER_3D_COMPONENT_TYPE, BoxCollider3dDocument, BoxCollider3dSceneCommand,
     PHYSICS_SPAWNER_3D_COMPONENT_TYPE, PHYSICS_WORLD_3D_COMPONENT_TYPE, PhysicsSpawner3dDocument,
@@ -15,6 +15,7 @@ use super::{
     physics_spawner_3d_plugin_scene_command, physics_world_3d_plugin_scene_command,
     rigid_body_3d_plugin_scene_command, static_box_collider_3d_plugin_scene_command,
 };
+use amigo_scene::hydration_support::vec3_from_document;
 
 #[derive(Default)]
 pub struct PhysicsWorld3dPluginComponentHydrator;

@@ -4,11 +4,12 @@ use amigo_2d_spatial::{
 };
 use amigo_camera::camera_optical_response_from_document;
 use amigo_camera::RenderContributions2dSceneCommand;
-use amigo_math::{ColorRgba, Transform2, Vec2};
+use amigo_scene::hydration_support::{
+    parse_color_rgba_hex_labeled, transform2_for_entity, vec2_from_document,
+};
 use amigo_scene::{
     LayeredImageViewportFit2dDocument, PluginComponentHydrationContext, PluginComponentHydrator,
     RenderDepth2dDocument, RenderDepthMode2dDocument, SceneDocumentError, SceneDocumentResult,
-    SceneTransform2Document, SceneTransform3Document, SceneVec2Document,
 };
 
 use super::command::BeaconLight2dSceneCommand;
@@ -74,11 +75,12 @@ fn push_beacon_light_command(
             entity_name: entity_name.to_owned(),
             id: document.id.clone(),
             render_layer: document.render_layer.clone(),
-            color: parse_color_rgba_hex(
+            color: parse_color_rgba_hex_labeled(
                 &document.color,
                 &document_root.scene.id,
                 &entity.id,
                 "BeaconLight2D",
+                "color",
             )?,
             base_intensity: document.base_intensity.max(0.0),
             frequency_hz: document.frequency_hz.max(0.0),
@@ -128,34 +130,6 @@ fn beacon_render_contribution_defaults() -> [(&'static str, bool); 4] {
     ]
 }
 
-fn transform2_for_entity(entity: &amigo_scene::SceneEntityDocument) -> Transform2 {
-    entity
-        .transform2
-        .map(transform2_from_document)
-        .or_else(|| entity.transform3.map(transform2_from_transform3_document))
-        .unwrap_or_default()
-}
-
-fn transform2_from_document(document: SceneTransform2Document) -> Transform2 {
-    Transform2 {
-        translation: vec2_from_document(document.translation),
-        rotation_radians: document.rotation_radians,
-        scale: vec2_from_document(document.scale),
-    }
-}
-
-fn transform2_from_transform3_document(document: SceneTransform3Document) -> Transform2 {
-    Transform2 {
-        translation: Vec2::new(document.translation.x, document.translation.y),
-        rotation_radians: document.rotation_euler.z,
-        scale: Vec2::new(document.scale.x, document.scale.y),
-    }
-}
-
-fn vec2_from_document(value: SceneVec2Document) -> Vec2 {
-    Vec2::new(value.x, value.y)
-}
-
 fn viewport_fit_from_document(
     fit: LayeredImageViewportFit2dDocument,
 ) -> LayeredImageViewportFit2dSceneCommand {
@@ -202,63 +176,10 @@ fn render_depth_from_document(
     }
 }
 
-fn parse_color_rgba_hex(
-    value: &str,
-    scene_id: &str,
-    entity_id: &str,
-    component_kind: &str,
-) -> SceneDocumentResult<ColorRgba> {
-    let value = value.trim();
-    let hex = value.strip_prefix('#').unwrap_or(value);
-    let (r, g, b, a) = match hex.len() {
-        6 => (
-            parse_hex_channel(&hex[0..2], value, scene_id, entity_id, component_kind)?,
-            parse_hex_channel(&hex[2..4], value, scene_id, entity_id, component_kind)?,
-            parse_hex_channel(&hex[4..6], value, scene_id, entity_id, component_kind)?,
-            255,
-        ),
-        8 => (
-            parse_hex_channel(&hex[0..2], value, scene_id, entity_id, component_kind)?,
-            parse_hex_channel(&hex[2..4], value, scene_id, entity_id, component_kind)?,
-            parse_hex_channel(&hex[4..6], value, scene_id, entity_id, component_kind)?,
-            parse_hex_channel(&hex[6..8], value, scene_id, entity_id, component_kind)?,
-        ),
-        _ => {
-            return Err(SceneDocumentError::Hydration {
-                scene_id: scene_id.to_owned(),
-                entity_id: entity_id.to_owned(),
-                component_kind: component_kind.to_owned(),
-                message: format!("expected color `{value}` to use #RRGGBB or #RRGGBBAA syntax"),
-            });
-        }
-    };
-
-    Ok(ColorRgba::new(
-        f32::from(r) / 255.0,
-        f32::from(g) / 255.0,
-        f32::from(b) / 255.0,
-        f32::from(a) / 255.0,
-    ))
-}
-
-fn parse_hex_channel(
-    channel: &str,
-    original: &str,
-    scene_id: &str,
-    entity_id: &str,
-    component_kind: &str,
-) -> SceneDocumentResult<u8> {
-    u8::from_str_radix(channel, 16).map_err(|source| SceneDocumentError::Hydration {
-        scene_id: scene_id.to_owned(),
-        entity_id: entity_id.to_owned(),
-        component_kind: component_kind.to_owned(),
-        message: format!("invalid color `{original}`: {source}"),
-    })
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
+    use amigo_math::{ColorRgba, Vec2};
     use amigo_scene::{
         PluginComponentHydrationContext, RenderContributionsDocument, SceneCommand, SceneDocument,
         SceneEntityDocument, SceneMetadataDocument, SceneTransform2Document, SceneVec2Document,

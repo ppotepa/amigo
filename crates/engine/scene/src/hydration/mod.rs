@@ -20,6 +20,10 @@ pub use post_fx::component_post_fx_host_id;
 pub use style::ui_theme_from_component;
 pub use ui::ui_document_from_component;
 
+use crate::hydration_support::{
+    transform3_for_entity, transform3_from_document, transform3_from_transform2_document,
+    vec2_from_document,
+};
 use common::*;
 
 #[cfg(test)]

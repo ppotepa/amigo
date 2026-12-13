@@ -1,14 +1,13 @@
+use amigo_scene::hydration_support::{curve1d_from_optional_document, vec2_from_document};
 use serde::{Deserialize, Serialize};
 
-use amigo_math::{Curve1d, CurvePoint1d};
 use amigo_scene::{
     Curve1dSceneDocument, PluginComponentHydrationContext, PluginComponentHydrator, SceneCommand,
     SceneDocumentResult, SceneVec2Document,
 };
 
 use super::support::{
-    shutter_motion_component_support, vec2_from_document, wrong_payload, zero_vec2,
-    SHUTTER_MOTION_PLUGIN_ID,
+    shutter_motion_component_support, wrong_payload, zero_vec2, SHUTTER_MOTION_PLUGIN_ID,
 };
 use super::{freeflight_motion_2d_plugin_scene_command, FreeflightMotion2dSceneCommand};
 
@@ -97,31 +96,5 @@ impl PluginComponentHydrator for FreeflightMotion2dPluginComponentHydrator {
             ),
         });
         Ok(())
-    }
-}
-
-fn curve1d_from_optional_document(document: Option<&Curve1dSceneDocument>) -> Curve1d {
-    document
-        .map(curve1d_from_document)
-        .unwrap_or(Curve1d::Linear)
-}
-
-fn curve1d_from_document(document: &Curve1dSceneDocument) -> Curve1d {
-    match document {
-        Curve1dSceneDocument::Constant { value } => Curve1d::Constant(*value),
-        Curve1dSceneDocument::Linear => Curve1d::Linear,
-        Curve1dSceneDocument::EaseIn => Curve1d::EaseIn,
-        Curve1dSceneDocument::EaseOut => Curve1d::EaseOut,
-        Curve1dSceneDocument::EaseInOut => Curve1d::EaseInOut,
-        Curve1dSceneDocument::SmoothStep => Curve1d::SmoothStep,
-        Curve1dSceneDocument::Custom { points } => Curve1d::Custom {
-            points: points
-                .iter()
-                .map(|point| CurvePoint1d {
-                    t: point.t,
-                    value: point.value,
-                })
-                .collect(),
-        },
     }
 }
