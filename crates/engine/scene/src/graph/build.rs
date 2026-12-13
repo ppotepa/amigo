@@ -355,10 +355,10 @@ fn entity_console_path(
     schemas: Option<&ComponentSchemaRegistry>,
     graph_providers: Option<&ComponentGraphProviderRegistry>,
 ) -> String {
-    if let Some(layer) = primary_render_layer(entity, schemas, graph_providers) {
-        if layer.contains('.') {
-            return format!("world.{layer}");
-        }
+    if let Some(layer) = primary_render_layer(entity, schemas, graph_providers)
+        && layer.contains('.')
+    {
+        return format!("world.{layer}");
     }
     if let Some(suffix) = entity.id.strip_prefix("beacon-") {
         return format!("world.lighting.beacon.{}", sanitize_console_segment(suffix));
