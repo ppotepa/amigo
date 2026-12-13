@@ -2,8 +2,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use crate::document::SceneComponentDocument as ComponentDocument;
 use crate::document::{
-    LightMap2dSourceRefDocument, PostFx2dDocument, SceneComponentDocument, SceneDocument,
-    SceneEntityDocument,
+    PostFx2dDocument, SceneComponentDocument, SceneDocument, SceneEntityDocument,
 };
 use crate::metadata_traits::MetadataTraitKind;
 use crate::{ComponentGraphProviderRegistry, ComponentSchemaRegistry};
@@ -481,37 +480,6 @@ fn add_component_references(
                     scene_objects,
                     "missing_tilemap_marker_target",
                 );
-            }
-        }
-        ComponentDocument::LightMap2dSource {
-            source, channels, ..
-        } => {
-            match source {
-                LightMap2dSourceRefDocument::LayeredImage2d { entity } => {
-                    add_scene_object_ref(
-                        graph,
-                        component_node.clone(),
-                        "source.entity",
-                        SceneReferenceKind::LightMapSourceObject,
-                        entity,
-                        scene_objects,
-                        "missing_lightmap_source_entity",
-                    );
-                }
-            }
-
-            for channel in channels {
-                for layer in &channel.layers {
-                    add_external_ref(
-                        graph,
-                        component_node.clone(),
-                        "channels.layers",
-                        SceneReferenceKind::UsesImagePart,
-                        SceneReferenceTargetKind::ImagePart,
-                        layer,
-                        false,
-                    );
-                }
             }
         }
         ComponentDocument::ScriptComponent { script, .. } => {

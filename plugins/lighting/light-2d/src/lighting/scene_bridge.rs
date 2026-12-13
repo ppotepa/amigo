@@ -1,7 +1,8 @@
 use amigo_scene::{
-    GlobalLight2dSceneCommand, LightGroup2dSceneCommand, LightMap2dSourceSceneCommand,
-    SceneEntityId, SceneService,
+    GlobalLight2dSceneCommand, LightGroup2dSceneCommand, SceneEntityId, SceneService,
 };
+
+use crate::scene::LightMap2dSourceSceneCommand;
 
 use super::{
     GlobalLight2dCommand, GlobalLight2dSceneService, LightGroup2dCommand, LightGroup2dSceneService,

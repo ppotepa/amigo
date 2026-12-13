@@ -1,8 +1,11 @@
 use amigo_math::ColorRgba;
 use amigo_scene::{
-    GlobalLight2dSceneCommand, LightMap2dChannelSceneCommand, LightMap2dSourceKindSceneCommand,
-    LightMap2dSourceRefSceneCommand, LightMap2dSourceSceneCommand, SceneCommand, SceneEvent,
-    SceneEventQueue, SceneService,
+    GlobalLight2dSceneCommand, SceneCommand, SceneEvent, SceneEventQueue, SceneService,
+};
+
+use crate::scene::{
+    LightMap2dChannelSceneCommand, LightMap2dSourceKindSceneCommand,
+    LightMap2dSourceRefSceneCommand, LightMap2dSourceSceneCommand,
 };
 
 use super::{

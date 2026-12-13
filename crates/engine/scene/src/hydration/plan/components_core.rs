@@ -25,24 +25,6 @@ fn hydrate_component_core(
     }
     match component {
         ComponentDocument::Camera3d { .. } | ComponentDocument::Light3d { .. } => {}
-        ComponentDocument::LightMap2dSource {
-            id,
-            source,
-            channels,
-        } => {
-            commands.push(SceneCommand::Plugin {
-                command: lightmap_2d_source_plugin_scene_command(LightMap2dSourceSceneCommand {
-                    source_mod: source_mod.to_owned(),
-                    entity_name: entity_name.clone(),
-                    id: id.clone(),
-                    source: lightmap_source_ref_from_document(source),
-                    channels: channels
-                        .iter()
-                        .map(lightmap_channel_from_document)
-                        .collect(),
-                }),
-            });
-        }
         ComponentDocument::EntityPool { pool, members } => {
             commands.push(SceneCommand::Plugin {
                 command: entity_pool_plugin_scene_command(EntityPoolSceneCommand::new(
@@ -179,24 +161,4 @@ fn hydrate_component_core(
         _ => return Ok(false),
     }
     Ok(true)
-}
-
-fn lightmap_source_ref_from_document(
-    source: &LightMap2dSourceRefDocument,
-) -> LightMap2dSourceRefSceneCommand {
-    match source {
-        LightMap2dSourceRefDocument::LayeredImage2d { entity } => LightMap2dSourceRefSceneCommand {
-            kind: LightMap2dSourceKindSceneCommand::LayeredImage2d,
-            entity_name: entity.clone(),
-        },
-    }
-}
-
-fn lightmap_channel_from_document(
-    channel: &LightMap2dChannelDocument,
-) -> LightMap2dChannelSceneCommand {
-    LightMap2dChannelSceneCommand {
-        id: channel.id.clone(),
-        layers: channel.layers.clone(),
-    }
 }

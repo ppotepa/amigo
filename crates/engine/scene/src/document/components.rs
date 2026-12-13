@@ -63,13 +63,6 @@ pub enum SceneComponentDocumentModel {
         #[serde(default = "default_light3d_ambient")]
         ambient: f32,
     },
-    #[serde(rename = "LightMap2DSource")]
-    LightMap2dSource {
-        id: String,
-        source: LightMap2dSourceRefDocument,
-        #[serde(default)]
-        channels: Vec<LightMap2dChannelDocument>,
-    },
     #[serde(rename = "EntityPool")]
     EntityPool {
         #[serde(default)]
@@ -390,7 +383,6 @@ pub fn is_builtin_component_type(kind: &str) -> bool {
         kind,
         "Camera3D"
             | "Light3D"
-            | "LightMap2DSource"
             | "EntityPool"
             | "Lifetime"
             | "ProjectileEmitter2D"
@@ -442,7 +434,6 @@ impl SceneComponentDocument {
         match self {
             Self::Camera3d { .. } => "Camera3D",
             Self::Light3d { .. } => "Light3D",
-            Self::LightMap2dSource { .. } => "LightMap2DSource",
             Self::EntityPool { .. } => "EntityPool",
             Self::Lifetime { .. } => "Lifetime",
             Self::ProjectileEmitter2d { .. } => "ProjectileEmitter2D",
@@ -628,18 +619,4 @@ pub struct VisualMaps2dDocument {
     pub highlight: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub roughness: Option<f32>,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-#[serde(tag = "kind", rename_all = "snake_case")]
-pub enum LightMap2dSourceRefDocument {
-    #[serde(rename = "layered_image_2d", alias = "layered_image2d")]
-    LayeredImage2d { entity: String },
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct LightMap2dChannelDocument {
-    pub id: String,
-    #[serde(default)]
-    pub layers: Vec<String>,
 }
