@@ -1,4 +1,4 @@
-use amigo_math::{Transform2, Transform3, Vec2, Vec3};
+use amigo_math::{Transform3, Vec2, Vec3};
 
 use super::events::curve1d_from_optional_document;
 use super::particles::color_ramp_from_document;
@@ -326,14 +326,6 @@ impl From<SceneEntitySelectorDocument> for EntitySelector {
     }
 }
 
-pub(super) fn transform2_for_entity(entity: &SceneEntityDocument) -> Transform2 {
-    entity
-        .transform2
-        .map(transform2_from_document)
-        .or_else(|| entity.transform3.map(transform2_from_transform3_document))
-        .unwrap_or_default()
-}
-
 pub(super) fn transform3_for_entity(entity: &SceneEntityDocument) -> Transform3 {
     entity
         .transform3
@@ -385,14 +377,6 @@ pub(super) fn lifetime_outcome_from_document(
     }
 }
 
-pub(super) fn transform2_from_document(document: SceneTransform2Document) -> Transform2 {
-    Transform2 {
-        translation: vec2_from_document(document.translation),
-        rotation_radians: document.rotation_radians,
-        scale: vec2_from_document(document.scale),
-    }
-}
-
 pub(super) fn transform3_from_document(document: SceneTransform3Document) -> Transform3 {
     Transform3 {
         translation: vec3_from_document(document.translation),
@@ -406,14 +390,6 @@ pub(super) fn transform3_from_transform2_document(document: SceneTransform2Docum
         translation: Vec3::new(document.translation.x, document.translation.y, 0.0),
         rotation_euler: Vec3::new(0.0, 0.0, document.rotation_radians),
         scale: Vec3::new(document.scale.x, document.scale.y, 1.0),
-    }
-}
-
-pub(super) fn transform2_from_transform3_document(document: SceneTransform3Document) -> Transform2 {
-    Transform2 {
-        translation: Vec2::new(document.translation.x, document.translation.y),
-        rotation_radians: document.rotation_euler.z,
-        scale: Vec2::new(document.scale.x, document.scale.y),
     }
 }
 

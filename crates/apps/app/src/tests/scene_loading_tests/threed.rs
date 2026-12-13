@@ -856,12 +856,12 @@ fn playground_sidescroller_vertical_slice_bootstraps() {
     assert!(
         component_kinds
             .iter()
-            .any(|kind| kind == "KinematicBody2D x1")
+            .any(|kind| kind == "amigo.2d.physics.KinematicBody2D x1")
     );
     assert!(
         component_kinds
             .iter()
-            .any(|kind| kind == "AabbCollider2D x1")
+            .any(|kind| kind == "amigo.2d.physics.AabbCollider2D x1")
     );
     assert!(
         component_kinds
@@ -883,7 +883,11 @@ fn playground_sidescroller_vertical_slice_bootstraps() {
             .iter()
             .any(|kind| kind == "TileMapMarker2D x27")
     );
-    assert!(component_kinds.iter().any(|kind| kind == "Trigger2D x26"));
+    assert!(
+        component_kinds
+            .iter()
+            .any(|kind| kind == "amigo.2d.physics.Trigger2D x26")
+    );
     assert!(component_kinds.iter().any(|kind| kind == "UiDocument x1"));
 
     assert!(

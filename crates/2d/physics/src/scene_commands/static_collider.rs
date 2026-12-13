@@ -1,6 +1,7 @@
-use amigo_scene::{SceneEntityId, SceneService, StaticCollider2dSceneCommand};
+use amigo_scene::{SceneEntityId, SceneService};
 
 use crate::Physics2dSceneService;
+use crate::StaticCollider2dSceneCommand;
 use crate::model::{CollisionLayer, StaticCollider2d, StaticCollider2dCommand};
 
 pub fn queue_static_collider_scene_command(

@@ -12,6 +12,7 @@ mod plugin;
 mod registry;
 mod reset;
 mod runtime_capabilities;
+mod scene;
 mod scene_command;
 /// Scene command adapters for registering physics content from scenes.
 mod scene_commands;
@@ -29,6 +30,7 @@ pub use model::*;
 pub use plugin::*;
 pub use reset::*;
 pub use runtime_capabilities::*;
+pub use scene::*;
 pub use scene_command::*;
 pub use scene_commands::*;
 pub use selectors::*;
@@ -36,10 +38,7 @@ pub use service::*;
 pub use simulation::*;
 pub use systems::*;
 
-pub use amigo_scene::{
-    AabbCollider2dSceneCommand, CircleCollider2dSceneCommand, CollisionEventRule2dSceneCommand,
-    KinematicBody2dSceneCommand, StaticCollider2dSceneCommand, Trigger2dSceneCommand,
-};
+pub use amigo_scene::CollisionEventRule2dSceneCommand;
 
 #[cfg(test)]
 mod tests;

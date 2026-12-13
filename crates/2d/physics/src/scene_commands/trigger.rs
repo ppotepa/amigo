@@ -1,6 +1,7 @@
-use amigo_scene::{SceneEntityId, SceneService, Trigger2dSceneCommand};
+use amigo_scene::{SceneEntityId, SceneService};
 
 use crate::Physics2dSceneService;
+use crate::Trigger2dSceneCommand;
 use crate::model::{CollisionLayer, CollisionMask, Trigger2d, Trigger2dCommand};
 
 pub fn queue_trigger_scene_command(

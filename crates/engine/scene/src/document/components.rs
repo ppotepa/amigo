@@ -110,48 +110,6 @@ pub enum SceneComponentDocumentModel {
         #[serde(default)]
         params: BTreeMap<String, ScenePropertyValueDocument>,
     },
-    #[serde(rename = "KinematicBody2D")]
-    KinematicBody2d {
-        #[serde(default = "default_vec2_zero")]
-        velocity: SceneVec2Document,
-        #[serde(default = "default_gravity_scale")]
-        gravity_scale: f32,
-        #[serde(default)]
-        terminal_velocity: f32,
-    },
-    #[serde(rename = "AabbCollider2D")]
-    AabbCollider2d {
-        size: SceneVec2Document,
-        #[serde(default = "default_vec2_zero")]
-        offset: SceneVec2Document,
-        layer: String,
-        #[serde(default)]
-        mask: Vec<String>,
-    },
-    #[serde(rename = "StaticCollider2D")]
-    StaticCollider2d {
-        size: SceneVec2Document,
-        #[serde(default = "default_vec2_zero")]
-        offset: SceneVec2Document,
-        layer: String,
-    },
-    #[serde(rename = "CircleCollider2D")]
-    CircleCollider2d {
-        radius: f32,
-        #[serde(default = "default_vec2_zero")]
-        offset: SceneVec2Document,
-    },
-    #[serde(rename = "Trigger2D")]
-    Trigger2d {
-        size: SceneVec2Document,
-        #[serde(default = "default_vec2_zero")]
-        offset: SceneVec2Document,
-        layer: String,
-        #[serde(default)]
-        mask: Vec<String>,
-        #[serde(default)]
-        event: Option<String>,
-    },
     #[serde(rename = "TileMapMarker2D")]
     TileMapMarker2d {
         symbol: String,
@@ -315,11 +273,6 @@ pub fn is_builtin_component_type(kind: &str) -> bool {
             | "EventPipeline"
             | "UiModelBindings"
             | "ScriptComponent"
-            | "KinematicBody2D"
-            | "AabbCollider2D"
-            | "StaticCollider2D"
-            | "CircleCollider2D"
-            | "Trigger2D"
             | "TileMapMarker2D"
             | "Mesh3D"
             | "Material3D"
@@ -359,11 +312,6 @@ impl SceneComponentDocument {
             Self::EventPipeline { .. } => "EventPipeline",
             Self::UiModelBindings { .. } => "UiModelBindings",
             Self::ScriptComponent { .. } => "ScriptComponent",
-            Self::KinematicBody2d { .. } => "KinematicBody2D",
-            Self::AabbCollider2d { .. } => "AabbCollider2D",
-            Self::StaticCollider2d { .. } => "StaticCollider2D",
-            Self::CircleCollider2d { .. } => "CircleCollider2D",
-            Self::Trigger2d { .. } => "Trigger2D",
             Self::TileMapMarker2d { .. } => "TileMapMarker2D",
             Self::Mesh3d { .. } => "Mesh3D",
             Self::Material3d { .. } => "Material3D",
@@ -407,11 +355,6 @@ impl SceneComponentDocument {
 
     pub fn semantic_class(&self) -> SceneComponentSemanticClass {
         match self {
-            Self::KinematicBody2d { .. }
-            | Self::AabbCollider2d { .. }
-            | Self::StaticCollider2d { .. }
-            | Self::CircleCollider2d { .. }
-            | Self::Trigger2d { .. } => SceneComponentSemanticClass::Physics2d,
             Self::PhysicsWorld3d { .. }
             | Self::RigidBody3d { .. }
             | Self::BoxCollider3d { .. }

@@ -252,26 +252,74 @@ pub fn kinematic_body_2d_descriptor() -> ComponentTypeDescriptor {
 }
 
 #[derive(Default)]
-pub struct Physics2dComponentMetadataProvider;
+pub struct Trigger2dComponentMetadataProvider;
 
-impl ComponentMetadataProvider for Physics2dComponentMetadataProvider {
+impl ComponentMetadataProvider for Trigger2dComponentMetadataProvider {
     fn provider_id(&self) -> &'static str {
-        "amigo.2d.physics.component-metadata"
+        "amigo.2d.physics.component-metadata.Trigger2D"
     }
 
     fn register_component_metadata(&self, registry: &mut ComponentRegistry) {
         registry
             .try_insert(trigger_2d_descriptor())
             .expect("duplicate Trigger2D component metadata");
+    }
+}
+
+#[derive(Default)]
+pub struct AabbCollider2dComponentMetadataProvider;
+
+impl ComponentMetadataProvider for AabbCollider2dComponentMetadataProvider {
+    fn provider_id(&self) -> &'static str {
+        "amigo.2d.physics.component-metadata.AabbCollider2D"
+    }
+
+    fn register_component_metadata(&self, registry: &mut ComponentRegistry) {
         registry
             .try_insert(aabb_collider_2d_descriptor())
             .expect("duplicate AabbCollider2D component metadata");
+    }
+}
+
+#[derive(Default)]
+pub struct CircleCollider2dComponentMetadataProvider;
+
+impl ComponentMetadataProvider for CircleCollider2dComponentMetadataProvider {
+    fn provider_id(&self) -> &'static str {
+        "amigo.2d.physics.component-metadata.CircleCollider2D"
+    }
+
+    fn register_component_metadata(&self, registry: &mut ComponentRegistry) {
         registry
             .try_insert(circle_collider_2d_descriptor())
             .expect("duplicate CircleCollider2D component metadata");
+    }
+}
+
+#[derive(Default)]
+pub struct StaticCollider2dComponentMetadataProvider;
+
+impl ComponentMetadataProvider for StaticCollider2dComponentMetadataProvider {
+    fn provider_id(&self) -> &'static str {
+        "amigo.2d.physics.component-metadata.StaticCollider2D"
+    }
+
+    fn register_component_metadata(&self, registry: &mut ComponentRegistry) {
         registry
             .try_insert(static_collider_2d_descriptor())
             .expect("duplicate StaticCollider2D component metadata");
+    }
+}
+
+#[derive(Default)]
+pub struct KinematicBody2dComponentMetadataProvider;
+
+impl ComponentMetadataProvider for KinematicBody2dComponentMetadataProvider {
+    fn provider_id(&self) -> &'static str {
+        "amigo.2d.physics.component-metadata.KinematicBody2D"
+    }
+
+    fn register_component_metadata(&self, registry: &mut ComponentRegistry) {
         registry
             .try_insert(kinematic_body_2d_descriptor())
             .expect("duplicate KinematicBody2D component metadata");
@@ -294,7 +342,15 @@ mod tests {
             .register(ComponentMetadataProviderRegistry::default())
             .unwrap();
 
-        register_component_metadata_provider(&registry, Physics2dComponentMetadataProvider)
+        register_component_metadata_provider(&registry, Trigger2dComponentMetadataProvider)
+            .unwrap();
+        register_component_metadata_provider(&registry, AabbCollider2dComponentMetadataProvider)
+            .unwrap();
+        register_component_metadata_provider(&registry, CircleCollider2dComponentMetadataProvider)
+            .unwrap();
+        register_component_metadata_provider(&registry, StaticCollider2dComponentMetadataProvider)
+            .unwrap();
+        register_component_metadata_provider(&registry, KinematicBody2dComponentMetadataProvider)
             .unwrap();
 
         let providers = registry
@@ -302,7 +358,13 @@ mod tests {
             .expect("metadata provider registry should remain registered");
         assert_eq!(
             providers.provider_ids(),
-            vec!["amigo.2d.physics.component-metadata"]
+            vec![
+                "amigo.2d.physics.component-metadata.Trigger2D",
+                "amigo.2d.physics.component-metadata.AabbCollider2D",
+                "amigo.2d.physics.component-metadata.CircleCollider2D",
+                "amigo.2d.physics.component-metadata.StaticCollider2D",
+                "amigo.2d.physics.component-metadata.KinematicBody2D",
+            ]
         );
 
         let component_registry = component_registry_with_providers(Some(providers.as_ref()));
