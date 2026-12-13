@@ -120,14 +120,13 @@ fn resolve_camera_2d_transform(
     scene: &SceneService,
     active_camera_2d_entity: Option<&str>,
 ) -> Transform2 {
-    if let Some(active_camera_entity) = active_camera_2d_entity {
-        if let Some(entity) = scene
+    if let Some(active_camera_entity) = active_camera_2d_entity
+        && let Some(entity) = scene
             .entities()
             .into_iter()
             .find(|entity| entity.name == active_camera_entity)
-        {
-            return transform2_from_transform3(entity.transform);
-        }
+    {
+        return transform2_from_transform3(entity.transform);
     }
 
     scene

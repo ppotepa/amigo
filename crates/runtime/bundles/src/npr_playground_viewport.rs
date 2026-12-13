@@ -287,10 +287,10 @@ fn start_worker(
                 ));
             }
             #[cfg(windows)]
-            if let Some(native) = &mut native {
-                if let Err(error) = native.poll() {
-                    let _ = failure.try_send((native.generation(), error));
-                }
+            if let Some(native) = &mut native
+                && let Err(error) = native.poll()
+            {
+                let _ = failure.try_send((native.generation(), error));
             }
             if let Some(target) = target.as_ref() {
                 match readbacks.poll(&target.device) {
@@ -417,16 +417,15 @@ fn start_worker(
                 let dt = previous_time.elapsed().as_secs_f32();
                 previous_time = Instant::now();
                 for asset in assets.prepared_assets() {
-                    if let Some(model) = asset.metadata.get("npr.model") {
-                        if job
+                    if let Some(model) = asset.metadata.get("npr.model")
+                        && job
                             .settings
                             .objects
                             .values()
                             .any(|object| &object.model == model)
-                            && asset.format.as_deref() == Some("gltf")
-                        {
-                            extractor.load_model(model, &asset.resolved_path)?;
-                        }
+                        && asset.format.as_deref() == Some("gltf")
+                    {
+                        extractor.load_model(model, &asset.resolved_path)?;
                     }
                 }
                 let extraction = Instant::now();
