@@ -68,7 +68,7 @@ entities:
     assert!(commands.iter().any(|command| {
         plugin_payload::<ScriptComponentSceneCommand>(command).is_some_and(|command| {
             command.entity_name == "script-actor"
-                && command.script == std::path::PathBuf::from("scripts/components/bob_motion.rhai")
+                && command.script == std::path::Path::new("scripts/components/bob_motion.rhai")
                 && command.params.len() == 4
         })
     }));
