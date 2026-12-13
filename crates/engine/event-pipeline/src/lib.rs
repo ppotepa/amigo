@@ -89,7 +89,10 @@ impl RuntimePlugin for EventPipelinePlugin {
     fn register(&self, registry: &mut ServiceRegistry) -> AmigoResult<()> {
         registry.register(EventPipelineService::default())?;
         amigo_scene::register_scene_reset_handler(registry, EventPipelineSceneResetHandler)?;
-        amigo_scene::register_component_metadata_provider(registry, crate::EventPipelineComponentMetadataProvider)?;
+        amigo_scene::register_component_metadata_provider(
+            registry,
+            crate::EventPipelineComponentMetadataProvider,
+        )?;
         let plugin_scene_handlers =
             registry.required::<amigo_scene::ScenePluginCommandHandlerRegistry>()?;
         plugin_scene_handlers.register(

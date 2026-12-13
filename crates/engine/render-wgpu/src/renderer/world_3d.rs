@@ -174,7 +174,9 @@ pub(crate) fn append_npr_mesh_triangles(
             maximum[axis] = maximum[axis].max(point[axis]);
         }
     }
-    let reference_extent = (0..3).map(|axis| maximum[axis] - minimum[axis]).fold(0.0_f32, f32::max);
+    let reference_extent = (0..3)
+        .map(|axis| maximum[axis] - minimum[axis])
+        .fold(0.0_f32, f32::max);
     let hatch_scale = 256.0 / reference_extent.max(1.0e-5);
     let mut faces = Vec::with_capacity(geometry.indices.len() / 3);
     let mut front_faces = Vec::with_capacity(geometry.indices.len() / 3);
@@ -312,17 +314,17 @@ pub(crate) fn append_npr_mesh_triangles(
             } else {
                 [source_edge.style.depths[1], source_edge.style.depths[0]]
             };
-            segment_style.seed = mix_npr_seed(
-                entity_id,
-                edge_ids[0],
-                style.artistic_frame,
-            );
+            segment_style.seed = mix_npr_seed(entity_id, edge_ids[0], style.artistic_frame);
             segment_style.stable_seed = mix_npr_seed(entity_id, edge_ids[0], 0);
             segment_style.gesture_t0 = travelled / total_length;
             travelled += length;
             segment_style.gesture_t1 = travelled / total_length;
             triangles.push(ProjectedTriangle {
-                depths: [segment_style.depths[0], segment_style.depths[1], segment_style.depths[1]],
+                depths: [
+                    segment_style.depths[0],
+                    segment_style.depths[1],
+                    segment_style.depths[1],
+                ],
                 points: [pair[0], pair[1], pair[1]],
                 color: ColorRgba::new(0.0, 0.0, 0.0, 0.0),
                 depth: projected_outline_edges
@@ -448,13 +450,11 @@ pub(crate) fn append_npr_mesh_triangles(
             .get(face_index)
             .and_then(|index| geometry.material_colors.get(*index as usize))
             .map(|color| {
-                (0.2126 * color[0] + 0.7152 * color[1] + 0.0722 * color[2])
-                    .clamp(0.0, 1.0)
+                (0.2126 * color[0] + 0.7152 * color[1] + 0.0722 * color[2]).clamp(0.0, 1.0)
             })
             .unwrap_or(1.0);
-        let shadow_amount = ((0.52 - illumination) / 0.52
-            + (1.0 - material_tone) * 0.28)
-            .clamp(0.0, 1.0);
+        let shadow_amount =
+            ((0.52 - illumination) / 0.52 + (1.0 - material_tone) * 0.28).clamp(0.0, 1.0);
         let fill_tone = 0.76 + material_tone * 0.24;
         let fill = ColorRgba::new(
             fill.r * fill_tone,
@@ -496,36 +496,43 @@ pub(crate) fn append_npr_mesh_triangles(
             depth: (pa.depth + pb.depth + pc.depth) / 3.0,
             render_order: 0,
             hatch,
-            ink: Some(ProjectedTriangleInk {
-                edges: edge_mask,
-            }),
+            ink: Some(ProjectedTriangleInk { edges: edge_mask }),
         });
     }
     if style.temporal {
-      for (points, edge_style, depth) in
-          history.persistent_for(entity_id, style.artistic_frame)
-      {
-        triangles.push(ProjectedTriangle {
-            points: [points[0], points[1], points[1]],
-            depths: [edge_style.depths[0], edge_style.depths[1], edge_style.depths[1]],
-            color: ColorRgba::new(0.0, 0.0, 0.0, 0.0),
-            depth,
-            render_order: 0,
-            hatch: None,
-            ink: Some(ProjectedTriangleInk {
-                edges: [Some(edge_style), None, None],
-            }),
-        });
-      }
+        for (points, edge_style, depth) in history.persistent_for(entity_id, style.artistic_frame) {
+            triangles.push(ProjectedTriangle {
+                points: [points[0], points[1], points[1]],
+                depths: [
+                    edge_style.depths[0],
+                    edge_style.depths[1],
+                    edge_style.depths[1],
+                ],
+                color: ColorRgba::new(0.0, 0.0, 0.0, 0.0),
+                depth,
+                render_order: 0,
+                hatch: None,
+                ink: Some(ProjectedTriangleInk {
+                    edges: [Some(edge_style), None, None],
+                }),
+            });
+        }
     }
 }
 
 /// A stable box projection of the reference surface. The selected plane cannot
 /// change when skinning changes the current face normal or when the camera moves.
-fn hatch_surface_coordinates(geometry: &amigo_render_api::MeshGeometry3d, face: usize, drawing_scale: f32) -> [Vec2; 3] {
+fn hatch_surface_coordinates(
+    geometry: &amigo_render_api::MeshGeometry3d,
+    face: usize,
+    drawing_scale: f32,
+) -> [Vec2; 3] {
     let indices = &geometry.indices[face * 3..face * 3 + 3];
-    let p = indices.iter().map(|&index| geometry.reference_positions[index as usize])
-        .map(|p| Vec3::new(p[0], p[1], p[2])).collect::<Vec<_>>();
+    let p = indices
+        .iter()
+        .map(|&index| geometry.reference_positions[index as usize])
+        .map(|p| Vec3::new(p[0], p[1], p[2]))
+        .collect::<Vec<_>>();
     let normal = cross(sub(p[1], p[0]), sub(p[2], p[0]));
     let project = |p: Vec3| {
         let uv = if normal.x.abs() >= normal.y.abs() && normal.x.abs() >= normal.z.abs() {
@@ -573,9 +580,7 @@ fn npr_edge_style(
         }
         [Some(left), Some(right)]
             if style.draw_material_seams
-                && geometry
-                    .material_indices
-                    .get(left as usize)
+                && geometry.material_indices.get(left as usize)
                     != geometry.material_indices.get(right as usize) =>
         {
             (style.boundary_width_pixels * 0.72, 0.55, 0.55, false)
@@ -610,8 +615,7 @@ fn npr_edge_style(
                 style.light_direction[2],
             ));
             let value_delta = (dot(left_normal, light) - dot(right_normal, light)).abs();
-            (value_delta >= 0.24)
-                .then_some((style.contact_line_width_pixels, 0.28, 0.0, false))?
+            (value_delta >= 0.24).then_some((style.contact_line_width_pixels, 0.28, 0.0, false))?
         }
         [Some(left), Some(right)]
             if style.draw_form_lines
@@ -633,8 +637,12 @@ fn npr_edge_style(
             let angle = dot(left_normal, right_normal).clamp(-1.0, 1.0).acos();
             // Form lines occupy the middle range: flatter than an authored
             // crease, but strong enough to describe a readable change of form.
-            (angle >= 0.22 && angle < style.crease_angle_radians)
-                .then_some((style.form_line_width_pixels, 0.34, 0.0, false))?
+            (angle >= 0.22 && angle < style.crease_angle_radians).then_some((
+                style.form_line_width_pixels,
+                0.34,
+                0.0,
+                false,
+            ))?
         }
         [Some(left), Some(right)]
             if style.draw_creases
@@ -645,8 +653,12 @@ fn npr_edge_style(
             let left_normal = face_normals.get(left as usize).copied().flatten()?;
             let right_normal = face_normals.get(right as usize).copied().flatten()?;
             let angle = dot(left_normal, right_normal).clamp(-1.0, 1.0).acos();
-            (angle >= style.crease_angle_radians)
-                .then_some((style.crease_width_pixels, 0.2, 0.0, false))?
+            (angle >= style.crease_angle_radians).then_some((
+                style.crease_width_pixels,
+                0.2,
+                0.0,
+                false,
+            ))?
         }
         _ => return None,
     };
@@ -690,11 +702,7 @@ fn build_outline_chains(
     let mut chains = Vec::new();
     while let Some(&seed_edge) = remaining.iter().next() {
         let seed = edges[&seed_edge];
-        let start = if adjacency
-            .get(&seed.vertices[0])
-            .map_or(0, Vec::len)
-            != 2
-        {
+        let start = if adjacency.get(&seed.vertices[0]).map_or(0, Vec::len) != 2 {
             seed.vertices[0]
         } else {
             seed.vertices[1]
@@ -766,10 +774,20 @@ mod tests {
 
     #[test]
     fn hatch_lattice_is_shared_at_seams_and_held_through_deformation() {
-        let positions = vec![[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [1.0, 1.0, 0.0], [0.0, 1.0, 0.0]];
+        let positions = vec![
+            [0.0, 0.0, 0.0],
+            [1.0, 0.0, 0.0],
+            [1.0, 1.0, 0.0],
+            [0.0, 1.0, 0.0],
+        ];
         let mut geometry = amigo_render_api::MeshGeometry3d {
-            reference_positions: positions.clone().into(), positions,
-            indices: vec![0, 1, 2, 0, 2, 3], material_indices: vec![0, 0], material_colors: vec![[1.0; 4]].into(), topology_edges: vec![], triangle_edges: vec![],
+            reference_positions: positions.clone().into(),
+            positions,
+            indices: vec![0, 1, 2, 0, 2, 3],
+            material_indices: vec![0, 0],
+            material_colors: vec![[1.0; 4]].into(),
+            topology_edges: vec![],
+            triangle_edges: vec![],
         };
         let first = hatch_surface_coordinates(&geometry, 0, 256.0);
         let second = hatch_surface_coordinates(&geometry, 1, 256.0);
@@ -786,33 +804,78 @@ mod tests {
     fn isolated_joined_contour_is_emitted_in_world_depth_order() {
         let geometry = amigo_render_api::MeshGeometry3d {
             positions: vec![[-1.0, -1.0, -3.0], [1.0, -1.0, -3.0], [0.0, 1.0, -3.0]],
-            reference_positions: vec![[-1.0, -1.0, -3.0], [1.0, -1.0, -3.0], [0.0, 1.0, -3.0]].into(),
+            reference_positions: vec![[-1.0, -1.0, -3.0], [1.0, -1.0, -3.0], [0.0, 1.0, -3.0]]
+                .into(),
             indices: vec![0, 1, 2],
             material_indices: vec![0],
             material_colors: vec![[1.0; 4]].into(),
-            topology_edges: vec![amigo_render_api::MeshTopologyEdge3d { vertices: [0, 1], faces: [Some(0), None] }],
+            topology_edges: vec![amigo_render_api::MeshTopologyEdge3d {
+                vertices: [0, 1],
+                faces: [Some(0), None],
+            }],
             triangle_edges: vec![[0; 3]],
         };
         let style = amigo_render_api::NprMeshStyle {
-            background: [1.0; 4], fill: [1.0; 4], shadow: [0.2; 4], ink: [0.1; 4],
-            light_direction: [0.0, 0.0, 1.0], artistic_frame: 0, temporal: false,
-            draw_silhouettes: true, draw_creases: false, draw_material_seams: false,
-            draw_form_lines: false, draw_contact_lines: false,
-            outline_width_pixels: 2.0, boundary_width_pixels: 2.0, crease_width_pixels: 1.0,
-            form_line_width_pixels: 0.7, contact_line_width_pixels: 0.6,
-            crease_angle_radians: 0.8, wobble_pixels: 0.5, stroke_segments: 3,
-            join_strokes: true, pressure_variation: 0.2, taper: 0.2, overstroke: 0.0,
-            pressure: 0.8, hardness: 0.5, dryness: 0.1, pencil_grain: 0.5,
-            redraw_strength: 0.5, hatching_enabled: false, hatching_angle_degrees: 30.0,
-            hatching_spacing_pixels: 10.0, hatching_cross: 0.1, hatching_density: 0.2,
+            background: [1.0; 4],
+            fill: [1.0; 4],
+            shadow: [0.2; 4],
+            ink: [0.1; 4],
+            light_direction: [0.0, 0.0, 1.0],
+            artistic_frame: 0,
+            temporal: false,
+            draw_silhouettes: true,
+            draw_creases: false,
+            draw_material_seams: false,
+            draw_form_lines: false,
+            draw_contact_lines: false,
+            outline_width_pixels: 2.0,
+            boundary_width_pixels: 2.0,
+            crease_width_pixels: 1.0,
+            form_line_width_pixels: 0.7,
+            contact_line_width_pixels: 0.6,
+            crease_angle_radians: 0.8,
+            wobble_pixels: 0.5,
+            stroke_segments: 3,
+            join_strokes: true,
+            pressure_variation: 0.2,
+            taper: 0.2,
+            overstroke: 0.0,
+            pressure: 0.8,
+            hardness: 0.5,
+            dryness: 0.1,
+            pencil_grain: 0.5,
+            redraw_strength: 0.5,
+            hatching_enabled: false,
+            hatching_angle_degrees: 30.0,
+            hatching_spacing_pixels: 10.0,
+            hatching_cross: 0.1,
+            hatching_density: 0.2,
         };
         let mut triangles = Vec::new();
-        append_npr_mesh_triangles(&mut triangles, &Viewport::from_dimensions(512.0, 512.0),
-            Transform3::default(), Default::default(), Transform3::default(), 1,
-            Some(&geometry), style, &mut NprStrokeHistory::default());
-        let strokes: Vec<_> = triangles.iter().filter(|t| t.color.a == 0.0 && t.ink.is_some()).collect();
-        assert_eq!(strokes.len(), 1, "a one-edge gesture must survive chain extraction");
-        assert_eq!(strokes[0].render_order, 0, "world strokes must not bypass nearer geometry");
+        append_npr_mesh_triangles(
+            &mut triangles,
+            &Viewport::from_dimensions(512.0, 512.0),
+            Transform3::default(),
+            Default::default(),
+            Transform3::default(),
+            1,
+            Some(&geometry),
+            style,
+            &mut NprStrokeHistory::default(),
+        );
+        let strokes: Vec<_> = triangles
+            .iter()
+            .filter(|t| t.color.a == 0.0 && t.ink.is_some())
+            .collect();
+        assert_eq!(
+            strokes.len(),
+            1,
+            "a one-edge gesture must survive chain extraction"
+        );
+        assert_eq!(
+            strokes[0].render_order, 0,
+            "world strokes must not bypass nearer geometry"
+        );
         assert!((strokes[0].depth - 3.0).abs() < 1.0e-6);
     }
 
@@ -820,29 +883,66 @@ mod tests {
     fn material_luminance_changes_npr_tone_without_replacing_graphite_palette() {
         let geometry = amigo_render_api::MeshGeometry3d {
             positions: vec![[-1.0, -1.0, -3.0], [1.0, -1.0, -3.0], [0.0, 1.0, -3.0]],
-            reference_positions: vec![[-1.0, -1.0, -3.0], [1.0, -1.0, -3.0], [0.0, 1.0, -3.0]].into(),
-            indices: vec![0, 1, 2], material_indices: vec![0],
+            reference_positions: vec![[-1.0, -1.0, -3.0], [1.0, -1.0, -3.0], [0.0, 1.0, -3.0]]
+                .into(),
+            indices: vec![0, 1, 2],
+            material_indices: vec![0],
             material_colors: vec![[0.08, 0.08, 0.08, 1.0]].into(),
-            topology_edges: vec![], triangle_edges: vec![],
+            topology_edges: vec![],
+            triangle_edges: vec![],
         };
         let style = amigo_render_api::NprMeshStyle {
-            background: [1.0; 4], fill: [0.8, 0.7, 0.6, 1.0], shadow: [0.1; 4], ink: [0.1; 4],
-            light_direction: [0.0, 0.0, 1.0], artistic_frame: 0, temporal: false,
-            draw_silhouettes: false, draw_creases: false, draw_material_seams: false,
-            draw_form_lines: false, draw_contact_lines: false,
-            outline_width_pixels: 2.0, boundary_width_pixels: 2.0, crease_width_pixels: 1.0,
-            form_line_width_pixels: 0.7, contact_line_width_pixels: 0.6,
-            crease_angle_radians: 0.8, wobble_pixels: 0.0, stroke_segments: 2,
-            join_strokes: false, pressure_variation: 0.0, taper: 0.0, overstroke: 0.0,
-            pressure: 1.0, hardness: 1.0, dryness: 0.0, pencil_grain: 0.0,
-            redraw_strength: 0.0, hatching_enabled: false, hatching_angle_degrees: 0.0,
-            hatching_spacing_pixels: 10.0, hatching_cross: 0.0, hatching_density: 0.0,
+            background: [1.0; 4],
+            fill: [0.8, 0.7, 0.6, 1.0],
+            shadow: [0.1; 4],
+            ink: [0.1; 4],
+            light_direction: [0.0, 0.0, 1.0],
+            artistic_frame: 0,
+            temporal: false,
+            draw_silhouettes: false,
+            draw_creases: false,
+            draw_material_seams: false,
+            draw_form_lines: false,
+            draw_contact_lines: false,
+            outline_width_pixels: 2.0,
+            boundary_width_pixels: 2.0,
+            crease_width_pixels: 1.0,
+            form_line_width_pixels: 0.7,
+            contact_line_width_pixels: 0.6,
+            crease_angle_radians: 0.8,
+            wobble_pixels: 0.0,
+            stroke_segments: 2,
+            join_strokes: false,
+            pressure_variation: 0.0,
+            taper: 0.0,
+            overstroke: 0.0,
+            pressure: 1.0,
+            hardness: 1.0,
+            dryness: 0.0,
+            pencil_grain: 0.0,
+            redraw_strength: 0.0,
+            hatching_enabled: false,
+            hatching_angle_degrees: 0.0,
+            hatching_spacing_pixels: 10.0,
+            hatching_cross: 0.0,
+            hatching_density: 0.0,
         };
         let mut triangles = Vec::new();
-        append_npr_mesh_triangles(&mut triangles, &Viewport::from_dimensions(512.0, 512.0),
-            Transform3::default(), Default::default(), Transform3::default(), 2,
-            Some(&geometry), style, &mut NprStrokeHistory::default());
-        let fill = triangles.iter().find(|triangle| triangle.color.a > 0.0).unwrap();
+        append_npr_mesh_triangles(
+            &mut triangles,
+            &Viewport::from_dimensions(512.0, 512.0),
+            Transform3::default(),
+            Default::default(),
+            Transform3::default(),
+            2,
+            Some(&geometry),
+            style,
+            &mut NprStrokeHistory::default(),
+        );
+        let fill = triangles
+            .iter()
+            .find(|triangle| triangle.color.a > 0.0)
+            .unwrap();
         assert!(fill.color.r < 0.8 && fill.color.g < 0.7 && fill.color.b < 0.6);
     }
 
@@ -861,18 +961,40 @@ mod tests {
             triangle_edges: vec![],
         };
         let mut style = amigo_render_api::NprMeshStyle {
-            background: [1.0; 4], fill: [1.0; 4], shadow: [0.2; 4], ink: [0.1; 4],
-            light_direction: [0.0, 0.0, 1.0], artistic_frame: 0, temporal: false,
-            draw_silhouettes: false, draw_creases: false, draw_material_seams: false,
-            draw_form_lines: true, draw_contact_lines: false,
-            outline_width_pixels: 2.0, boundary_width_pixels: 2.0,
-            crease_width_pixels: 1.0, form_line_width_pixels: 0.65,
+            background: [1.0; 4],
+            fill: [1.0; 4],
+            shadow: [0.2; 4],
+            ink: [0.1; 4],
+            light_direction: [0.0, 0.0, 1.0],
+            artistic_frame: 0,
+            temporal: false,
+            draw_silhouettes: false,
+            draw_creases: false,
+            draw_material_seams: false,
+            draw_form_lines: true,
+            draw_contact_lines: false,
+            outline_width_pixels: 2.0,
+            boundary_width_pixels: 2.0,
+            crease_width_pixels: 1.0,
+            form_line_width_pixels: 0.65,
             contact_line_width_pixels: 0.6,
-            crease_angle_radians: 0.8, wobble_pixels: 0.5, stroke_segments: 3,
-            join_strokes: false, pressure_variation: 0.2, taper: 0.2, overstroke: 0.0,
-            pressure: 0.8, hardness: 0.5, dryness: 0.1, pencil_grain: 0.5,
-            redraw_strength: 0.5, hatching_enabled: false, hatching_angle_degrees: 30.0,
-            hatching_spacing_pixels: 10.0, hatching_cross: 0.1, hatching_density: 0.2,
+            crease_angle_radians: 0.8,
+            wobble_pixels: 0.5,
+            stroke_segments: 3,
+            join_strokes: false,
+            pressure_variation: 0.2,
+            taper: 0.2,
+            overstroke: 0.0,
+            pressure: 0.8,
+            hardness: 0.5,
+            dryness: 0.1,
+            pencil_grain: 0.5,
+            redraw_strength: 0.5,
+            hatching_enabled: false,
+            hatching_angle_degrees: 30.0,
+            hatching_spacing_pixels: 10.0,
+            hatching_cross: 0.1,
+            hatching_density: 0.2,
         };
         let half_angle = 0.5_f32;
         let normals = vec![
@@ -892,17 +1014,19 @@ mod tests {
         .expect("middle-angle form edge should be emitted");
         assert!((edge.width_pixels - 0.65 * (0.65 + 0.8 * 0.7)).abs() < 1.0e-5);
         style.draw_form_lines = false;
-        assert!(npr_edge_style(
-            0,
-            0,
-            &geometry,
-            &[true, true],
-            &normals,
-            style,
-            ColorRgba::new(0.1, 0.1, 0.1, 1.0),
-            7,
-        )
-        .is_none());
+        assert!(
+            npr_edge_style(
+                0,
+                0,
+                &geometry,
+                &[true, true],
+                &normals,
+                style,
+                ColorRgba::new(0.1, 0.1, 0.1, 1.0),
+                7,
+            )
+            .is_none()
+        );
         style.draw_contact_lines = true;
         style.light_direction = [1.0, 0.0, 0.0];
         let contact = npr_edge_style(

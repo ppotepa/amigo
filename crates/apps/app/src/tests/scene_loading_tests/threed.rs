@@ -296,7 +296,10 @@ fn npr_city_publishes_a_complete_npr_packet_after_loading() {
     assert!(hero_style.join_strokes);
     assert!(!support_style.join_strokes);
     assert_ne!(hero_style.wobble_pixels, support_style.wobble_pixels);
-    assert_ne!(hero_style.hatching_angle_degrees, civilian_style.hatching_angle_degrees);
+    assert_ne!(
+        hero_style.hatching_angle_degrees,
+        civilian_style.hatching_angle_degrees
+    );
     assert!(
         packet.npr().is_empty(),
         "animated NPR scenes must not retain camera-dependent drawing packets"
@@ -379,11 +382,17 @@ fn npr_city_publishes_a_complete_npr_packet_after_loading() {
             .capture_next_frame()
             .expect("animated NPR city frame should render");
         if [30, 90, 179].contains(&frame_index) {
-            capture_npr_candidate(&format!("npr-city-animation-{frame_index:03}"), &animation_frame.pixels_rgba8);
+            capture_npr_candidate(
+                &format!("npr-city-animation-{frame_index:03}"),
+                &animation_frame.pixels_rgba8,
+            );
         }
     }
     let after_animation = hero_positions(&preview);
-    assert_ne!(before_animation, after_animation, "GLB animation must deform hero vertices over time");
+    assert_ne!(
+        before_animation, after_animation,
+        "GLB animation must deform hero vertices over time"
+    );
 }
 
 #[test]

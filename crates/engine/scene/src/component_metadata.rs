@@ -1,4 +1,4 @@
-use crate::{editor_property, MetadataTraitKind};
+use crate::{MetadataTraitKind, editor_property};
 
 mod builder;
 mod model;

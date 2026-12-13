@@ -23,8 +23,20 @@ impl Mesh3dApi {
         )
     }
 
-    pub fn play_animation(&mut self, entity_name: &str, clip: &str, speed: f64, looped: bool) -> bool {
-        queue_mesh3d_animation(self.command_queue.as_ref(), entity_name, clip, speed as f32, looped)
+    pub fn play_animation(
+        &mut self,
+        entity_name: &str,
+        clip: &str,
+        speed: f64,
+        looped: bool,
+    ) -> bool {
+        queue_mesh3d_animation(
+            self.command_queue.as_ref(),
+            entity_name,
+            clip,
+            speed as f32,
+            looped,
+        )
     }
 
     pub fn play_animation_sampled(
@@ -36,7 +48,11 @@ impl Mesh3dApi {
         sample_fps: f64,
     ) -> bool {
         queue_mesh3d_sampled_animation(
-            self.command_queue.as_ref(), entity_name, clip, speed as f32, looped,
+            self.command_queue.as_ref(),
+            entity_name,
+            clip,
+            speed as f32,
+            looped,
             sample_fps as f32,
         )
     }

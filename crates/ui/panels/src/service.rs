@@ -1,4 +1,4 @@
-use amigo_overlay_api::{build_ui_layout_tree, UiOverlayDocument, UiOverlayNodeKind};
+use amigo_overlay_api::{UiOverlayDocument, UiOverlayNodeKind, build_ui_layout_tree};
 use amigo_panel_api::*;
 use amigo_runtime::{Runtime, RuntimePlugin, ServiceRegistry, SystemPhase, SystemRegistry};
 use amigo_runtime_control::RuntimeControlService;
@@ -8,7 +8,7 @@ use std::{
     collections::BTreeMap,
     path::{Path, PathBuf},
     process::{Child, Command, Stdio},
-    sync::{mpsc, Arc, Mutex},
+    sync::{Arc, Mutex, mpsc},
     time::{Duration, Instant},
 };
 
@@ -1317,35 +1317,39 @@ fn spawn_connection(
     let transport_error: Arc<Mutex<Option<String>>> = Arc::default();
     let writer_error = transport_error.clone();
     let reader_error = transport_error.clone();
-    std::thread::spawn(move || loop {
-        match rx.recv_timeout(Duration::from_millis(10)) {
-            Ok(message) => {
+    std::thread::spawn(move || {
+        loop {
+            match rx.recv_timeout(Duration::from_millis(10)) {
+                Ok(message) => {
+                    if let Err(e) = write_message(&mut input, &message) {
+                        *writer_error.lock().unwrap() = Some(e.to_string());
+                        break;
+                    }
+                }
+                Err(mpsc::RecvTimeoutError::Disconnected) => break,
+                Err(mpsc::RecvTimeoutError::Timeout) => {}
+            }
+            if let Some(message) = latest_writer.lock().unwrap().take() {
                 if let Err(e) = write_message(&mut input, &message) {
                     *writer_error.lock().unwrap() = Some(e.to_string());
                     break;
                 }
             }
-            Err(mpsc::RecvTimeoutError::Disconnected) => break,
-            Err(mpsc::RecvTimeoutError::Timeout) => {}
-        }
-        if let Some(message) = latest_writer.lock().unwrap().take() {
-            if let Err(e) = write_message(&mut input, &message) {
-                *writer_error.lock().unwrap() = Some(e.to_string());
-                break;
-            }
         }
     });
-    std::thread::spawn(move || loop {
-        match read_message(&mut output) {
-            Ok(message) => {
-                let close = matches!(message, ClientMessage::Close);
-                if tx.send(message).is_err() || close {
+    std::thread::spawn(move || {
+        loop {
+            match read_message(&mut output) {
+                Ok(message) => {
+                    let close = matches!(message, ClientMessage::Close);
+                    if tx.send(message).is_err() || close {
+                        break;
+                    }
+                }
+                Err(e) => {
+                    *reader_error.lock().unwrap() = Some(e.to_string());
                     break;
                 }
-            }
-            Err(e) => {
-                *reader_error.lock().unwrap() = Some(e.to_string());
-                break;
             }
         }
     });

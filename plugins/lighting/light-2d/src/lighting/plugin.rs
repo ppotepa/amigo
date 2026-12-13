@@ -35,7 +35,10 @@ impl RuntimePlugin for Lighting2dPlugin {
         amigo_scene::register_scene_component_plugin_spec::<
             crate::scene::GlobalLight2dSceneComponentSpec,
         >(registry)?;
-        amigo_scene::register_component_metadata_provider(registry, crate::LightMap2dSourceComponentMetadataProvider)?;
+        amigo_scene::register_component_metadata_provider(
+            registry,
+            crate::LightMap2dSourceComponentMetadataProvider,
+        )?;
         if let Some(render_extractors) =
             registry.resolve::<amigo_render_api::RuntimeRenderExtractorIdRegistry>()
         {

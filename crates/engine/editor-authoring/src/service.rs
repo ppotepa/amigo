@@ -10,8 +10,8 @@ use amigo_session::SceneSessionService;
 
 use crate::{
     AuthoringSceneGraph, AuthoringSourceScalarPatch, AuthoringSourceValuePatch,
-    load_authoring_scene_graph, patch_yaml_source_scalars,
-    patch_yaml_source_value, write_yaml_source_atomically,
+    load_authoring_scene_graph, patch_yaml_source_scalars, patch_yaml_source_value,
+    write_yaml_source_atomically,
 };
 
 #[derive(Debug, Default)]
@@ -132,10 +132,12 @@ impl AuthoringSceneGraphService {
             )));
         }
         let source = std::fs::read_to_string(&requested).map_err(|error| {
-            AmigoError::Message(format!("editor authoring: cannot read source patch: {error}"))
+            AmigoError::Message(format!(
+                "editor authoring: cannot read source patch: {error}"
+            ))
         })?;
         let output = patch_yaml_source_scalars(&source, patches)
-        .map_err(|error| AmigoError::Message(format!("editor authoring: {error}")))?;
+            .map_err(|error| AmigoError::Message(format!("editor authoring: {error}")))?;
         write_yaml_source_atomically(&requested, &output)
             .map_err(|error| AmigoError::Message(format!("editor authoring: {error}")))?;
         self.invalidate_scene(&source_mod, &scene_id);
@@ -169,7 +171,9 @@ impl AuthoringSceneGraphService {
             )));
         }
         let source = std::fs::read_to_string(&requested).map_err(|error| {
-            AmigoError::Message(format!("editor authoring: cannot read source patch: {error}"))
+            AmigoError::Message(format!(
+                "editor authoring: cannot read source patch: {error}"
+            ))
         })?;
         let output = patch_yaml_source_value(
             &source,

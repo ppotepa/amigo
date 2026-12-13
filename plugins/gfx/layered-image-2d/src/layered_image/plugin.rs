@@ -16,9 +16,7 @@ impl RuntimePlugin for LayeredImagePlugin {
     fn register(&self, registry: &mut ServiceRegistry) -> AmigoResult<()> {
         registry.register(LayeredImageSceneService::default())?;
         if !registry.has::<amigo_editor_api::EditorRuntimeApplyProviderRegistry>() {
-            registry.register(
-                amigo_editor_api::EditorRuntimeApplyProviderRegistry::default(),
-            )?;
+            registry.register(amigo_editor_api::EditorRuntimeApplyProviderRegistry::default())?;
         }
         if let Some(editor_apply) =
             registry.resolve::<amigo_editor_api::EditorRuntimeApplyProviderRegistry>()

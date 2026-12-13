@@ -158,7 +158,8 @@ impl NprGeometry {
     /// Vertices from the same source triangle are never merged, so the proxy
     /// retains a valid source-triangle/barycentric chart for construction marks.
     pub fn welded_nearby_vertices(&self, relative_tolerance: f32) -> Self {
-        if !relative_tolerance.is_finite() || relative_tolerance <= 0.0 || self.vertices.is_empty() {
+        if !relative_tolerance.is_finite() || relative_tolerance <= 0.0 || self.vertices.is_empty()
+        {
             return self.welded_coincident_vertices();
         }
         let (minimum, maximum) = self.vertices.iter().fold(
@@ -185,14 +186,18 @@ impl NprGeometry {
                         let neighbor = [cell[0] + x, cell[1] + y, cell[2] + z];
                         for &candidate in cells.get(&neighbor).into_iter().flatten() {
                             let candidate_index = candidate as usize;
-                            if vertices[candidate_index].position.distance(vertex.position) <= tolerance
+                            if vertices[candidate_index].position.distance(vertex.position)
+                                <= tolerance
                                 && !shares_source_face(
                                     &faces_by_vertex[original],
                                     &members[candidate_index],
                                     &faces_by_vertex,
                                 )
                             {
-                                selected = Some(selected.map_or(candidate, |current: u32| current.min(candidate)));
+                                selected = Some(
+                                    selected
+                                        .map_or(candidate, |current: u32| current.min(candidate)),
+                                );
                             }
                         }
                     }
@@ -275,11 +280,7 @@ impl NprGeometry {
 }
 
 fn canonical_position_bits(value: f32) -> u32 {
-    if value == 0.0 {
-        0
-    } else {
-        value.to_bits()
-    }
+    if value == 0.0 { 0 } else { value.to_bits() }
 }
 
 fn spatial_cell(position: Vec3, size: f32) -> [i64; 3] {

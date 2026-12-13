@@ -149,8 +149,8 @@ where
             if now >= deadline {
                 let outcome = self.handler.on_background_tick();
                 self.apply_control(event_loop, outcome);
-                self.next_redraw_at = Some(now + self.max_frame_interval
-                    .unwrap_or(Duration::from_millis(4)));
+                self.next_redraw_at =
+                    Some(now + self.max_frame_interval.unwrap_or(Duration::from_millis(4)));
             }
             event_loop.set_control_flow(ControlFlow::WaitUntil(self.next_redraw_at.unwrap()));
             return;

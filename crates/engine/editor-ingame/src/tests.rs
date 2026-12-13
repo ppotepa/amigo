@@ -139,9 +139,11 @@ fn source_scalar_draft_preserves_yaml_semantics_and_can_be_discarded() {
         yaml_pointer: "/seed".to_owned(),
         expected: serde_yaml::from_str("5134274").unwrap(),
     };
-    assert!(integer
-        .patch_for(&state::EditorPropertyValue::Number(2.0))
-        .is_none());
+    assert!(
+        integer
+            .patch_for(&state::EditorPropertyValue::Number(2.0))
+            .is_none()
+    );
 
     let state = IngameEditorState::new(true);
     state.stage_source_scalar_patch(patch);
@@ -376,7 +378,8 @@ opacity: 0.8
         children: Vec::new(),
     };
 
-    let panel = crate::properties::build_panel_with_overrides_for_runtime(&test_runtime(), &node, |_| None);
+    let panel =
+        crate::properties::build_panel_with_overrides_for_runtime(&test_runtime(), &node, |_| None);
 
     assert!(
         panel
@@ -1154,4 +1157,3 @@ fn only_supported_generic_editors_have_hit_targets() {
     assert!(!crate::overlay::property_has_editable_hit_target(&text));
     assert!(!crate::overlay::property_has_editable_hit_target(&asset));
 }
-

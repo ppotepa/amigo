@@ -524,7 +524,10 @@ impl NprPlaygroundService {
                     if s.locked_layers.contains(&layer) {
                         return Err(format!("layer is locked: {layer}"));
                     }
-                    let old = current.brush.as_ref().map(|instance| instance.brush.clone());
+                    let old = current
+                        .brush
+                        .as_ref()
+                        .map(|instance| instance.brush.clone());
                     next.brushes.add_version(brush.clone())?;
                     let reference = amigo_render_npr::BrushReference {
                         id: brush.id,
@@ -1787,11 +1790,9 @@ impl PlaygroundProvider for NprPlaygroundService {
             values: BTreeMap::from([
                 ("playback".into(), {
                     let runtime = self.state.snapshot();
-                    json!(
-                        runtime.playback.as_ref().cloned().unwrap_or_else(|| {
-                            crate::playback::ModelPlayback::for_settings(&runtime)
-                        })
-                    )
+                    json!(runtime.playback.as_ref().cloned().unwrap_or_else(|| {
+                        crate::playback::ModelPlayback::for_settings(&runtime)
+                    }))
                 }),
                 ("animation_clips".into(), {
                     let clips = snapshot

@@ -76,7 +76,10 @@ impl RuntimePlugin for MaterialPlugin {
     fn register(&self, registry: &mut ServiceRegistry) -> amigo_core::AmigoResult<()> {
         registry.register(MaterialSceneService::default())?;
         amigo_scene::register_scene_reset_handler(registry, MaterialSceneResetHandler)?;
-        amigo_scene::register_component_metadata_provider(registry, Material3dComponentMetadataProvider)?;
+        amigo_scene::register_component_metadata_provider(
+            registry,
+            Material3dComponentMetadataProvider,
+        )?;
         registry.register(MaterialDomainInfo {
             crate_name: "amigo-3d-material",
             capability: "materials_3d",

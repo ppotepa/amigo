@@ -308,43 +308,67 @@ pub fn style_preset(name: &str) -> Option<ComicInk> {
 
 #[cfg(test)]
 mod runtime_mesh_style_tests {
-    use super::{style_preset, NprPlaygroundState};
+    use super::{NprPlaygroundState, style_preset};
     use crate::documents::NprRuntimeObjectStyleDocument;
     use glam::Vec4;
 
     #[test]
     fn runtime_redraw_advances_on_stop_and_detects_deformation() {
         let state = NprPlaygroundState::default();
-        state.settings.lock().unwrap().runtime_objects.insert("hero".into(),
-            NprRuntimeObjectStyleDocument { temporal: Some(true), ..Default::default() });
+        state.settings.lock().unwrap().runtime_objects.insert(
+            "hero".into(),
+            NprRuntimeObjectStyleDocument {
+                temporal: Some(true),
+                ..Default::default()
+            },
+        );
         let mut mesh = amigo_render_api::MeshDrawCommand {
-            entity_id: 1, entity_name: "hero".into(),
+            entity_id: 1,
+            entity_name: "hero".into(),
             mesh: amigo_render_api::Mesh3d {
                 mesh_asset: amigo_assets::AssetKey::new("hero.glb"),
                 transform: Default::default(),
                 geometry: Some(std::sync::Arc::new(amigo_render_api::MeshGeometry3d {
-                    positions: vec![[0.0; 3]], indices: vec![], material_indices: vec![], material_colors: std::sync::Arc::new([]), topology_edges: vec![], triangle_edges: vec![],
+                    positions: vec![[0.0; 3]],
+                    indices: vec![],
+                    material_indices: vec![],
+                    material_colors: std::sync::Arc::new([]),
+                    topology_edges: vec![],
+                    triangle_edges: vec![],
                     reference_positions: vec![[0.0; 3]].into(),
                 })),
             },
         };
-        let epoch = |mesh: &amigo_render_api::MeshDrawCommand| state.runtime_mesh_styles(std::slice::from_ref(mesh))[0].artistic_frame;
+        let epoch = |mesh: &amigo_render_api::MeshDrawCommand| {
+            state.runtime_mesh_styles(std::slice::from_ref(mesh))[0].artistic_frame
+        };
         assert_eq!(epoch(&mesh), 0);
         state.tick(0.13);
         let stationary = epoch(&mesh);
-        assert!(stationary > 0, "time alone must redraw a stationary subject");
+        assert!(
+            stationary > 0,
+            "time alone must redraw a stationary subject"
+        );
         mesh.mesh.transform.translation.x = 0.1;
         state.tick(0.13);
         let moved = epoch(&mesh);
         assert!(moved > stationary);
         // Reallocation of identical geometry must not look like deformation.
-        mesh.mesh.geometry = mesh.mesh.geometry.as_ref().map(|g| std::sync::Arc::new((**g).clone()));
+        mesh.mesh.geometry = mesh
+            .mesh
+            .geometry
+            .as_ref()
+            .map(|g| std::sync::Arc::new((**g).clone()));
         assert_eq!(epoch(&mesh), moved);
         std::sync::Arc::make_mut(mesh.mesh.geometry.as_mut().unwrap()).positions[0][1] = 0.2;
         state.tick(0.13);
         let deformed = epoch(&mesh);
         assert!(deformed > moved);
-        assert_eq!(epoch(&mesh), deformed, "multiple extraction consumers share a drawing");
+        assert_eq!(
+            epoch(&mesh),
+            deformed,
+            "multiple extraction consumers share a drawing"
+        );
         state.runtime_mesh_styles(&[]);
         assert!(state.runtime_drawing_poses.lock().unwrap().is_empty());
     }
@@ -895,14 +919,21 @@ impl Settings {
             };
             validate_style(runtime_style.style.resolve(inherited))
                 .map_err(|error| format!("invalid runtime object `{entity}` style: {error}"))?;
-            if runtime_style.stroke_segments.is_some_and(|value| !(2..=8).contains(&value)) {
-                return Err(format!("runtime object `{entity}` has invalid stroke_segments"));
+            if runtime_style
+                .stroke_segments
+                .is_some_and(|value| !(2..=8).contains(&value))
+            {
+                return Err(format!(
+                    "runtime object `{entity}` has invalid stroke_segments"
+                ));
             }
             if runtime_style
                 .pressure_variation
                 .is_some_and(|value| !value.is_finite() || !(0.0..=1.0).contains(&value))
             {
-                return Err(format!("runtime object `{entity}` has invalid pressure_variation"));
+                return Err(format!(
+                    "runtime object `{entity}` has invalid pressure_variation"
+                ));
             }
         }
         Ok(())
@@ -1361,17 +1392,26 @@ impl NprPlaygroundState {
         &self,
         meshes: &[amigo_render_api::MeshDrawCommand],
     ) -> Vec<amigo_render_api::NprMeshStyle> {
-        let mut styles: Vec<_> = meshes.iter()
-            .map(|mesh| self.runtime_mesh_style_for(&mesh.entity_name)).collect();
+        let mut styles: Vec<_> = meshes
+            .iter()
+            .map(|mesh| self.runtime_mesh_style_for(&mesh.entity_name))
+            .collect();
         let mut poses = self.runtime_drawing_poses.lock().unwrap();
-        let active: std::collections::BTreeSet<_> = meshes.iter()
-            .zip(&styles).filter(|(_, style)| style.temporal)
-            .map(|(mesh, _)| mesh.entity_id).collect();
+        let active: std::collections::BTreeSet<_> = meshes
+            .iter()
+            .zip(&styles)
+            .filter(|(_, style)| style.temporal)
+            .map(|(mesh, _)| mesh.entity_id)
+            .collect();
         poses.retain(|id, _| active.contains(id));
         for (mesh, style) in meshes.iter().zip(&mut styles) {
-            if !style.temporal { continue; }
+            if !style.temporal {
+                continue;
+            }
             let candidate_epoch = style.artistic_frame;
-            let entry = poses.entry(mesh.entity_id).or_insert_with(|| (mesh.clone(), candidate_epoch));
+            let entry = poses
+                .entry(mesh.entity_id)
+                .or_insert_with(|| (mesh.clone(), candidate_epoch));
             // Every NPR subject receives a new realization at the authored
             // drawing cadence. Pose changes still update the cached source,
             // but they are no longer required to permit a new sketch frame.
@@ -1417,7 +1457,13 @@ impl NprPlaygroundState {
             0
         };
         let stroke_segments = if runtime_style.is_some() {
-            if style.wobble >= 1.3 { 6 } else if style.wobble >= 0.7 { 5 } else { 4 }
+            if style.wobble >= 1.3 {
+                6
+            } else if style.wobble >= 0.7 {
+                5
+            } else {
+                4
+            }
         } else {
             // Long architectural strokes still receive a small gesture curve;
             // the higher-quality character path is reserved for explicit

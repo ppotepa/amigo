@@ -178,9 +178,9 @@ mod stroke_history_tests {
             overstroke: 0.1,
             hardness: 0.5,
             pencil_grain: 0.4,
-                dryness: 0.1,
-                persistent: true,
-                stable_seed: 7,
+            dryness: 0.1,
+            persistent: true,
+            stable_seed: 7,
             seed: 9,
         }
     }

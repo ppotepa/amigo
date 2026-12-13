@@ -1,12 +1,12 @@
+use crate::scene::{
+    tilemap_2d_plugin_scene_command, TileMap2dSceneCommand as SceneTileMap2dSceneCommand,
+};
 use amigo_assets::AssetCatalog;
 use amigo_assets::AssetKey;
 use amigo_math::Vec2;
 use amigo_scene::{
     tilemap_marker_2d_plugin_scene_command, SceneCommand, SceneEntityId, SceneEvent,
     SceneEventQueue, SceneService, TileMapMarker2dSceneCommand,
-};
-use crate::scene::{
-    tilemap_2d_plugin_scene_command, TileMap2dSceneCommand as SceneTileMap2dSceneCommand,
 };
 
 use crate::{

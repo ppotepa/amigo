@@ -1,10 +1,10 @@
 use amigo_scene::{SceneEntityId, SceneService};
 
-use crate::{LayeredImage2dSceneCommand};
 use super::{
     LayeredImageDrawCommand, LayeredImageInstance, LayeredImageLayerOverride,
     LayeredImageSceneService,
 };
+use crate::LayeredImage2dSceneCommand;
 
 pub fn queue_layered_image_scene_command(
     scene_service: &SceneService,

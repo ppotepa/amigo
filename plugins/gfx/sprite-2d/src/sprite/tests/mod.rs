@@ -1,24 +1,22 @@
-use amigo_material_api::{
-    Material2dLightingSceneCommand, Material2dOpticalModeSceneCommand,
-    Material2dOpticalSceneCommand, Material2dSceneCommand,
-};
 use super::{
     infer_sprite_sheet_from_prepared_asset, queue_sprite_scene_command,
     resolve_sprite_sheet_for_command, Sprite, SpriteAnimationOverride, SpriteDrawCommand,
     SpriteSceneService, SpriteSheet,
 };
+use crate::scene::{Sprite2dSceneCommand, SpriteAnimation2dSceneOverride};
+use crate::sprite_plugin_scene_command;
 use amigo_assets::{
     prepare_asset_from_contents, AssetCatalog, AssetKey, AssetLoadPriority, AssetLoadRequest,
     AssetManifest, AssetSourceKind, LoadedAsset,
 };
 use amigo_camera_optics_plugin::scene::CameraOpticalResponse2dSceneCommand;
+use amigo_material_api::{
+    Material2dLightingSceneCommand, Material2dOpticalModeSceneCommand,
+    Material2dOpticalSceneCommand, Material2dSceneCommand,
+};
 use amigo_math::{Transform2, Transform3, Vec2, Vec3};
 use amigo_render_api::RenderContributionSet;
-use amigo_scene::{
-    SceneCommand, SceneEntityId, SceneEvent, SceneEventQueue, SceneService,
-};
-use crate::scene::{Sprite2dSceneCommand, SpriteAnimation2dSceneOverride};
-use crate::sprite_plugin_scene_command;
+use amigo_scene::{SceneCommand, SceneEntityId, SceneEvent, SceneEventQueue, SceneService};
 use std::path::PathBuf;
 
 #[test]

@@ -77,17 +77,19 @@ impl amigo_scene::RuntimeSceneCommandHandler for Mesh3dSceneCommandHandler {
             command: plugin_command,
         } = &command
         {
-            if let Some(animation) = plugin_command
-                .payload_as::<amigo_scene::MeshAnimation3dSceneCommand>()
+            if let Some(animation) =
+                plugin_command.payload_as::<amigo_scene::MeshAnimation3dSceneCommand>()
             {
                 let meshes = runtime.required::<MeshSceneService>()?;
-                meshes.play_animation_sampled(
-                    animation.entity_name.clone(),
-                    animation.clip.clone(),
-                    animation.speed,
-                    animation.looped,
-                    animation.sample_fps,
-                ).map_err(AmigoError::Message)?;
+                meshes
+                    .play_animation_sampled(
+                        animation.entity_name.clone(),
+                        animation.clip.clone(),
+                        animation.speed,
+                        animation.looped,
+                        animation.sample_fps,
+                    )
+                    .map_err(AmigoError::Message)?;
                 return Ok(());
             }
             if let Some(mesh_command) =

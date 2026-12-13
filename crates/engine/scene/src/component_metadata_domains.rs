@@ -14,10 +14,7 @@ impl ComponentMetadataProvider for EngineRender3dMetadataProvider {
     }
 
     fn register_component_metadata(&self, registry: &mut ComponentRegistry) {
-        registry.extend([
-            camera_3d_descriptor(),
-            light_3d_descriptor(),
-        ]);
+        registry.extend([camera_3d_descriptor(), light_3d_descriptor()]);
     }
 }
 
@@ -27,9 +24,7 @@ impl ComponentMetadataProvider for EngineRender2dMetadataProvider {
     }
 
     fn register_component_metadata(&self, registry: &mut ComponentRegistry) {
-        registry.extend([
-            tile_map_marker_2d_descriptor(),
-        ]);
+        registry.extend([tile_map_marker_2d_descriptor()]);
     }
 }
 
@@ -39,10 +34,7 @@ impl ComponentMetadataProvider for EngineGameplayMetadataProvider {
     }
 
     fn register_component_metadata(&self, registry: &mut ComponentRegistry) {
-        registry.extend([
-            lifetime_descriptor(),
-            entity_pool_descriptor(),
-        ]);
+        registry.extend([lifetime_descriptor(), entity_pool_descriptor()]);
     }
 }
 

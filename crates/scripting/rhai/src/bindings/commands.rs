@@ -569,9 +569,17 @@ pub fn queue_mesh3d_animation(
     speed: f32,
     looped: bool,
 ) -> bool {
-    queue_placeholder_command(command_queue, "3d.mesh", "play_animation", vec![
-        entity_name.to_owned(), clip.to_owned(), speed.to_string(), looped.to_string(),
-    ])
+    queue_placeholder_command(
+        command_queue,
+        "3d.mesh",
+        "play_animation",
+        vec![
+            entity_name.to_owned(),
+            clip.to_owned(),
+            speed.to_string(),
+            looped.to_string(),
+        ],
+    )
 }
 
 pub fn queue_mesh3d_sampled_animation(
@@ -582,10 +590,18 @@ pub fn queue_mesh3d_sampled_animation(
     looped: bool,
     sample_fps: f32,
 ) -> bool {
-    queue_placeholder_command(command_queue, "3d.mesh", "play_animation", vec![
-        entity_name.to_owned(), clip.to_owned(), speed.to_string(), looped.to_string(),
-        sample_fps.to_string(),
-    ])
+    queue_placeholder_command(
+        command_queue,
+        "3d.mesh",
+        "play_animation",
+        vec![
+            entity_name.to_owned(),
+            clip.to_owned(),
+            speed.to_string(),
+            looped.to_string(),
+            sample_fps.to_string(),
+        ],
+    )
 }
 
 pub fn queue_material3d_bind(

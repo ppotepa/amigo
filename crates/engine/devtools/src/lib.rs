@@ -18,6 +18,15 @@ mod script_command;
 mod snapshot;
 mod theme;
 
+pub(crate) use amigo_console_api::{
+    ConsoleArgKind, ConsoleArgSpec, ConsoleCommandDescriptor, ConsoleCommandForm,
+    ConsoleCommandRegistry, ConsoleCommandResult, ConsoleCommandSchema, ConsoleCompletionContext,
+    ConsoleCompletionEdit, ConsoleCompletionKind, ConsoleCompletionProviderRegistry,
+    ConsoleCompletionSnapshot, ConsoleCompletionSuggestion, ConsoleRhaiSymbol,
+    ConsoleRhaiValueKind, DevConsoleCommandContext, ParsedConsoleCommand,
+    RuntimeConsoleCommandHandler, RuntimeConsoleCommandRegistry, parse_console_command,
+    register_runtime_console_command_handler,
+};
 pub use builder::{
     DebugOverlayRenderExtractor, DebugOverlayRenderOutput, build_debug_overlay_document,
 };
@@ -26,15 +35,6 @@ pub use command_runtime::dispatch_console_command;
 pub use completion::{
     ConsoleCompletionState, accept_completion_tab, collect_console_rhai_symbols_from_source,
     compute_console_completion_from_descriptors,
-};
-pub(crate) use amigo_console_api::{
-    ConsoleArgKind, ConsoleArgSpec, ConsoleCommandDescriptor, ConsoleCommandForm,
-    ConsoleCommandRegistry, ConsoleCommandResult, ConsoleCommandSchema,
-    ConsoleCompletionContext, ConsoleCompletionEdit, ConsoleCompletionKind,
-    ConsoleCompletionProviderRegistry, ConsoleCompletionSnapshot,
-    ConsoleCompletionSuggestion, ConsoleRhaiSymbol, ConsoleRhaiValueKind,
-    DevConsoleCommandContext, ParsedConsoleCommand, RuntimeConsoleCommandHandler,
-    RuntimeConsoleCommandRegistry, parse_console_command, register_runtime_console_command_handler,
 };
 pub use console_input_controller::{DevConsoleInputController, DevConsoleInputOutcome};
 pub use debug_overlay_service::DebugOverlayService;

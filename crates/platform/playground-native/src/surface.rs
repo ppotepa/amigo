@@ -164,8 +164,8 @@ unsafe extern "system" fn window_proc(
                     event.ctrl = GetKeyState(VK_CONTROL.0 as i32) < 0;
                     event.shift = GetKeyState(VK_SHIFT.0 as i32) < 0;
                     event.alt = GetKeyState(VK_MENU.0 as i32) < 0;
-                    event.meta = GetKeyState(VK_LWIN.0 as i32) < 0
-                        || GetKeyState(VK_RWIN.0 as i32) < 0;
+                    event.meta =
+                        GetKeyState(VK_LWIN.0 as i32) < 0 || GetKeyState(VK_RWIN.0 as i32) < 0;
                     event.repeat = lparam.0 & (1 << 30) != 0;
                 }
                 WM_KILLFOCUS | WM_CAPTURECHANGED => event.kind = "cancel",

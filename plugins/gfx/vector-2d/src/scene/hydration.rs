@@ -1,5 +1,5 @@
-use amigo_camera::RenderContributions2dSceneCommand;
 use amigo_camera::camera_optical_response_from_document;
+use amigo_camera::RenderContributions2dSceneCommand;
 use amigo_material_api::{
     Material2dLightingSceneCommand, Material2dOpticalModeSceneCommand,
     Material2dOpticalSceneCommand, Material2dSceneCommand,

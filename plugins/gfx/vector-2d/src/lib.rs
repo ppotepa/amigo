@@ -8,5 +8,5 @@ pub mod scene;
 pub mod vector;
 
 pub use render::*;
-pub use vector::*;
 pub use scene::command::*;
+pub use vector::*;

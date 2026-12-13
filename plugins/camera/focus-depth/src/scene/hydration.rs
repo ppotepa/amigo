@@ -1,7 +1,8 @@
 use amigo_assets::AssetKey;
 use amigo_math::{Transform2, Vec2};
 use amigo_scene::{
-    DepthAuxMap2dChannelsDocument, LayeredImageViewportFit2dDocument, PluginComponentHydrationContext, PluginComponentHydrator, SceneDocumentError,
+    DepthAuxMap2dChannelsDocument, LayeredImageViewportFit2dDocument,
+    PluginComponentHydrationContext, PluginComponentHydrator, SceneDocumentError,
     SceneDocumentResult, SceneTransform2Document, SceneTransform3Document, SceneVec2Document,
 };
 

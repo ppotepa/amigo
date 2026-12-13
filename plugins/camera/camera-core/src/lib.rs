@@ -1,5 +1,5 @@
-mod component_metadata;
 pub mod api;
+mod component_metadata;
 pub mod diagnostics;
 pub mod manifest;
 pub mod participation;

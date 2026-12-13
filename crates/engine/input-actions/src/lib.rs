@@ -236,7 +236,10 @@ impl RuntimePlugin for InputActionPlugin {
 
     fn register(&self, registry: &mut ServiceRegistry) -> AmigoResult<()> {
         registry.register(InputActionService::default())?;
-        amigo_scene::register_component_metadata_provider(registry, crate::InputActionMapComponentMetadataProvider)?;
+        amigo_scene::register_component_metadata_provider(
+            registry,
+            crate::InputActionMapComponentMetadataProvider,
+        )?;
         let plugin_scene_handlers =
             registry.required::<amigo_scene::ScenePluginCommandHandlerRegistry>()?;
         plugin_scene_handlers.register(

@@ -1,7 +1,7 @@
 //! Transport-independent scene panel contracts. No UI backend or domain dependencies.
 use amigo_runtime_control::{ControlRange, ControlValue, ControlValueType};
 use amigo_scene::SceneUiNodeComponentDocument;
-use serde::{de::DeserializeOwned, Deserialize, Serialize};
+use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use std::{
     collections::{BTreeMap, BTreeSet},
     io::{self, Read, Write},

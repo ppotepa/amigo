@@ -1,8 +1,6 @@
 //! Authored NPR documents and deterministic inheritance, independent of UI hosts.
 pub mod migration;
-use amigo_render_npr::{
-    BrushLibrary, ComicInk, ComicInkOverrides, NprStyleLayer, NprStyleLayers,
-};
+use amigo_render_npr::{BrushLibrary, ComicInk, ComicInkOverrides, NprStyleLayer, NprStyleLayers};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
@@ -437,7 +435,9 @@ impl NprSceneProfileDocument {
             if let Some(preset) = runtime_style.preset.as_deref()
                 && crate::state::style_preset(preset).is_none()
             {
-                return Err(format!("runtime object `{entity}` uses unknown preset `{preset}`"));
+                return Err(format!(
+                    "runtime object `{entity}` uses unknown preset `{preset}`"
+                ));
             }
         }
         let empty = NprLookPatch::default();

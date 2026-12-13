@@ -8,5 +8,5 @@ pub mod scene;
 pub mod sprite;
 
 pub use render::*;
-pub use sprite::*;
 pub use scene::command::*;
+pub use sprite::*;

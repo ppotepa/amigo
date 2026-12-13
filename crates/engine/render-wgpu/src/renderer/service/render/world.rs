@@ -314,13 +314,26 @@ pub(super) fn execute_world_to_offscreen(
     for triangle in projected_triangles {
         if let Some(ink) = triangle.ink {
             for (edge, style, depths) in [
-                ([triangle.points[0], triangle.points[1]], ink.edges[0], [triangle.depths[0], triangle.depths[1]]),
-                ([triangle.points[1], triangle.points[2]], ink.edges[1], [triangle.depths[1], triangle.depths[2]]),
-                ([triangle.points[2], triangle.points[0]], ink.edges[2], [triangle.depths[2], triangle.depths[0]]),
+                (
+                    [triangle.points[0], triangle.points[1]],
+                    ink.edges[0],
+                    [triangle.depths[0], triangle.depths[1]],
+                ),
+                (
+                    [triangle.points[1], triangle.points[2]],
+                    ink.edges[1],
+                    [triangle.depths[1], triangle.depths[2]],
+                ),
+                (
+                    [triangle.points[2], triangle.points[0]],
+                    ink.edges[2],
+                    [triangle.depths[2], triangle.depths[0]],
+                ),
             ] {
                 if let Some(mut style) = style {
                     style.depths = depths;
-                    let ink_vertices = world_depth_vertices(&mut color_batches, style.pencil_grain > 0.0, false);
+                    let ink_vertices =
+                        world_depth_vertices(&mut color_batches, style.pencil_grain > 0.0, false);
                     push_npr_ink_edge(ink_vertices, &viewport, edge, style);
                 }
             }
@@ -453,9 +466,22 @@ pub(super) fn execute_world_to_offscreen(
     )
 }
 
-fn world_depth_vertices(batches: &mut Vec<ColorBatch>, pencil: bool, depth_write: bool) -> &mut Vec<ColorVertex> {
-    if batches.last().is_none_or(|b| !b.world_depth || b.pencil != pencil || b.depth_write != depth_write) {
-        batches.push(ColorBatch { world_depth: true, depth_write, pencil, blend_mode: ParticleBlendMode2d::Alpha, vertices: Vec::new() });
+fn world_depth_vertices(
+    batches: &mut Vec<ColorBatch>,
+    pencil: bool,
+    depth_write: bool,
+) -> &mut Vec<ColorVertex> {
+    if batches
+        .last()
+        .is_none_or(|b| !b.world_depth || b.pencil != pencil || b.depth_write != depth_write)
+    {
+        batches.push(ColorBatch {
+            world_depth: true,
+            depth_write,
+            pencil,
+            blend_mode: ParticleBlendMode2d::Alpha,
+            vertices: Vec::new(),
+        });
     }
     &mut batches.last_mut().unwrap().vertices
 }
@@ -501,14 +527,18 @@ impl WgpuSceneRenderer {
 
         // Preserve painter ordering across materials without allocating one GPU
         // resource for every fill/stroke transition in a triangulated model.
-        let color_vertices: Vec<_> = color_batches.iter()
-            .flat_map(|batch| batch.vertices.iter().copied()).collect();
+        let color_vertices: Vec<_> = color_batches
+            .iter()
+            .flat_map(|batch| batch.vertices.iter().copied())
+            .collect();
         let color_vertex_buffer = (!color_vertices.is_empty()).then(|| {
-            target.device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
-                label: Some("amigo-offscreen-color-vertices"),
-                contents: vertices_as_bytes(&color_vertices),
-                usage: wgpu::BufferUsages::VERTEX,
-            })
+            target
+                .device
+                .create_buffer_init(&wgpu::util::BufferInitDescriptor {
+                    label: Some("amigo-offscreen-color-vertices"),
+                    contents: vertices_as_bytes(&color_vertices),
+                    usage: wgpu::BufferUsages::VERTEX,
+                })
         });
         let texture_vertex_buffers = texture_batches
             .iter()
@@ -535,10 +565,24 @@ impl WgpuSceneRenderer {
             })
             .collect::<Vec<_>>();
 
-        let first_world = color_batches.iter().position(|b| b.world_depth).unwrap_or(color_batches.len());
-        let after_world = color_batches.iter().rposition(|b| b.world_depth).map_or(first_world, |i| i + 1);
-        debug_assert!(color_batches[first_world..after_world].iter().all(|b| b.world_depth));
-        let phases = [0..first_world, first_world..after_world, after_world..color_batches.len()];
+        let first_world = color_batches
+            .iter()
+            .position(|b| b.world_depth)
+            .unwrap_or(color_batches.len());
+        let after_world = color_batches
+            .iter()
+            .rposition(|b| b.world_depth)
+            .map_or(first_world, |i| i + 1);
+        debug_assert!(
+            color_batches[first_world..after_world]
+                .iter()
+                .all(|b| b.world_depth)
+        );
+        let phases = [
+            0..first_world,
+            first_world..after_world,
+            after_world..color_batches.len(),
+        ];
         let mut first_vertex = 0;
         for (phase, range) in phases.into_iter().enumerate() {
             if phase == 1 && range.is_empty() {
@@ -555,14 +599,23 @@ impl WgpuSceneRenderer {
                     resolve_target: None,
                     depth_slice: None,
                     ops: wgpu::Operations {
-                        load: if phase == 0 { load_op } else { wgpu::LoadOp::Load },
+                        load: if phase == 0 {
+                            load_op
+                        } else {
+                            wgpu::LoadOp::Load
+                        },
                         store: wgpu::StoreOp::Store,
                     },
                 })],
-                depth_stencil_attachment: (phase == 1).then(|| wgpu::RenderPassDepthStencilAttachment {
-                    view: &target.depth_view,
-                    depth_ops: Some(wgpu::Operations { load: wgpu::LoadOp::Clear(0.0), store: wgpu::StoreOp::Store }),
-                    stencil_ops: None,
+                depth_stencil_attachment: (phase == 1).then(|| {
+                    wgpu::RenderPassDepthStencilAttachment {
+                        view: &target.depth_view,
+                        depth_ops: Some(wgpu::Operations {
+                            load: wgpu::LoadOp::Clear(0.0),
+                            store: wgpu::StoreOp::Store,
+                        }),
+                        stencil_ops: None,
+                    }
                 }),
                 occlusion_query_set: None,
                 timestamp_writes: None,
@@ -613,46 +666,85 @@ mod tests {
     #[test]
     fn world_depth_resolves_crossings_preserves_graphite_overlap_and_ui() {
         use super::*;
-        let mut target = crate::WgpuRenderBackend::default().initialize_offscreen(64, 64).unwrap();
+        let mut target = crate::WgpuRenderBackend::default()
+            .initialize_offscreen(64, 64)
+            .unwrap();
         let renderer = WgpuSceneRenderer::new_for_offscreen(&target);
         let quad = |color: ColorRgba, left_depth: f32, right_depth: f32| {
-            [(-1.0, -1.0), (1.0, -1.0), (1.0, 1.0),
-             (-1.0, -1.0), (1.0, 1.0), (-1.0, 1.0)].map(|(x, y)| {
+            [
+                (-1.0, -1.0),
+                (1.0, -1.0),
+                (1.0, 1.0),
+                (-1.0, -1.0),
+                (1.0, 1.0),
+                (-1.0, 1.0),
+            ]
+            .map(|(x, y)| {
                 let mut vertex = ColorVertex::new(Vec2::new(x, y), color);
                 vertex.depth = if x < 0.0 { left_depth } else { right_depth };
                 vertex
             })
         };
         let render = |target: &mut WgpuOffscreenTarget, batches: &[ColorBatch]| {
-            renderer.render_offscreen_batches(target, wgpu::LoadOp::Clear(wgpu::Color::BLACK),
-                &[], batches, &[]).unwrap();
+            renderer
+                .render_offscreen_batches(
+                    target,
+                    wgpu::LoadOp::Clear(wgpu::Color::BLACK),
+                    &[],
+                    batches,
+                    &[],
+                )
+                .unwrap();
             target.read_rgba8_blocking().unwrap()
         };
         let pixel = |image: &[u8], x: usize| -> [u8; 3] {
-            image[(32 * 64 + x) * 4..(32 * 64 + x) * 4 + 3].try_into().unwrap()
+            image[(32 * 64 + x) * 4..(32 * 64 + x) * 4 + 3]
+                .try_into()
+                .unwrap()
         };
         let mut batches = Vec::new();
         let surfaces = world_depth_vertices(&mut batches, false, true);
         surfaces.extend(quad(ColorRgba::new(1.0, 0.0, 0.0, 1.0), 0.1, 0.9));
         surfaces.extend(quad(ColorRgba::new(0.0, 1.0, 0.0, 1.0), 0.5, 0.5));
         let pixels = render(&mut target, &batches);
-        assert_eq!(pixel(&pixels, 16), [0, 255, 0], "left crossing must show green");
-        assert_eq!(pixel(&pixels, 48), [255, 0, 0], "right crossing must show red despite draw order");
+        assert_eq!(
+            pixel(&pixels, 16),
+            [0, 255, 0],
+            "left crossing must show green"
+        );
+        assert_eq!(
+            pixel(&pixels, 48),
+            [255, 0, 0],
+            "right crossing must show red despite draw order"
+        );
 
         batches.clear();
-        world_depth_vertices(&mut batches, false, true)
-            .extend(quad(ColorRgba::new(0.0, 0.0, 0.0, 1.0), 0.2, 0.2));
+        world_depth_vertices(&mut batches, false, true).extend(quad(
+            ColorRgba::new(0.0, 0.0, 0.0, 1.0),
+            0.2,
+            0.2,
+        ));
         let strokes = world_depth_vertices(&mut batches, false, false);
         strokes.extend(quad(ColorRgba::new(1.0, 0.0, 0.0, 0.5), 0.8, 0.8));
         strokes.extend(quad(ColorRgba::new(0.0, 1.0, 0.0, 0.5), 0.7, 0.7));
         let pixels = render(&mut target, &batches);
         let [red, green, _] = pixel(&pixels, 32);
-        assert!(red > 100 && green > red, "strokes must blend without writing depth: {red}, {green}");
+        assert!(
+            red > 100 && green > red,
+            "strokes must blend without writing depth: {red}, {green}"
+        );
 
-        color_batch_vertices(&mut batches, ParticleBlendMode2d::Alpha)
-            .extend(quad(ColorRgba::new(0.0, 0.0, 1.0, 1.0), 0.0, 0.0));
+        color_batch_vertices(&mut batches, ParticleBlendMode2d::Alpha).extend(quad(
+            ColorRgba::new(0.0, 0.0, 1.0, 1.0),
+            0.0,
+            0.0,
+        ));
         let pixels = render(&mut target, &batches);
-        assert_eq!(pixel(&pixels, 32), [0, 0, 255], "UI must render without world depth");
+        assert_eq!(
+            pixel(&pixels, 32),
+            [0, 0, 255],
+            "UI must render without world depth"
+        );
         // Loading and pure UI frames also work after a frame using world depth.
         let pixels = render(&mut target, &batches[batches.len() - 1..]);
         assert_eq!(pixel(&pixels, 32), [0, 0, 255]);

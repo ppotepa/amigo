@@ -36,9 +36,7 @@ impl RuntimePlugin for Particle2dPlugin {
             crate::render::register_particle_2d_render_extractor_id(render_extractors.as_ref());
         }
         if !registry.has::<amigo_editor_api::EditorRuntimeApplyProviderRegistry>() {
-            registry.register(
-                amigo_editor_api::EditorRuntimeApplyProviderRegistry::default(),
-            )?;
+            registry.register(amigo_editor_api::EditorRuntimeApplyProviderRegistry::default())?;
         }
         if let Some(editor_apply) =
             registry.resolve::<amigo_editor_api::EditorRuntimeApplyProviderRegistry>()

@@ -1,7 +1,7 @@
 pub(super) use crate::{
-    ConsoleCommandDescriptor, ConsoleCommandSchema, ConsoleCompletionContext, ConsoleCompletionEdit,
-    ConsoleCompletionKind, ConsoleCompletionSnapshot, ConsoleCompletionSuggestion,
-    ConsoleRhaiSymbol, ConsoleRhaiValueKind,
+    ConsoleCommandDescriptor, ConsoleCommandSchema, ConsoleCompletionContext,
+    ConsoleCompletionEdit, ConsoleCompletionKind, ConsoleCompletionSnapshot,
+    ConsoleCompletionSuggestion, ConsoleRhaiSymbol, ConsoleRhaiValueKind,
 };
 
 mod commands;

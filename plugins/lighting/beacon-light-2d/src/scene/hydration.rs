@@ -1,9 +1,9 @@
+use amigo_2d_spatial::{resolve_depth_source, DepthSource2d};
 use amigo_2d_spatial::{
     LayeredImageViewportFit2dSceneCommand, RenderDepth2dSceneCommand, RenderDepthMode2dSceneCommand,
 };
-use amigo_camera::RenderContributions2dSceneCommand;
-use amigo_2d_spatial::{resolve_depth_source, DepthSource2d};
 use amigo_camera::camera_optical_response_from_document;
+use amigo_camera::RenderContributions2dSceneCommand;
 use amigo_math::{ColorRgba, Transform2, Vec2};
 use amigo_scene::{
     LayeredImageViewportFit2dDocument, PluginComponentHydrationContext, PluginComponentHydrator,
@@ -11,7 +11,7 @@ use amigo_scene::{
     SceneTransform2Document, SceneTransform3Document, SceneVec2Document,
 };
 
-use super::command::{BeaconLight2dSceneCommand};
+use super::command::BeaconLight2dSceneCommand;
 use super::BeaconLight2dDocument;
 
 #[derive(Default)]

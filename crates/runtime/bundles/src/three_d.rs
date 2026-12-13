@@ -6,9 +6,7 @@ use amigo_3d_physics::Physics3dPlugin;
 use amigo_3d_text::Text3dPlugin;
 use amigo_assets::PreparedAssetKind;
 use amigo_core::AmigoResult;
-use amigo_runtime::{
-    PluginBundle, RuntimeBuilder, RuntimePlugin, ServiceRegistry, SystemPhase,
-};
+use amigo_runtime::{PluginBundle, RuntimeBuilder, RuntimePlugin, ServiceRegistry, SystemPhase};
 use amigo_session::RuntimeSession;
 
 use crate::{LoadedAssetDomainPreparer, LoadedAssetDomainPreparerRegistry};
@@ -91,16 +89,18 @@ impl RuntimePlugin for ThreeDMeshAssetPreparerPlugin {
         let preparers = registry.required::<LoadedAssetDomainPreparerRegistry>()?;
         let meshes = registry.required::<MeshSceneService>()?;
         preparers.register(Arc::new(MeshLoadedAssetPreparer { meshes }));
-        registry.required::<amigo_runtime::SystemRegistry>()?.register_fn(
-            SystemPhase::RenderExtract,
-            "amigo-3d-poll-asset-preparers",
-            |runtime| {
-                let catalog = runtime.required::<amigo_assets::AssetCatalog>()?;
-                let preparers = runtime.required::<LoadedAssetDomainPreparerRegistry>()?;
-                preparers.poll_all(catalog.as_ref());
-                Ok(())
-            },
-        );
+        registry
+            .required::<amigo_runtime::SystemRegistry>()?
+            .register_fn(
+                SystemPhase::RenderExtract,
+                "amigo-3d-poll-asset-preparers",
+                |runtime| {
+                    let catalog = runtime.required::<amigo_assets::AssetCatalog>()?;
+                    let preparers = runtime.required::<LoadedAssetDomainPreparerRegistry>()?;
+                    preparers.poll_all(catalog.as_ref());
+                    Ok(())
+                },
+            );
         Ok(())
     }
 }

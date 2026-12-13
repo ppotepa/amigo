@@ -199,19 +199,23 @@ impl MeshSceneService {
             .iter()
             .any(|command| command.entity_name == entity_name)
         {
-            return Err(format!("mesh animation entity `{entity_name}` does not exist"));
+            return Err(format!(
+                "mesh animation entity `{entity_name}` does not exist"
+            ));
         }
         let mut states = self
             .animation_states
             .lock()
             .expect("mesh animation mutex should not be poisoned");
-        let state = states.entry(entity_name).or_insert_with(|| MeshAnimationState {
-            clip: clip.clone(),
-            time_seconds: 0.0,
-            speed,
-            looped,
-            sample_fps,
-        });
+        let state = states
+            .entry(entity_name)
+            .or_insert_with(|| MeshAnimationState {
+                clip: clip.clone(),
+                time_seconds: 0.0,
+                speed,
+                looped,
+                sample_fps,
+            });
         if state.clip != clip {
             state.clip = clip;
             state.time_seconds = 0.0;
@@ -249,7 +253,11 @@ impl MeshSceneService {
             let Some(asset) = assets.get(&command.mesh.mesh_asset) else {
                 continue;
             };
-            let Some(clip) = asset.animations().iter().find(|clip| clip.name == state.clip) else {
+            let Some(clip) = asset
+                .animations()
+                .iter()
+                .find(|clip| clip.name == state.clip)
+            else {
                 continue;
             };
             state.time_seconds += delta_seconds * state.speed;
@@ -346,7 +354,10 @@ impl RuntimePlugin for MeshPlugin {
     fn register(&self, registry: &mut ServiceRegistry) -> amigo_core::AmigoResult<()> {
         registry.register(MeshSceneService::default())?;
         amigo_scene::register_scene_reset_handler(registry, MeshSceneResetHandler)?;
-        amigo_scene::register_component_metadata_provider(registry, Mesh3dComponentMetadataProvider)?;
+        amigo_scene::register_component_metadata_provider(
+            registry,
+            Mesh3dComponentMetadataProvider,
+        )?;
         registry.register(MeshDomainInfo {
             crate_name: "amigo-3d-mesh",
             capability: "rendering_3d",
@@ -368,15 +379,19 @@ impl RuntimePlugin for MeshPlugin {
             amigo_scene::MESH_ANIMATION_3D_PLUGIN_SCENE_COMMAND_TYPE,
             std::sync::Arc::new(crate::scene_command::Mesh3dSceneCommandHandler),
         );
-        registry.required::<amigo_runtime::SystemRegistry>()?.register_fn(
-            amigo_runtime::SystemPhase::Update,
-            "mesh_animations",
-            |runtime| {
-                let dt = amigo_session::simulation_delta_seconds(runtime);
-                runtime.required::<MeshSceneService>()?.advance_animations(dt);
-                Ok(())
-            },
-        );
+        registry
+            .required::<amigo_runtime::SystemRegistry>()?
+            .register_fn(
+                amigo_runtime::SystemPhase::Update,
+                "mesh_animations",
+                |runtime| {
+                    let dt = amigo_session::simulation_delta_seconds(runtime);
+                    runtime
+                        .required::<MeshSceneService>()?
+                        .advance_animations(dt);
+                    Ok(())
+                },
+            );
         let script_handlers =
             registry.required::<amigo_scripting_api::RuntimeScriptCommandHandlerRegistry>()?;
         amigo_scripting_api::register_runtime_script_command_handler(
@@ -504,7 +519,13 @@ mod tests {
             indices: vec![0, 1, 2, 0, 2, 3],
             material_indices: vec![0, 1],
             material_colors: vec![[1.0; 4], [0.5, 0.5, 0.5, 1.0]].into(),
-            reference_positions: vec![[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [1.0, 1.0, 0.0], [0.0, 1.0, 0.0]].into(),
+            reference_positions: vec![
+                [0.0, 0.0, 0.0],
+                [1.0, 0.0, 0.0],
+                [1.0, 1.0, 0.0],
+                [0.0, 1.0, 0.0],
+            ]
+            .into(),
             topology_edges: Vec::new(),
             triangle_edges: Vec::new(),
         };

@@ -77,7 +77,9 @@ pub enum PlaygroundEvent {
 pub trait PlaygroundProvider: Send + Sync {
     fn descriptor(&self) -> PlaygroundDescriptor;
     fn snapshot(&self) -> PlaygroundSnapshot;
-    fn revision(&self) -> u64 { self.snapshot().revision }
+    fn revision(&self) -> u64 {
+        self.snapshot().revision
+    }
     fn cancel_interaction(&self) {}
     fn open_scene(
         &self,

@@ -12,8 +12,8 @@ use amigo_scene::{
 };
 use amigo_session::{
     RuntimeLoadingService, RuntimeSession, SceneLoadRequest, SceneSessionLoadedDocument,
-    SceneSessionService, loading_presentation_from_mod_toml,
-    loading_presentation_from_scene_yaml, resolve_loading_presentation,
+    SceneSessionService, loading_presentation_from_mod_toml, loading_presentation_from_scene_yaml,
+    resolve_loading_presentation,
 };
 
 /// Registry and dispatch plumbing for scene command handlers.
@@ -82,11 +82,7 @@ pub(super) fn load_scene_document_for_mod(
             )))
         };
     }
-    apply_loading_presentation_from_documents(
-        runtime,
-        &discovered_mod.root_path,
-        &document_path,
-    )?;
+    apply_loading_presentation_from_documents(runtime, &discovered_mod.root_path, &document_path)?;
     let relative_document_path =
         crate::app_helpers::relative_path_within_root(&discovered_mod.root_path, &document_path)?;
     let component_schemas = runtime.resolve::<amigo_scene::ComponentSchemaRegistry>();
@@ -164,10 +160,12 @@ fn apply_loading_presentation_from_documents(
 ) -> AmigoResult<()> {
     let manifest_source = std::fs::read_to_string(mod_root_path.join("mod.toml"))?;
     let scene_source = std::fs::read_to_string(scene_document_path)?;
-    let mod_patch = loading_presentation_from_mod_toml(&manifest_source)
-        .map_err(|error| AmigoError::Message(format!("invalid mod loading configuration: {error}")))?;
-    let scene_patch = loading_presentation_from_scene_yaml(&scene_source)
-        .map_err(|error| AmigoError::Message(format!("invalid scene loading configuration: {error}")))?;
+    let mod_patch = loading_presentation_from_mod_toml(&manifest_source).map_err(|error| {
+        AmigoError::Message(format!("invalid mod loading configuration: {error}"))
+    })?;
+    let scene_patch = loading_presentation_from_scene_yaml(&scene_source).map_err(|error| {
+        AmigoError::Message(format!("invalid scene loading configuration: {error}"))
+    })?;
     runtime
         .required::<RuntimeLoadingService>()?
         .set_presentation(resolve_loading_presentation(mod_patch, scene_patch));

@@ -27,8 +27,8 @@ use crate::properties::{
     display_text, is_slider,
 };
 use crate::state::{
-    EditorHitAction, EditorHitTarget, EditorOpenMode, EditorRect, EditorTreeMode,
-    EditorSourceScalar, IngameEditorSnapshot, IngameEditorState,
+    EditorHitAction, EditorHitTarget, EditorOpenMode, EditorRect, EditorSourceScalar,
+    EditorTreeMode, IngameEditorSnapshot, IngameEditorState,
 };
 use crate::theme::{
     editor_icon_font, format_primary_tags, format_property_tags, icon_ascii, icon_glyph,
@@ -1152,8 +1152,7 @@ fn has_npr_settings_component(node: &AuthoringNode) -> bool {
     matches!(
         node.semantic.component_type.as_deref(),
         Some("amigo.gfx.npr-playground.NprSettings" | "NprSettings")
-    )
-        || node.children.iter().any(has_npr_settings_component)
+    ) || node.children.iter().any(has_npr_settings_component)
 }
 
 fn center_viewport_panel(layout: EditorLayout, snapshot: &IngameEditorSnapshot) -> UiOverlayNode {

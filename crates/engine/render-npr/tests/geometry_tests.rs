@@ -63,10 +63,14 @@ fn nearby_welding_removes_export_jitter_without_collapsing_source_triangles() {
 
     assert_eq!(welded.vertices.len(), 4);
     assert_eq!(welded.triangles.len(), split.triangles.len());
-    assert!(welded
-        .triangles
-        .iter()
-        .all(|triangle| triangle[0] != triangle[1] && triangle[1] != triangle[2] && triangle[0] != triangle[2]));
+    assert!(
+        welded
+            .triangles
+            .iter()
+            .all(|triangle| triangle[0] != triangle[1]
+                && triangle[1] != triangle[2]
+                && triangle[0] != triangle[2])
+    );
 }
 
 #[test]

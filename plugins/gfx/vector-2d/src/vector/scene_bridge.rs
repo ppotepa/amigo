@@ -1,4 +1,3 @@
-use amigo_material_api::{Material2dOpticalModeSceneCommand, Material2dSceneCommand};
 use super::model::{
     VectorShape2d, VectorShape2dDrawCommand, VectorShapeKind2d, VectorStyle2d, VectorViewportFit2d,
 };
@@ -7,6 +6,7 @@ use amigo_camera_optics_plugin::api::CameraOpticalResponse2d;
 use amigo_material_2d_plugin::{
     Material2d, Material2dLighting, Material2dOptical, Material2dOpticalMode,
 };
+use amigo_material_api::{Material2dOpticalModeSceneCommand, Material2dSceneCommand};
 use amigo_render_api::{render_contribution_roles as roles, RenderContributionSet};
 use amigo_scene::SceneService;
 

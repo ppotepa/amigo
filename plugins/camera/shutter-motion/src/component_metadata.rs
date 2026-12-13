@@ -1,7 +1,7 @@
 use amigo_scene::{
-    BoundsPolicy, ComponentDomain, ComponentMetadataProvider, ComponentRegistry,
-    ComponentTypeDescriptor, EditorControlKind, EditorPropertyEditorKind, EditorPropertyValueKind,
-    MetadataTraitKind, TransformPolicy, editor_property, entity_component_descriptor,
+    editor_property, entity_component_descriptor, BoundsPolicy, ComponentDomain,
+    ComponentMetadataProvider, ComponentRegistry, ComponentTypeDescriptor, EditorControlKind,
+    EditorPropertyEditorKind, EditorPropertyValueKind, MetadataTraitKind, TransformPolicy,
 };
 
 pub fn velocity_2d_descriptor() -> ComponentTypeDescriptor {
@@ -321,8 +321,8 @@ mod tests {
     use super::*;
     use amigo_runtime::ServiceRegistry;
     use amigo_scene::{
-        ComponentMetadataProviderRegistry, component_registry_with_providers,
-        default_component_registry, register_component_metadata_provider,
+        component_registry_with_providers, default_component_registry,
+        register_component_metadata_provider, ComponentMetadataProviderRegistry,
     };
 
     #[test]
@@ -353,46 +353,30 @@ mod tests {
 
         let component_registry = component_registry_with_providers(Some(providers.as_ref()));
         assert!(component_registry.descriptor("Velocity2D").is_some());
-        assert!(
-            default_component_registry()
-                .descriptor("Velocity2D")
-                .is_none()
-        );
-        assert!(
-            component_registry
-                .descriptor("MotionController2D")
-                .is_some()
-        );
-        assert!(
-            default_component_registry()
-                .descriptor("MotionController2D")
-                .is_none()
-        );
-        assert!(
-            component_registry
-                .descriptor("ProjectileEmitter2D")
-                .is_some()
-        );
-        assert!(
-            default_component_registry()
-                .descriptor("ProjectileEmitter2D")
-                .is_none()
-        );
-        assert!(
-            component_registry
-                .descriptor("FreeflightMotion2D")
-                .is_some()
-        );
-        assert!(
-            default_component_registry()
-                .descriptor("FreeflightMotion2D")
-                .is_none()
-        );
+        assert!(default_component_registry()
+            .descriptor("Velocity2D")
+            .is_none());
+        assert!(component_registry
+            .descriptor("MotionController2D")
+            .is_some());
+        assert!(default_component_registry()
+            .descriptor("MotionController2D")
+            .is_none());
+        assert!(component_registry
+            .descriptor("ProjectileEmitter2D")
+            .is_some());
+        assert!(default_component_registry()
+            .descriptor("ProjectileEmitter2D")
+            .is_none());
+        assert!(component_registry
+            .descriptor("FreeflightMotion2D")
+            .is_some());
+        assert!(default_component_registry()
+            .descriptor("FreeflightMotion2D")
+            .is_none());
         assert!(component_registry.descriptor("Bounds2D").is_some());
-        assert!(
-            default_component_registry()
-                .descriptor("Bounds2D")
-                .is_none()
-        );
+        assert!(default_component_registry()
+            .descriptor("Bounds2D")
+            .is_none());
     }
 }

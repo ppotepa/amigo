@@ -1,7 +1,7 @@
 use crate::{
     BoundsPolicy, ComponentAssetRefDescriptor, ComponentDomain, ComponentTypeDescriptor,
-    EditorControlKind, EditorPatchOpKind, EditorPropertyDescriptor, MetadataTraitKind,
-    TransformPolicy, ENTITY_OWNER_SCOPES,
+    ENTITY_OWNER_SCOPES, EditorControlKind, EditorPatchOpKind, EditorPropertyDescriptor,
+    MetadataTraitKind, TransformPolicy,
 };
 
 #[macro_export]

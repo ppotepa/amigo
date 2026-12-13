@@ -1,10 +1,10 @@
 pub mod api;
 pub mod asset_browser;
 pub mod authoring;
-pub mod playback;
 pub mod diagnostics;
 pub mod documents;
 mod editor_provider;
+pub mod playback;
 pub mod playground;
 pub mod plugin;
 pub mod render;

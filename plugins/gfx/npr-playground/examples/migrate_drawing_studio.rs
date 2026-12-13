@@ -5,7 +5,10 @@ use std::path::PathBuf;
 
 fn main() -> Result<(), String> {
     let mut args = std::env::args().skip(1).collect::<Vec<_>>();
-    if args.first().is_some_and(|arg| arg == "--help" || arg == "-h") {
+    if args
+        .first()
+        .is_some_and(|arg| arg == "--help" || arg == "-h")
+    {
         println!("usage: migrate_drawing_studio [--apply] <source-model> <profile.yml> ...");
         return Ok(());
     }
@@ -31,7 +34,11 @@ fn main() -> Result<(), String> {
             } else {
                 format!("removes {}", migration.removed_models.join(", "))
             };
-            println!("{}: keeps {} ({removed})", path.display(), migration.source_model);
+            println!(
+                "{}: keeps {} ({removed})",
+                path.display(),
+                migration.source_model
+            );
             let backup = PathBuf::from(format!("{}.before-drawing-studio", path.display()));
             if apply && backup.exists() {
                 return Err(format!("backup already exists: {}", backup.display()));

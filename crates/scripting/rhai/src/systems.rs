@@ -5,8 +5,8 @@ use amigo_runtime::Runtime;
 use amigo_scripting_api::{
     ScriptComponentService, ScriptExecutionRole, ScriptLifecycleState, ScriptRuntimeService,
 };
-use amigo_state::SceneTimerService;
 use amigo_session::{RuntimeLoadingService, RuntimeLoadingState};
+use amigo_state::SceneTimerService;
 
 use crate::bindings::ScriptTimeState;
 

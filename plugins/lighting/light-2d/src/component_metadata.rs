@@ -1,7 +1,7 @@
 use amigo_scene::{
-    BoundsPolicy, ComponentDomain, ComponentMetadataProvider, ComponentRegistry,
-    ComponentTypeDescriptor, EditorControlKind, EditorPropertyEditorKind, EditorPropertyValueKind,
-    MetadataTraitKind, TransformPolicy, editor_property, entity_component_descriptor,
+    editor_property, entity_component_descriptor, BoundsPolicy, ComponentDomain,
+    ComponentMetadataProvider, ComponentRegistry, ComponentTypeDescriptor, EditorControlKind,
+    EditorPropertyEditorKind, EditorPropertyValueKind, MetadataTraitKind, TransformPolicy,
 };
 
 pub fn lightmap_2d_source_descriptor() -> ComponentTypeDescriptor {
@@ -54,8 +54,8 @@ mod tests {
     use super::*;
     use amigo_runtime::ServiceRegistry;
     use amigo_scene::{
-        ComponentMetadataProviderRegistry, component_registry_with_providers,
-        default_component_registry, register_component_metadata_provider,
+        component_registry_with_providers, default_component_registry,
+        register_component_metadata_provider, ComponentMetadataProviderRegistry,
     };
 
     #[test]
@@ -78,10 +78,8 @@ mod tests {
 
         let component_registry = component_registry_with_providers(Some(providers.as_ref()));
         assert!(component_registry.descriptor("LightMap2DSource").is_some());
-        assert!(
-            default_component_registry()
-                .descriptor("LightMap2DSource")
-                .is_none()
-        );
+        assert!(default_component_registry()
+            .descriptor("LightMap2DSource")
+            .is_none());
     }
 }

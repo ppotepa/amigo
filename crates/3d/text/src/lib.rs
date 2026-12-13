@@ -77,7 +77,10 @@ impl RuntimePlugin for Text3dPlugin {
     fn register(&self, registry: &mut ServiceRegistry) -> amigo_core::AmigoResult<()> {
         registry.register(Text3dSceneService::default())?;
         amigo_scene::register_scene_reset_handler(registry, Text3dSceneResetHandler)?;
-        amigo_scene::register_component_metadata_provider(registry, Text3dComponentMetadataProvider)?;
+        amigo_scene::register_component_metadata_provider(
+            registry,
+            Text3dComponentMetadataProvider,
+        )?;
         registry.register(Text3dDomainInfo {
             crate_name: "amigo-3d-text",
             capability: "text_3d",

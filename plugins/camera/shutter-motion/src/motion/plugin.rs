@@ -76,7 +76,10 @@ impl RuntimePlugin for Motion2dPlugin {
             registry,
             super::reset::Motion2dSceneResetHandler,
         )?;
-        amigo_scene::register_component_metadata_provider(registry, crate::Motion2dComponentMetadataProvider)?;
+        amigo_scene::register_component_metadata_provider(
+            registry,
+            crate::Motion2dComponentMetadataProvider,
+        )?;
         registry.register(Motion2dDomainInfo::canonical())?;
         register_domain_plugin(
             registry,
