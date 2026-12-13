@@ -1,7 +1,6 @@
 use std::sync::Arc;
 
 use amigo_render_api::RenderFrameExtractor;
-use amigo_render_npr::NprRenderOutput;
 use amigo_render_wgpu::WgpuRenderFramePacket;
 use amigo_runtime::Runtime;
 use amigo_scene::SceneService;
@@ -12,6 +11,7 @@ pub fn register_world_3d_render_extractors(registry: &mut WgpuRenderExtractorReg
     registry.register(WgpuMesh3dRenderExtractorBridge);
     registry.register(WgpuMaterial3dRenderExtractorBridge);
     registry.register(WgpuText3dRenderExtractorBridge);
+    #[cfg(feature = "npr")]
     registry.register(WgpuNprRenderExtractorBridge);
 }
 
@@ -21,6 +21,7 @@ fn required<T: Send + Sync + 'static>(runtime: &Runtime) -> Arc<T> {
         .expect("render extractor required service should be registered")
 }
 
+#[cfg(feature = "npr")]
 fn npr_scene_active(runtime: &Runtime) -> bool {
     runtime
         .resolve::<amigo_npr_playground_plugin::NprPlaygroundRenderService>()
@@ -96,14 +97,17 @@ impl RenderFrameExtractor<Runtime, WgpuRenderFramePacket> for WgpuText3dRenderEx
     }
 }
 
+#[cfg(feature = "npr")]
 pub struct WgpuNprRenderExtractorBridge;
 
+#[cfg(feature = "npr")]
 impl RenderFrameExtractor<Runtime, WgpuRenderFramePacket> for WgpuNprRenderExtractorBridge {
     fn name(&self) -> &'static str {
         amigo_npr_playground_plugin::render::NPR_PLAYGROUND_EXTRACTOR_ID
     }
 
     fn extract(&self, runtime: &Runtime, packet: &mut WgpuRenderFramePacket) {
+        use amigo_render_npr::NprRenderOutput;
         let Some(service) =
             runtime.resolve::<amigo_npr_playground_plugin::NprPlaygroundRenderService>()
         else {
@@ -136,4 +140,9 @@ impl RenderFrameExtractor<Runtime, WgpuRenderFramePacket> for WgpuNprRenderExtra
             packet.extensions_mut().set_npr_background(background);
         }
     }
+}
+
+#[cfg(not(feature = "npr"))]
+fn npr_scene_active(_runtime: &Runtime) -> bool {
+    false
 }

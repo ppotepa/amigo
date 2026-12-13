@@ -22,9 +22,12 @@ impl PluginBundle for CoreRuntimeBundle {
     }
 
     fn register(self, builder: RuntimeBuilder) -> AmigoResult<RuntimeBuilder> {
+        let builder = builder.with_plugin(SystemRegistryPlugin)?;
+
+        #[cfg(feature = "playground")]
+        let builder = builder.with_plugin(crate::playgrounds::PlaygroundsPlugin)?;
+
         builder
-            .with_plugin(SystemRegistryPlugin)?
-            .with_plugin(crate::playgrounds::PlaygroundsPlugin)?
             .with_plugin(SceneCommandRegistryPlugin)?
             .with_plugin(ScriptCommandRegistryPlugin)?
             .with_plugin(RenderExtractorIdRegistryPlugin)?

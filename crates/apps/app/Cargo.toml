@@ -6,6 +6,10 @@ rust-version.workspace = true
 license.workspace = true
 authors.workspace = true
 
+[features]
+default = ["full"]
+full = ["amigo-runtime-bundles/full"]
+
 [dependencies]
 amigo-app-host-api.workspace = true
 amigo-app-host-winit.workspace = true

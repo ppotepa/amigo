@@ -15,7 +15,6 @@ use amigo_render_api::{
     RenderDepthMap2d, RenderFrameStats, RenderFrameStatsService, RenderLightMap2dSource,
     Renderable2dKind, build_frame_graph_from_plan,
 };
-use amigo_render_npr::NprRenderInput;
 use amigo_render_wgpu::{
     UiOverlayDocument, WgpuEmergencyOverlayLine, WgpuFrameRenderTarget, WgpuGameViewportPlacement,
     WgpuRenderFramePacket, WgpuSceneRenderer, WgpuWorld2dRenderInput, WgpuWorld3dRenderInput,
@@ -296,90 +295,7 @@ pub fn render_game_frame_to_cache(
                 .iter()
                 .map(|stack| stack.effects.len())
                 .sum(),
-            npr_geometry: render_packet
-                .extensions()
-                .npr()
-                .iter()
-                .map(|command| command.packet.stats.geometry)
-                .sum(),
-            npr_surface_source_triangles: render_packet
-                .extensions()
-                .npr()
-                .iter()
-                .map(|command| command.packet.stats.surface_source_triangles)
-                .sum(),
-            npr_surface_proxy_triangles: render_packet
-                .extensions()
-                .npr()
-                .iter()
-                .map(|command| command.packet.stats.surface_proxy_triangles)
-                .sum(),
-            npr_topology_edges: render_packet
-                .extensions()
-                .npr()
-                .iter()
-                .map(|command| command.packet.stats.topology_edges)
-                .sum(),
-            npr_feature_segments: render_packet
-                .extensions()
-                .npr()
-                .iter()
-                .map(|command| command.packet.stats.feature_segments)
-                .sum(),
-            npr_silhouettes: render_packet
-                .extensions()
-                .npr()
-                .iter()
-                .map(|command| command.packet.stats.silhouettes)
-                .sum(),
-            npr_creases: render_packet
-                .extensions()
-                .npr()
-                .iter()
-                .map(|command| command.packet.stats.creases)
-                .sum(),
-            npr_strokes: render_packet
-                .extensions()
-                .npr()
-                .iter()
-                .map(|command| command.packet.stats.strokes)
-                .sum(),
-            npr_stroke_vertices: render_packet
-                .extensions()
-                .npr()
-                .iter()
-                .map(|command| command.packet.stats.stroke_vertices)
-                .sum(),
-            npr_stroke_indices: render_packet
-                .extensions()
-                .npr()
-                .iter()
-                .map(|command| command.packet.stats.stroke_indices)
-                .sum(),
-            npr_stroke_budget_rejected: render_packet
-                .extensions()
-                .npr()
-                .iter()
-                .map(|command| command.packet.stats.stroke_budget_rejected)
-                .sum(),
-            npr_stroke_budget_exhausted: render_packet
-                .extensions()
-                .npr()
-                .iter()
-                .filter(|command| command.packet.stats.stroke_budget_exhausted)
-                .count(),
-            npr_viewport: render_packet
-                .extensions()
-                .npr()
-                .first()
-                .map(|command| command.packet.stats.viewport)
-                .unwrap_or([0, 0]),
-            npr_preset: render_packet
-                .extensions()
-                .npr()
-                .first()
-                .map(|command| command.preset),
-            extensions: npr_stats_extensions(&render_packet),
+            ..npr_frame_stats(&render_packet)
         };
         stats_service.set(stats.clone());
         if debug_overlay_enabled || dev_console_open {
@@ -669,9 +585,108 @@ pub fn render_camera_focus_plan_summary(
     lines.join("\n")
 }
 
+#[cfg(feature = "npr")]
+fn npr_frame_stats(render_packet: &WgpuRenderFramePacket) -> RenderFrameStats {
+    use amigo_render_npr::NprRenderInput;
+    RenderFrameStats {
+        npr_geometry: render_packet
+            .extensions()
+            .npr()
+            .iter()
+            .map(|command| command.packet.stats.geometry)
+            .sum(),
+        npr_surface_source_triangles: render_packet
+            .extensions()
+            .npr()
+            .iter()
+            .map(|command| command.packet.stats.surface_source_triangles)
+            .sum(),
+        npr_surface_proxy_triangles: render_packet
+            .extensions()
+            .npr()
+            .iter()
+            .map(|command| command.packet.stats.surface_proxy_triangles)
+            .sum(),
+        npr_topology_edges: render_packet
+            .extensions()
+            .npr()
+            .iter()
+            .map(|command| command.packet.stats.topology_edges)
+            .sum(),
+        npr_feature_segments: render_packet
+            .extensions()
+            .npr()
+            .iter()
+            .map(|command| command.packet.stats.feature_segments)
+            .sum(),
+        npr_silhouettes: render_packet
+            .extensions()
+            .npr()
+            .iter()
+            .map(|command| command.packet.stats.silhouettes)
+            .sum(),
+        npr_creases: render_packet
+            .extensions()
+            .npr()
+            .iter()
+            .map(|command| command.packet.stats.creases)
+            .sum(),
+        npr_strokes: render_packet
+            .extensions()
+            .npr()
+            .iter()
+            .map(|command| command.packet.stats.strokes)
+            .sum(),
+        npr_stroke_vertices: render_packet
+            .extensions()
+            .npr()
+            .iter()
+            .map(|command| command.packet.stats.stroke_vertices)
+            .sum(),
+        npr_stroke_indices: render_packet
+            .extensions()
+            .npr()
+            .iter()
+            .map(|command| command.packet.stats.stroke_indices)
+            .sum(),
+        npr_stroke_budget_rejected: render_packet
+            .extensions()
+            .npr()
+            .iter()
+            .map(|command| command.packet.stats.stroke_budget_rejected)
+            .sum(),
+        npr_stroke_budget_exhausted: render_packet
+            .extensions()
+            .npr()
+            .iter()
+            .filter(|command| command.packet.stats.stroke_budget_exhausted)
+            .count(),
+        npr_viewport: render_packet
+            .extensions()
+            .npr()
+            .first()
+            .map(|command| command.packet.stats.viewport)
+            .unwrap_or([0, 0]),
+        npr_preset: render_packet
+            .extensions()
+            .npr()
+            .first()
+            .map(|command| command.preset),
+        extensions: npr_stats_extensions(render_packet),
+        ..Default::default()
+    }
+}
+
+#[cfg(not(feature = "npr"))]
+fn npr_frame_stats(_render_packet: &WgpuRenderFramePacket) -> RenderFrameStats {
+    RenderFrameStats::default()
+}
+
+#[cfg(feature = "npr")]
 fn npr_stats_extensions(
     render_packet: &WgpuRenderFramePacket,
 ) -> amigo_render_api::RenderPacketExtensions {
+    use amigo_render_npr::NprRenderInput;
     let mut extensions = amigo_render_api::RenderPacketExtensions::new();
     if let Some(command) = render_packet.extensions().npr().first() {
         extensions.insert(command.packet.debug_view);

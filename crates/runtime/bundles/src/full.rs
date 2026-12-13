@@ -42,6 +42,7 @@ where
     }
 
     fn register(self, builder: RuntimeBuilder) -> AmigoResult<RuntimeBuilder> {
+        #[cfg(all(feature = "npr", feature = "playground"))]
         let enable_npr_playground =
             self.launch_selection.startup_mod.as_deref() == Some("npr-playground");
         let builder = builder
@@ -53,10 +54,14 @@ where
             })?
             .with_bundle(TwoDRuntimeBundle)?
             .with_bundle(AudioRuntimeBundle)?
-            .with_bundle(ThreeDRuntimeBundle)?
-            .with_plugin(amigo_npr_playground_plugin::NprPlugin)?
-            .with_plugin(amigo_panels::PanelsPlugin)?;
+            .with_bundle(ThreeDRuntimeBundle)?;
 
+        #[cfg(feature = "npr")]
+        let builder = builder.with_plugin(amigo_npr_playground_plugin::NprPlugin)?;
+
+        let builder = builder.with_plugin(amigo_panels::PanelsPlugin)?;
+
+        #[cfg(all(feature = "npr", feature = "playground"))]
         let builder = if enable_npr_playground {
             builder.with_plugin(crate::npr_playground_viewport::NprPlaygroundViewportPlugin)?
         } else {

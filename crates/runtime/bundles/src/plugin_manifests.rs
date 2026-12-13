@@ -59,6 +59,7 @@ const MANIFESTS: &[(&str, &str)] = &[
         "gfx/tilemap-2d",
         include_str!("../../../../plugins/gfx/tilemap-2d/plugin.toml"),
     ),
+    #[cfg(feature = "npr")]
     (
         "gfx/npr-playground",
         include_str!("../../../../plugins/gfx/npr-playground/plugin.toml"),
