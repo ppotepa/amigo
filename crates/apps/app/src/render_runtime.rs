@@ -2,6 +2,7 @@
 mod tests;
 
 use super::*;
+#[cfg(feature = "npr")]
 use amigo_render_npr::NprRenderInput;
 use amigo_runtime::SystemPhase;
 use amigo_session::RuntimeSession;
@@ -28,6 +29,67 @@ pub(crate) use amigo_runtime_bundles::{
     build_material_scene_service_from_packet, build_mesh_scene_service_from_packet,
     build_text3d_scene_service_from_packet,
 };
+
+#[cfg(feature = "npr")]
+fn apply_npr_frame_stats(
+    stats: &mut RenderFrameStats,
+    render_packet: &amigo_render_wgpu::WgpuRenderFramePacket,
+) {
+    let commands = render_packet.extensions().npr();
+    stats.npr_geometry = commands
+        .iter()
+        .map(|command| command.packet.stats.geometry)
+        .sum();
+    stats.npr_surface_source_triangles = commands
+        .iter()
+        .map(|command| command.packet.stats.surface_source_triangles)
+        .sum();
+    stats.npr_surface_proxy_triangles = commands
+        .iter()
+        .map(|command| command.packet.stats.surface_proxy_triangles)
+        .sum();
+    stats.npr_topology_edges = commands
+        .iter()
+        .map(|command| command.packet.stats.topology_edges)
+        .sum();
+    stats.npr_feature_segments = commands
+        .iter()
+        .map(|command| command.packet.stats.feature_segments)
+        .sum();
+    stats.npr_silhouettes = commands
+        .iter()
+        .map(|command| command.packet.stats.silhouettes)
+        .sum();
+    stats.npr_creases = commands
+        .iter()
+        .map(|command| command.packet.stats.creases)
+        .sum();
+    stats.npr_strokes = commands
+        .iter()
+        .map(|command| command.packet.stats.strokes)
+        .sum();
+    stats.npr_stroke_vertices = commands
+        .iter()
+        .map(|command| command.packet.stats.stroke_vertices)
+        .sum();
+    stats.npr_stroke_indices = commands
+        .iter()
+        .map(|command| command.packet.stats.stroke_indices)
+        .sum();
+    stats.npr_stroke_budget_rejected = commands
+        .iter()
+        .map(|command| command.packet.stats.stroke_budget_rejected)
+        .sum();
+    stats.npr_stroke_budget_exhausted = commands
+        .iter()
+        .filter(|command| command.packet.stats.stroke_budget_exhausted)
+        .count();
+    if let Some(command) = commands.first() {
+        stats.npr_viewport = command.packet.stats.viewport;
+        stats.npr_preset = Some(command.preset);
+        stats.extensions.insert(command.packet.debug_view);
+    }
+}
 
 #[allow(dead_code)]
 pub(crate) fn build_render_frame_for_session(
@@ -107,94 +169,8 @@ pub(crate) fn build_render_frame_for_session(
     }
     if let Ok(stats_service) = required::<RenderFrameStatsService>(runtime) {
         let previous = stats_service.snapshot();
-        let npr_geometry = render_packet
-            .extensions()
-            .npr()
-            .iter()
-            .map(|command| command.packet.stats.geometry)
-            .sum();
-        let npr_surface_source_triangles = render_packet
-            .extensions()
-            .npr()
-            .iter()
-            .map(|command| command.packet.stats.surface_source_triangles)
-            .sum();
-        let npr_surface_proxy_triangles = render_packet
-            .extensions()
-            .npr()
-            .iter()
-            .map(|command| command.packet.stats.surface_proxy_triangles)
-            .sum();
-        let npr_topology_edges = render_packet
-            .extensions()
-            .npr()
-            .iter()
-            .map(|command| command.packet.stats.topology_edges)
-            .sum();
-        let npr_feature_segments = render_packet
-            .extensions()
-            .npr()
-            .iter()
-            .map(|command| command.packet.stats.feature_segments)
-            .sum();
-        let npr_silhouettes = render_packet
-            .extensions()
-            .npr()
-            .iter()
-            .map(|command| command.packet.stats.silhouettes)
-            .sum();
-        let npr_creases = render_packet
-            .extensions()
-            .npr()
-            .iter()
-            .map(|command| command.packet.stats.creases)
-            .sum();
-        let npr_strokes = render_packet
-            .extensions()
-            .npr()
-            .iter()
-            .map(|command| command.packet.stats.strokes)
-            .sum();
-        let npr_stroke_vertices = render_packet
-            .extensions()
-            .npr()
-            .iter()
-            .map(|command| command.packet.stats.stroke_vertices)
-            .sum();
-        let npr_stroke_indices = render_packet
-            .extensions()
-            .npr()
-            .iter()
-            .map(|command| command.packet.stats.stroke_indices)
-            .sum();
-        let npr_stroke_budget_rejected = render_packet
-            .extensions()
-            .npr()
-            .iter()
-            .map(|command| command.packet.stats.stroke_budget_rejected)
-            .sum();
-        let npr_stroke_budget_exhausted = render_packet
-            .extensions()
-            .npr()
-            .iter()
-            .filter(|command| command.packet.stats.stroke_budget_exhausted)
-            .count();
-        let npr_viewport = render_packet
-            .extensions()
-            .npr()
-            .first()
-            .map(|command| command.packet.stats.viewport)
-            .unwrap_or([0, 0]);
-        let npr_preset = render_packet
-            .extensions()
-            .npr()
-            .first()
-            .map(|command| command.preset);
-        let mut stats_extensions = amigo_render_api::RenderPacketExtensions::new();
-        if let Some(command) = render_packet.extensions().npr().first() {
-            stats_extensions.insert(command.packet.debug_view);
-        }
-        let stats = RenderFrameStats {
+        #[cfg_attr(not(feature = "npr"), allow(unused_mut))]
+        let mut stats = RenderFrameStats {
             frame_index: previous.frame_index + 1,
             window_width: surface_size.width,
             window_height: surface_size.height,
@@ -224,22 +200,10 @@ pub(crate) fn build_render_frame_for_session(
                 .iter()
                 .map(|stack| stack.effects.len())
                 .sum(),
-            npr_geometry,
-            npr_surface_source_triangles,
-            npr_surface_proxy_triangles,
-            npr_topology_edges,
-            npr_feature_segments,
-            npr_silhouettes,
-            npr_creases,
-            npr_strokes,
-            npr_stroke_vertices,
-            npr_stroke_indices,
-            npr_stroke_budget_rejected,
-            npr_stroke_budget_exhausted,
-            npr_viewport,
-            npr_preset,
-            extensions: stats_extensions,
+            ..RenderFrameStats::default()
         };
+        #[cfg(feature = "npr")]
+        apply_npr_frame_stats(&mut stats, &render_packet);
         stats_service.set(stats.clone());
         if debug_overlay_enabled || dev_console_open {
             debug_overlay_service.record_render_frame(stats);

@@ -206,7 +206,7 @@ amigo-panels = { path = "crates/ui/panels" }
 amigo-panel-egui = { path = "crates/ui/panel-egui" }
 serde_json = "1.0"
 amigo-runtime-bundles = { path = "crates/runtime/bundles", default-features = false }
-amigo-app = { path = "crates/apps/app" }
+amigo-app = { path = "crates/apps/app", default-features = false }
 amigo-symbol-explorer = { path = "crates/tools/amigo-symbol-explorer" }
 
 serde = { version = "1.0", features = ["derive"] }

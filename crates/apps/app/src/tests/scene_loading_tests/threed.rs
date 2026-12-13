@@ -1,12 +1,17 @@
 use super::super::*;
 
+#[cfg(feature = "npr")]
 use amigo_npr_playground_plugin::playground::{NprPlaygroundIntent, NprPlaygroundService};
+#[cfg(feature = "npr")]
 use amigo_render_npr::NprRenderInput;
+use std::fs;
+#[cfg(feature = "npr")]
 use std::{
-    fs, thread,
+    thread,
     time::{Duration, Instant},
 };
 
+#[cfg(feature = "npr")]
 fn npr_edit(service: &NprPlaygroundService, intent: NprPlaygroundIntent) {
     service
         .dispatch_intent(
@@ -17,6 +22,7 @@ fn npr_edit(service: &NprPlaygroundService, intent: NprPlaygroundIntent) {
         )
         .unwrap();
 }
+#[cfg(feature = "npr")]
 fn pencil_fixture(service: &NprPlaygroundService) {
     let snapshot = service.domain_snapshot();
     let mut style = amigo_npr_playground_plugin::state::style_preset("Pencil Study").unwrap();
@@ -41,6 +47,7 @@ fn pencil_fixture(service: &NprPlaygroundService) {
 
 /// Runtime scenes publish camera-independent NPR meshes while Drawing Studio
 /// fixtures continue to publish prepared drawing packets.
+#[cfg(feature = "npr")]
 fn capture_ready_npr_frame(preview: &mut crate::ScenePreviewHost) -> crate::ScenePreviewFrame {
     let deadline = Instant::now() + Duration::from_secs(120);
     let mut ready_before_frame = false;
@@ -116,6 +123,7 @@ fn capture_ready_npr_frame(preview: &mut crate::ScenePreviewHost) -> crate::Scen
     );
 }
 
+#[cfg(feature = "npr")]
 fn capture_npr_candidate(name: &str, pixels_rgba8: &[u8]) {
     let Some(root) = std::env::var_os("AMIGO_CAPTURE_NPR_GOLDEN_DIR") else {
         return;
@@ -129,6 +137,7 @@ fn capture_npr_candidate(name: &str, pixels_rgba8: &[u8]) {
 /// Pixel images are an art-review artifact, not the primary renderer contract.
 /// They are checked only in an explicit review run because GPU rasterisation is
 /// device-dependent. Regular tests lock the deterministic backend packet.
+#[cfg(feature = "npr")]
 fn verify_reviewed_npr_image(name: &str, pixels_rgba8: &[u8]) {
     if std::env::var_os("AMIGO_VERIFY_NPR_GOLDEN").is_none() {
         return;
@@ -207,6 +216,7 @@ fn playground_3d_main_scene_bootstraps() {
     assert!(summary.failed_assets.is_empty());
 }
 
+#[cfg(feature = "npr")]
 #[test]
 fn npr_city_resolves_loading_presentation_before_hydration() {
     let (runtime, summary) = bootstrap_with_options(
@@ -229,6 +239,7 @@ fn npr_city_resolves_loading_presentation_before_hydration() {
     assert_eq!(presentation.background.as_deref(), Some("#101827E8"));
 }
 
+#[cfg(feature = "npr")]
 #[test]
 fn npr_city_publishes_a_complete_npr_packet_after_loading() {
     let options = crate::ScenePreviewOptions::new(mods_root(), "npr-city", "city", 512, 512)
@@ -401,6 +412,7 @@ fn npr_city_publishes_a_complete_npr_packet_after_loading() {
     );
 }
 
+#[cfg(feature = "npr")]
 #[test]
 fn npr_playground_offscreen_matches_packet_contract() {
     let options = crate::ScenePreviewOptions::new(mods_root(), "npr-playground", "cube", 512, 512)
@@ -458,6 +470,7 @@ fn npr_playground_offscreen_matches_packet_contract() {
     );
 }
 
+#[cfg(feature = "npr")]
 #[test]
 fn npr_pencil_profile_uses_depth_occluders_without_color_bands() {
     let options = crate::ScenePreviewOptions::new(mods_root(), "npr-playground", "cube", 512, 512)
@@ -496,6 +509,7 @@ fn npr_pencil_profile_uses_depth_occluders_without_color_bands() {
     );
 }
 
+#[cfg(feature = "npr")]
 #[test]
 fn npr_pencil_cylinder_streamlines_match_reviewed_golden() {
     let options = crate::ScenePreviewOptions::new(mods_root(), "npr-playground", "cube", 512, 512)
@@ -677,10 +691,14 @@ fn panel_playground_uses_layer_metadata_and_rhai_without_npr() {
         controls.get("world.demo.RenderLayer2D.opacity").unwrap(),
         amigo_runtime_control::ControlValue::F64(1.0)
     );
-    let runtime = preview.runtime().unwrap();
-    let packet = amigo_runtime_bundles::default_wgpu_render_extractor_registry_for_runtime(runtime)
-        .extract_all(runtime);
-    assert!(packet.extensions().npr().is_empty());
+    #[cfg(feature = "npr")]
+    {
+        let runtime = preview.runtime().unwrap();
+        let packet =
+            amigo_runtime_bundles::default_wgpu_render_extractor_registry_for_runtime(runtime)
+                .extract_all(runtime);
+        assert!(packet.extensions().npr().is_empty());
+    }
 }
 
 #[test]

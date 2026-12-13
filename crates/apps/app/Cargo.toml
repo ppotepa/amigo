@@ -8,7 +8,13 @@ authors.workspace = true
 
 [features]
 default = ["full"]
-full = ["amigo-runtime-bundles/full"]
+full = ["npr", "playground"]
+npr = [
+    "amigo-runtime-bundles/npr",
+    "dep:amigo-render-npr",
+    "dep:amigo-npr-playground-plugin",
+]
+playground = ["amigo-runtime-bundles/playground", "dep:amigo-playground-api"]
 
 [dependencies]
 amigo-app-host-api.workspace = true
@@ -28,7 +34,7 @@ amigo-editor-authoring.workspace = true
 amigo-editor-ingame.workspace = true
 amigo-overlay-api.workspace = true
 amigo-render-api.workspace = true
-amigo-render-npr.workspace = true
+amigo-render-npr = { workspace = true, optional = true }
 amigo-render-wgpu.workspace = true
 amigo-runtime.workspace = true
 amigo-runtime-control.workspace = true
@@ -39,11 +45,11 @@ amigo-scripting-api.workspace = true
 amigo-state.workspace = true
 amigo-window-api.workspace = true
 serde_yaml.workspace = true
+amigo-playground-api = { workspace = true, optional = true }
+amigo-npr-playground-plugin = { workspace = true, optional = true }
 
 [dev-dependencies]
 amigo-camera.workspace = true
-amigo-playground-api.workspace = true
-amigo-npr-playground-plugin.workspace = true
 amigo-panels.workspace = true
 image.workspace = true
 amigo-2d-composition.workspace = true
@@ -64,3 +70,7 @@ amigo-text-2d-plugin.workspace = true
 amigo-tilemap-2d-plugin.workspace = true
 amigo-ui.workspace = true
 amigo-vector-2d-plugin.workspace = true
+
+[[test]]
+name = "playground_lifecycle"
+required-features = ["npr", "playground"]
