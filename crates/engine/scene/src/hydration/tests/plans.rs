@@ -774,3 +774,88 @@ fn builds_hydration_plan_for_playground_2d_screen_space_preview() {
         ui_command(command).is_some_and(|command| command.entity_name == "playground-2d-ui-preview")
     }));
 }
+
+struct TestDocumentHydrator {
+    id: &'static str,
+    entity_name: &'static str,
+}
+
+impl crate::SceneDocumentHydrator for TestDocumentHydrator {
+    fn id(&self) -> &'static str {
+        self.id
+    }
+
+    fn hydrate_document(
+        &self,
+        ctx: &mut crate::SceneDocumentHydrationContext<'_>,
+    ) -> crate::SceneDocumentResult<()> {
+        ctx.commands.push(SceneCommand::SpawnNamedEntity {
+            name: self.entity_name.to_owned(),
+            transform: None,
+        });
+        Ok(())
+    }
+}
+
+#[test]
+fn document_hydrators_run_in_id_order_before_entity_commands() {
+    let document = load_scene_document_from_str(
+        r#"
+version: 1
+scene:
+  id: document-hydrators
+entities:
+  - id: probe
+    name: probe
+    components: []
+"#,
+    )
+    .expect("scene document should parse");
+
+    let registry = crate::SceneDocumentHydratorRegistry::default();
+    registry
+        .register(TestDocumentHydrator {
+            id: "20-second",
+            entity_name: "doc-second",
+        })
+        .expect("register second");
+    registry
+        .register(TestDocumentHydrator {
+            id: "10-first",
+            entity_name: "doc-first",
+        })
+        .expect("register first");
+    assert!(
+        registry
+            .register(TestDocumentHydrator {
+                id: "10-first",
+                entity_name: "dup",
+            })
+            .is_err()
+    );
+
+    let plan = super::super::build_scene_hydration_plan_with_registries(
+        "test",
+        &document,
+        None,
+        None,
+        Some(&registry),
+    )
+    .expect("plan should build");
+
+    let spawned: Vec<&str> = plan
+        .commands
+        .iter()
+        .filter_map(|command| match command {
+            SceneCommand::SpawnNamedEntity { name, .. } => Some(name.as_str()),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(spawned, ["doc-first", "doc-second", "probe"]);
+
+    let without_registry = build_scene_hydration_plan("test", &document).expect("plan");
+    assert!(!without_registry.commands.iter().any(|command| matches!(
+        command,
+        SceneCommand::SpawnNamedEntity { name, .. } if name.starts_with("doc-")
+    )));
+}

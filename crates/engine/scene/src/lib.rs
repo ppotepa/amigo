@@ -18,6 +18,7 @@ mod component_metadata_provider;
 mod component_schema_registry;
 /// Authored scene document structures and loading entry points.
 mod document;
+mod document_hydrator;
 /// Service contracts that other engine domains expose to the scene layer.
 mod domain_services;
 /// Effective editor-property access semantics.
@@ -78,6 +79,7 @@ pub use component_metadata_domains::*;
 pub use component_metadata_provider::*;
 pub use component_schema_registry::*;
 pub use document::*;
+pub use document_hydrator::*;
 pub use domain_services::*;
 pub use entity::*;
 pub use error::*;
