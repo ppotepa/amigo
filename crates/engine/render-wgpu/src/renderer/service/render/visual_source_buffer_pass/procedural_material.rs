@@ -85,7 +85,6 @@ fn append_renderable_material_proxy(
             size,
             material_color_for_kind(kind, source_color),
         );
-        return;
     }
 
     // Vector/material coverage needs explicit candidate geometry; do not proxy it
@@ -261,6 +260,26 @@ fn optical_candidate_color_rgba_for_target(
     ]
 }
 
+pub(super) fn material_color_for_kind(
+    kind: amigo_render_api::VisualSourceKind2d,
+    source: ColorRgba,
+) -> ColorRgba {
+    match kind {
+        amigo_render_api::VisualSourceKind2d::SceneNormal => {
+            ColorRgba::new(0.5, 0.5, 1.0, source.a)
+        }
+        amigo_render_api::VisualSourceKind2d::SceneWetness => {
+            let wet = ((source.r + source.g + source.b) / 3.0 * 0.35).clamp(0.0, 1.0);
+            ColorRgba::new(0.0, wet * 0.55, wet * 0.72, source.a)
+        }
+        // Highlight/emissive are candidate-driven. This keeps accidental retired
+        // procedural calls from reintroducing scene-color luma extraction.
+        amigo_render_api::VisualSourceKind2d::SceneHighlight
+        | amigo_render_api::VisualSourceKind2d::SceneEmissive => source,
+        _ => source,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -343,25 +362,5 @@ mod tests {
         assert_eq!(color.g, 0.0);
         assert_eq!(color.b, 0.0);
         assert!((color.a - 0.8).abs() < 0.001);
-    }
-}
-
-pub(super) fn material_color_for_kind(
-    kind: amigo_render_api::VisualSourceKind2d,
-    source: ColorRgba,
-) -> ColorRgba {
-    match kind {
-        amigo_render_api::VisualSourceKind2d::SceneNormal => {
-            ColorRgba::new(0.5, 0.5, 1.0, source.a)
-        }
-        amigo_render_api::VisualSourceKind2d::SceneWetness => {
-            let wet = ((source.r + source.g + source.b) / 3.0 * 0.35).clamp(0.0, 1.0);
-            ColorRgba::new(0.0, wet * 0.55, wet * 0.72, source.a)
-        }
-        // Highlight/emissive are candidate-driven. This keeps accidental retired
-        // procedural calls from reintroducing scene-color luma extraction.
-        amigo_render_api::VisualSourceKind2d::SceneHighlight
-        | amigo_render_api::VisualSourceKind2d::SceneEmissive => source,
-        _ => source,
     }
 }

@@ -50,6 +50,7 @@ impl WgpuSceneRenderer {
         graph_nodes::execute_world_graph_node(self, request, node, resources)
     }
 
+    #[allow(clippy::too_many_arguments)]
     pub(crate) fn execute_post_fx_graph_node(
         &mut self,
         request: &mut WgpuFrameRenderRequest<'_>,

@@ -1,5 +1,5 @@
 use amigo_math::Vec2;
-use amigo_render_api::{GlyphRun2dBlendMode, RenderPrimitive2d, RenderPrimitive2dKind};
+use amigo_render_api::{RenderPrimitive2d, RenderPrimitive2dKind};
 
 use crate::renderer::collect_material_candidate_2d;
 use crate::{
@@ -94,12 +94,7 @@ impl WgpuRenderable2dAdapter for Text2dRenderableAdapter {
             );
         }
 
-        let _blend = match command.blend {
-            GlyphRun2dBlendMode::Alpha => GlyphRun2dBlendMode::Alpha,
-            GlyphRun2dBlendMode::Additive => GlyphRun2dBlendMode::Additive,
-            GlyphRun2dBlendMode::Multiply => GlyphRun2dBlendMode::Multiply,
-            GlyphRun2dBlendMode::Screen => GlyphRun2dBlendMode::Screen,
-        };
+        let _blend = command.blend;
 
         let _ = ctx.renderer.append_text2d_ttf_font_texture_batch(
             ctx.texture_batches,

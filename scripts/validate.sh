@@ -26,6 +26,8 @@ cargo clippy \
   -p amigo-plugin-loader \
   -p amigo-render-api \
   -p amigo-scripting-rhai \
+  -p amigo-font \
+  -p amigo-render-wgpu \
   --all-targets -- -D warnings
 
 echo '==> contract tests'

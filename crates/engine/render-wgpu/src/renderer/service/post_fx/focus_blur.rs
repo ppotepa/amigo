@@ -79,6 +79,7 @@ pub(crate) fn execute_focus_blur(
     )
 }
 
+#[allow(clippy::too_many_arguments)]
 fn execute_focus_blur_scaled(
     renderer: &mut WgpuSceneRenderer,
     request: &WgpuFrameRenderRequest<'_>,
@@ -228,7 +229,7 @@ pub(crate) fn execute_focus_blur_with_depth_source(
                 return renderer.copy_offscreen_to_offscreen(output, input_view);
             };
             let Some((_depth_texture, depth_view)) =
-                render_depth_map_texture(renderer, request, output, &depth_command)
+                render_depth_map_texture(renderer, request, output, depth_command)
             else {
                 renderer.record_frame_diagnostic(
                     "postfx.focus_blur.depth_map_texture_missing",
@@ -396,7 +397,7 @@ fn resolve_depth_map_command<'a>(
         return None;
     }
 
-    request.world_2d.depth_maps.into_iter().find(|command| {
+    request.world_2d.depth_maps.iter().find(|command| {
         command.id == depth_map
             || command.owner_entity == depth_map
             || command.asset.as_str() == depth_map

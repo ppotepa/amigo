@@ -127,6 +127,7 @@ impl RainGlassRenderRuntime {
         }
     }
 
+    #[allow(clippy::too_many_arguments)]
     pub(crate) fn execute(
         &mut self,
         device: &wgpu::Device,
@@ -587,6 +588,7 @@ impl RainGlassRenderRuntime {
         pass.draw(0..6, 0..1);
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn pass_compose(
         &self,
         device: &wgpu::Device,

@@ -28,6 +28,7 @@ use super::{
     wet_reflections::WetReflectionsExecutor,
 };
 
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn execute_screen_space_post_fx(
     renderer: &mut WgpuSceneRenderer,
     request: &WgpuFrameRenderRequest<'_>,

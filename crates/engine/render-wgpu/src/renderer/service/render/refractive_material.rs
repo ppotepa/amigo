@@ -1,7 +1,7 @@
 use super::material_candidates::WgpuMaterialCandidate2d;
 use super::offscreen_ops::{append_fullscreen_texture_vertices, compatible_offscreen_target};
 use super::*;
-use amigo_material_api::{Material2d, MaterialCandidateDecision2d, MaterialCandidateStatus2d};
+use amigo_material_api::{MaterialCandidateDecision2d, MaterialCandidateStatus2d};
 use amigo_render_api::RenderAssetSource;
 use wgpu::util::DeviceExt;
 
@@ -238,7 +238,7 @@ fn aggregate_uniform(
     let material = candidates
         .last()
         .map(|candidate| candidate.common.material)
-        .unwrap_or_else(Material2d::default);
+        .unwrap_or_default();
     RefractiveMaterialUniform {
         resolution: [target.width as f32, target.height as f32],
         transmission: material.optical.transmission,
@@ -383,7 +383,8 @@ mod tests {
     use amigo_assets::AssetKey;
     use amigo_camera::CameraOpticalResponse2d;
     use amigo_material_api::{
-        Material2dOptical, Material2dOpticalMode, MaterialCandidate2dCommon, MaterialCoverageKind2d,
+        Material2d, Material2dOptical, Material2dOpticalMode, MaterialCandidate2dCommon,
+        MaterialCoverageKind2d,
     };
     use amigo_math::Transform2;
 

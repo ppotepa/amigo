@@ -93,7 +93,7 @@ fn append_progress_bar_vertices(
 ) {
     append_ui_quad_vertices(vertices, viewport, rect, background);
 
-    let inset = rect.height.min(4.0).max(2.0);
+    let inset = rect.height.clamp(2.0, 4.0);
     let inner = rect.inset(inset);
     let clamped = value.clamp(0.0, 1.0);
     let fill_rect =

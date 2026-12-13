@@ -6,6 +6,7 @@ use crate::strokes::{
 /// Projects a model-space mesh every frame while deriving only its visible
 /// boundary/silhouette edges. This deliberately avoids the heavyweight NPR
 /// drawing pipeline (surface proxies, hatching and stroke tessellation).
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn append_npr_mesh_triangles(
     triangles: &mut Vec<ProjectedTriangle>,
     decorations: &mut Vec<NprTriangleDecoration>,
@@ -52,7 +53,7 @@ pub(crate) fn append_npr_mesh_triangles(
     let mut faces = Vec::with_capacity(geometry.indices.len() / 3);
     let mut front_faces = Vec::with_capacity(geometry.indices.len() / 3);
     let mut face_normals = Vec::with_capacity(geometry.indices.len() / 3);
-    for indices in geometry.indices.chunks_exact(3) {
+    for indices in geometry.indices.as_chunks::<3>().0 {
         let [a, b, c] = [indices[0], indices[1], indices[2]];
         let Some(world) = [a, b, c]
             .map(|index| world_positions.get(index as usize).copied())
@@ -465,6 +466,7 @@ struct ProjectedOutlineEdge {
     style: ProjectedInkEdge,
 }
 
+#[allow(clippy::too_many_arguments)]
 fn npr_edge_style(
     edge_index: u32,
     face_index: u32,

@@ -95,6 +95,7 @@ pub(crate) fn append_textured_quad_debug_vertices(
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn append_sprite_sheet_overlay(
     vertices: &mut Vec<ColorVertex>,
     viewport: &Viewport,

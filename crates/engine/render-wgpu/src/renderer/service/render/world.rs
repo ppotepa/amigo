@@ -536,7 +536,7 @@ impl WgpuSceneRenderer {
                         store: wgpu::StoreOp::Store,
                     },
                 })],
-                depth_stencil_attachment: (phase == 1).then(|| {
+                depth_stencil_attachment: (phase == 1).then_some(
                     wgpu::RenderPassDepthStencilAttachment {
                         view: &target.depth_view,
                         depth_ops: Some(wgpu::Operations {
@@ -544,8 +544,8 @@ impl WgpuSceneRenderer {
                             store: wgpu::StoreOp::Store,
                         }),
                         stencil_ops: None,
-                    }
-                }),
+                    },
+                ),
                 occlusion_query_set: None,
                 timestamp_writes: None,
                 multiview_mask: None,
