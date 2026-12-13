@@ -10,10 +10,10 @@ pub enum LightMap2dSourceKind {
     LayeredImage2d,
 }
 
-impl From<amigo_scene::LightMap2dSourceKindSceneCommand> for LightMap2dSourceKind {
-    fn from(value: amigo_scene::LightMap2dSourceKindSceneCommand) -> Self {
+impl From<crate::scene::LightMap2dSourceKindSceneCommand> for LightMap2dSourceKind {
+    fn from(value: crate::scene::LightMap2dSourceKindSceneCommand) -> Self {
         match value {
-            amigo_scene::LightMap2dSourceKindSceneCommand::LayeredImage2d => Self::LayeredImage2d,
+            crate::scene::LightMap2dSourceKindSceneCommand::LayeredImage2d => Self::LayeredImage2d,
         }
     }
 }
@@ -24,8 +24,8 @@ pub struct LightMap2dSourceRef {
     pub entity_name: String,
 }
 
-impl From<&amigo_scene::LightMap2dSourceRefSceneCommand> for LightMap2dSourceRef {
-    fn from(value: &amigo_scene::LightMap2dSourceRefSceneCommand) -> Self {
+impl From<&crate::scene::LightMap2dSourceRefSceneCommand> for LightMap2dSourceRef {
+    fn from(value: &crate::scene::LightMap2dSourceRefSceneCommand) -> Self {
         Self {
             kind: value.kind.into(),
             entity_name: value.entity_name.clone(),
@@ -39,8 +39,8 @@ pub struct LightMap2dChannel {
     pub layers: Vec<String>,
 }
 
-impl From<&amigo_scene::LightMap2dChannelSceneCommand> for LightMap2dChannel {
-    fn from(value: &amigo_scene::LightMap2dChannelSceneCommand) -> Self {
+impl From<&crate::scene::LightMap2dChannelSceneCommand> for LightMap2dChannel {
+    fn from(value: &crate::scene::LightMap2dChannelSceneCommand) -> Self {
         Self {
             id: value.id.clone(),
             layers: value.layers.clone(),
