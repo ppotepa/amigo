@@ -8,8 +8,7 @@ source:
   file: FjallaOne-Regular.ttf
 
 glyphs:
-  preset: custom
-  extra: "ROTTEN CLUB?"
+  preset: polish
 
 metrics:
   default_size: 64.0
