@@ -7,8 +7,7 @@ use crate::scene::{
     VectorShape2dSceneCommand, VectorShapeKind2dSceneCommand, VectorStyle2dSceneCommand,
 };
 use crate::VectorSceneService;
-use amigo_camera::RenderContributions2dSceneCommand;
-use amigo_camera_optics_plugin::scene::CameraOpticalResponse2dSceneCommand;
+use amigo_camera::{CameraOpticalResponse2dSceneCommand, RenderContributions2dSceneCommand};
 use amigo_material_api::{
     Material2dLightingSceneCommand, Material2dOpticalModeSceneCommand,
     Material2dOpticalSceneCommand, Material2dSceneCommand,

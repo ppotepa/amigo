@@ -9,7 +9,7 @@ use amigo_assets::{
     prepare_asset_from_contents, AssetCatalog, AssetKey, AssetLoadPriority, AssetLoadRequest,
     AssetManifest, AssetSourceKind, LoadedAsset,
 };
-use amigo_camera_optics_plugin::scene::CameraOpticalResponse2dSceneCommand;
+use amigo_camera::CameraOpticalResponse2dSceneCommand;
 use amigo_material_api::{
     Material2dLightingSceneCommand, Material2dOpticalModeSceneCommand,
     Material2dOpticalSceneCommand, Material2dSceneCommand,
