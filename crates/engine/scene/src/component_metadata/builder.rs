@@ -109,6 +109,7 @@ macro_rules! editor_property {
 }
 
 /// Builds an entity-scoped `ComponentTypeDescriptor` from explicit metadata parts.
+#[allow(clippy::too_many_arguments)]
 pub fn entity_component_descriptor(
     kind_id: &'static str,
     type_name: &'static str,

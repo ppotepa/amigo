@@ -40,6 +40,7 @@ pub enum SceneComponentSemanticClass {
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(tag = "type")]
+#[allow(clippy::large_enum_variant)]
 pub enum SceneComponentDocumentModel {
     #[serde(rename = "Camera3D")]
     Camera3d {

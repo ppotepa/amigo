@@ -21,10 +21,10 @@ impl PoolsApi {
         };
 
         let entity_name = pools.acquire(scene, pool_id).unwrap_or_default();
-        if !entity_name.is_empty() {
-            if let Some(lifetimes) = self.lifetimes.as_ref() {
-                let _ = lifetimes.reset_lifetime(&entity_name);
-            }
+        if !entity_name.is_empty()
+            && let Some(lifetimes) = self.lifetimes.as_ref()
+        {
+            let _ = lifetimes.reset_lifetime(&entity_name);
         }
         entity_name
     }

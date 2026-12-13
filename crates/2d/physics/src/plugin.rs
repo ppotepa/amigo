@@ -52,7 +52,7 @@ impl RuntimePlugin for Physics2dPlugin {
         registry.required::<SystemRegistry>()?.register_fn(
             SystemPhase::Update,
             "collision_events_2d",
-            move |runtime| crate::tick_collision_events_2d(runtime),
+            crate::tick_collision_events_2d,
         );
         Ok(())
     }

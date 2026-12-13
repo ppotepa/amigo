@@ -1,17 +1,12 @@
 use amigo_camera::CameraOpticalResponse2d;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub enum Material2dOpticalMode {
+    #[default]
     Opaque,
     Transmissive,
     Refractive,
     Emissive,
-}
-
-impl Default for Material2dOpticalMode {
-    fn default() -> Self {
-        Self::Opaque
-    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]

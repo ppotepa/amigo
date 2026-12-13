@@ -249,7 +249,7 @@ fn dynamic_to_control_value(value: rhai::Dynamic) -> ControlValue {
     } else if value.is_int() {
         ControlValue::I64(value.cast::<i64>())
     } else if value.is_float() {
-        ControlValue::F64(value.cast::<rhai::FLOAT>() as f64)
+        ControlValue::F64(value.cast::<rhai::FLOAT>())
     } else if value.is_string() {
         ControlValue::String(value.into_string().unwrap_or_default())
     } else if value.is_array() {

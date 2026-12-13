@@ -27,21 +27,11 @@ impl CollisionMask {
     }
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq)]
 pub struct GroundedState {
     pub grounded: bool,
     pub hit_wall: bool,
     pub hit_ceiling: bool,
-}
-
-impl Default for GroundedState {
-    fn default() -> Self {
-        Self {
-            grounded: false,
-            hit_wall: false,
-            hit_ceiling: false,
-        }
-    }
 }
 
 #[derive(Debug, Clone, PartialEq)]

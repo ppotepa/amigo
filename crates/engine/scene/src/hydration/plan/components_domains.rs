@@ -4,7 +4,7 @@ fn hydrate_component_domains(
     source_mod: &str,
     document: &SceneDocument,
     entity: &crate::SceneEntityDocument,
-    entity_name: &String,
+    entity_name: &str,
     component: &SceneComponentDocument,
     commands: &mut Vec<SceneCommand>,
 ) -> SceneDocumentResult<bool> {
@@ -17,7 +17,7 @@ fn hydrate_component_domains(
             commands.push(SceneCommand::Plugin {
                 command: kinematic_body_2d_plugin_scene_command(KinematicBody2dSceneCommand::new(
                     source_mod.to_owned(),
-                    entity_name.clone(),
+                    entity_name.to_string(),
                     vec2_from_document(*velocity),
                     *gravity_scale,
                     *terminal_velocity,
@@ -33,7 +33,7 @@ fn hydrate_component_domains(
             commands.push(SceneCommand::Plugin {
                 command: aabb_collider_2d_plugin_scene_command(AabbCollider2dSceneCommand::new(
                     source_mod.to_owned(),
-                    entity_name.clone(),
+                    entity_name.to_string(),
                     vec2_from_document(*size),
                     vec2_from_document(*offset),
                     layer.clone(),
@@ -52,7 +52,7 @@ fn hydrate_component_domains(
                 command: static_collider_2d_plugin_scene_command(
                     StaticCollider2dSceneCommand::new(
                         source_mod.to_owned(),
-                        entity_name.clone(),
+                        entity_name.to_string(),
                         vec2_from_document(*size),
                         amigo_math::Vec2::new(
                             transform.translation.x + offset.x,
@@ -68,7 +68,7 @@ fn hydrate_component_domains(
                 command: circle_collider_2d_plugin_scene_command(
                     CircleCollider2dSceneCommand::new(
                         source_mod.to_owned(),
-                        entity_name.clone(),
+                        entity_name.to_string(),
                         (*radius).max(0.0),
                         vec2_from_document(*offset),
                     ),
@@ -85,7 +85,7 @@ fn hydrate_component_domains(
             commands.push(SceneCommand::Plugin {
                 command: trigger_2d_plugin_scene_command(Trigger2dSceneCommand::new(
                     source_mod.to_owned(),
-                    entity_name.clone(),
+                    entity_name.to_string(),
                     vec2_from_document(*size),
                     vec2_from_document(*offset),
                     layer.clone(),
@@ -103,7 +103,7 @@ fn hydrate_component_domains(
             commands.push(SceneCommand::Plugin {
                 command: tilemap_marker_2d_plugin_scene_command(TileMapMarker2dSceneCommand::new(
                     source_mod.to_owned(),
-                    entity_name.clone(),
+                    entity_name.to_string(),
                     tilemap_entity.clone(),
                     symbol.clone(),
                     *index,
@@ -115,7 +115,7 @@ fn hydrate_component_domains(
             commands.push(SceneCommand::Plugin {
                 command: mesh_3d_plugin_scene_command(Mesh3dSceneCommand {
                     source_mod: source_mod.to_owned(),
-                    entity_name: entity_name.clone(),
+                    entity_name: entity_name.to_string(),
                     mesh_asset: AssetKey::new(mesh.clone()),
                     transform: transform3_for_entity(entity),
                 }),
@@ -129,7 +129,7 @@ fn hydrate_component_domains(
         } => {
             let mut command = Material3dSceneCommand::new(
                 source_mod.to_owned(),
-                entity_name.clone(),
+                entity_name.to_string(),
                 label.clone(),
                 source.as_ref().map(AssetKey::new),
             );
@@ -152,7 +152,7 @@ fn hydrate_component_domains(
             commands.push(SceneCommand::Plugin {
                 command: text_3d_plugin_scene_command(Text3dSceneCommand {
                     source_mod: source_mod.to_owned(),
-                    entity_name: entity_name.clone(),
+                    entity_name: entity_name.to_string(),
                     content: content.clone(),
                     font: AssetKey::new(font.clone()),
                     size: *size,
@@ -169,7 +169,7 @@ fn hydrate_component_domains(
             commands.push(SceneCommand::Plugin {
                 command: physics_world_3d_plugin_scene_command(PhysicsWorld3dSceneCommand {
                     source_mod: source_mod.to_owned(),
-                    entity_name: entity_name.clone(),
+                    entity_name: entity_name.to_string(),
                     gravity: vec3_from_document(*gravity),
                     substeps: *substeps,
                     solver_iterations: *solver_iterations,
@@ -192,7 +192,7 @@ fn hydrate_component_domains(
                 command: rigid_body_3d_plugin_scene_command(
                     RigidBody3dSceneCommand::new(
                         source_mod.to_owned(),
-                        entity_name.clone(),
+                        entity_name.to_string(),
                         vec3_from_document(*velocity),
                         *gravity_scale,
                         *restitution,
@@ -206,7 +206,7 @@ fn hydrate_component_domains(
             commands.push(SceneCommand::Plugin {
                 command: box_collider_3d_plugin_scene_command(BoxCollider3dSceneCommand::new(
                     source_mod.to_owned(),
-                    entity_name.clone(),
+                    entity_name.to_string(),
                     vec3_from_document(*size),
                     vec3_from_document(*offset),
                 )),
@@ -224,7 +224,7 @@ fn hydrate_component_domains(
                 command: static_box_collider_3d_plugin_scene_command(
                     StaticBoxCollider3dSceneCommand::new(
                         source_mod.to_owned(),
-                        entity_name.clone(),
+                        entity_name.to_string(),
                         vec3_from_document(*size),
                         amigo_math::Vec3::new(
                             transform.translation.x + offset.x,
@@ -269,7 +269,7 @@ fn hydrate_component_domains(
             commands.push(SceneCommand::Plugin {
                 command: physics_spawner_3d_plugin_scene_command(PhysicsSpawner3dSceneCommand {
                     source_mod: source_mod.to_owned(),
-                    entity_name: entity_name.clone(),
+                    entity_name: entity_name.to_string(),
                     entity_prefix: entity_prefix.clone(),
                     mesh: AssetKey::new(mesh.clone()),
                     material: AssetKey::new(material.clone()),
@@ -307,7 +307,7 @@ fn hydrate_component_domains(
             commands.push(SceneCommand::Plugin {
                 command: ui_document_plugin_scene_command(UiSceneCommand {
                     source_mod: source_mod.to_owned(),
-                    entity_name: entity_name.clone(),
+                    entity_name: entity_name.to_string(),
                     document: ui_document_from_component(
                         target,
                         root,
@@ -322,7 +322,7 @@ fn hydrate_component_domains(
             commands.push(SceneCommand::Plugin {
                 command: ui_theme_set_plugin_scene_command(UiThemeSetSceneCommand {
                     source_mod: source_mod.to_owned(),
-                    entity_name: entity_name.clone(),
+                    entity_name: entity_name.to_string(),
                     active: active.clone(),
                     themes: themes
                         .iter()

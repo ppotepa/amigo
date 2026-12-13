@@ -355,10 +355,10 @@ fn entity_console_path(
     schemas: Option<&ComponentSchemaRegistry>,
     graph_providers: Option<&ComponentGraphProviderRegistry>,
 ) -> String {
-    if let Some(layer) = primary_render_layer(entity, schemas, graph_providers) {
-        if layer.contains('.') {
-            return format!("world.{layer}");
-        }
+    if let Some(layer) = primary_render_layer(entity, schemas, graph_providers)
+        && layer.contains('.')
+    {
+        return format!("world.{layer}");
     }
     if let Some(suffix) = entity.id.strip_prefix("beacon-") {
         return format!("world.lighting.beacon.{}", sanitize_console_segment(suffix));
@@ -382,16 +382,11 @@ fn primary_render_layer(
                 component.primary_render_layer().map(str::to_owned)
             }
             _ if component.plugin_payload().is_some() => {
-                let Some((component_type, payload)) = component.plugin_payload() else {
-                    return None;
-                };
+                let (component_type, payload) = component.plugin_payload()?;
                 let (Some(schemas), Some(graph_providers)) = (schemas, graph_providers) else {
                     return None;
                 };
-                let Some(payload) = schemas.parse_typed_plugin_payload(component_type, payload)
-                else {
-                    return None;
-                };
+                let payload = schemas.parse_typed_plugin_payload(component_type, payload)?;
                 let Ok(payload) = payload else {
                     return None;
                 };
@@ -447,18 +442,19 @@ fn add_component_references(
     graph_providers: Option<&ComponentGraphProviderRegistry>,
 ) {
     match component {
-        ComponentDocument::TileMapMarker2d { tilemap_entity, .. } => {
-            if let Some(tilemap_entity) = tilemap_entity {
-                add_scene_object_ref(
-                    graph,
-                    component_node,
-                    "tilemap_entity",
-                    SceneReferenceKind::UsesTileMapObject,
-                    tilemap_entity,
-                    scene_objects,
-                    "missing_tilemap_marker_target",
-                );
-            }
+        ComponentDocument::TileMapMarker2d {
+            tilemap_entity: Some(tilemap_entity),
+            ..
+        } => {
+            add_scene_object_ref(
+                graph,
+                component_node,
+                "tilemap_entity",
+                SceneReferenceKind::UsesTileMapObject,
+                tilemap_entity,
+                scene_objects,
+                "missing_tilemap_marker_target",
+            );
         }
         ComponentDocument::ScriptComponent { script, .. } => {
             add_external_ref(
@@ -566,6 +562,7 @@ fn add_scene_object_ref(
     );
 }
 
+#[allow(clippy::too_many_arguments)]
 fn add_resolved_or_missing_ref(
     graph: &mut SemanticSceneGraph,
     from: SceneGraphNodeId,

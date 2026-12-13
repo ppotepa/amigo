@@ -1,5 +1,6 @@
 use crate::document::SceneComponentDocument as ComponentDocument;
 
+#[allow(clippy::too_many_arguments)]
 fn hydrate_component_core(
     source_mod: &str,
     document: &SceneDocument,
@@ -10,8 +11,8 @@ fn hydrate_component_core(
     hydrators: Option<&crate::ComponentHydratorRegistry>,
     commands: &mut Vec<SceneCommand>,
 ) -> SceneDocumentResult<bool> {
-    if let Some(hydrators) = hydrators {
-        if hydrators.hydrate_first(crate::ComponentHydrationContext {
+    if let Some(hydrators) = hydrators
+        && hydrators.hydrate_first(crate::ComponentHydrationContext {
             source_mod,
             document,
             entity,
@@ -19,9 +20,9 @@ fn hydrate_component_core(
             component_index,
             component,
             commands,
-        })? {
-            return Ok(true);
-        }
+        })?
+    {
+        return Ok(true);
     }
     match component {
         ComponentDocument::Camera3d { .. } | ComponentDocument::Light3d { .. } => {}

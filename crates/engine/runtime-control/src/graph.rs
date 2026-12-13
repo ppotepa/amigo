@@ -193,10 +193,10 @@ fn sanitize_entity_lookup(value: &str) -> String {
 
 fn preferred_target_alias(entity: &SceneEntityDocument) -> Option<String> {
     let id_target = sanitize_entity_lookup(entity.id.as_str());
-    if let Some(layer) = primary_render_layer(entity) {
-        if layer.contains('.') {
-            return Some(layer);
-        }
+    if let Some(layer) = primary_render_layer(entity)
+        && layer.contains('.')
+    {
+        return Some(layer);
     }
     if let Some(suffix) = entity.id.strip_prefix("beacon-") {
         return Some(format!(

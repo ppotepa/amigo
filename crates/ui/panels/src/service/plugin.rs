@@ -11,12 +11,12 @@ impl RuntimePlugin for PanelsPlugin {
         registry.required::<SystemRegistry>()?.register_fn(
             SystemPhase::PreUpdate,
             "panel_commands",
-            |runtime| tick_panels(runtime),
+            tick_panels,
         );
         registry.required::<SystemRegistry>()?.register_fn(
             SystemPhase::PreUpdate,
             "panel_embedded_input",
-            |runtime| tick_embedded_panel_input(runtime),
+            tick_embedded_panel_input,
         );
         Ok(())
     }
@@ -124,20 +124,18 @@ pub(super) fn tick_embedded_panel_input(runtime: &Runtime) -> amigo_core::AmigoR
         };
         if input.mouse_wheel_y.abs() > f32::EPSILON
             && !expanded_dropdown_owns_wheel(&layout_node.node.kind)
+            && let Some(max_offset) = embedded_scroll_area_max_offset_at(&layout, mouse.x, mouse.y)
         {
-            if let Some(max_offset) = embedded_scroll_area_max_offset_at(&layout, mouse.x, mouse.y)
-            {
-                panels.set_embedded_scroll_offset(
-                    &snapshot.document.id,
-                    scroll_offsets
-                        .get(&snapshot.document.id)
-                        .copied()
-                        .unwrap_or_default()
-                        - input.mouse_wheel_y * 36.0,
-                    max_offset,
-                );
-                break;
-            }
+            panels.set_embedded_scroll_offset(
+                &snapshot.document.id,
+                scroll_offsets
+                    .get(&snapshot.document.id)
+                    .copied()
+                    .unwrap_or_default()
+                    - input.mouse_wheel_y * 36.0,
+                max_offset,
+            );
+            break;
         }
         let Some(id) = layout_node.node.id.as_deref() else {
             continue;
@@ -146,23 +144,23 @@ pub(super) fn tick_embedded_panel_input(runtime: &Runtime) -> amigo_core::AmigoR
             .is_some()
             .then(|| id.to_owned());
         panels.set_embedded_hovered(&snapshot.document.id, hovered);
-        if input.mouse_left_released {
-            if let Some((control, value)) = crate::choice_value_for_id(snapshot, id) {
-                panels
-                    .apply_interaction(
-                        PanelInteraction::Edit {
-                            panel_id: snapshot.document.id.clone(),
-                            generation: snapshot.generation,
-                            revision: snapshot.revision,
-                            control,
-                            value: amigo_runtime_control::ControlValue::String(value),
-                        },
-                        controls.as_ref(),
-                        events.as_ref(),
-                    )
-                    .map_err(amigo_core::AmigoError::Message)?;
-                break;
-            }
+        if input.mouse_left_released
+            && let Some((control, value)) = crate::choice_value_for_id(snapshot, id)
+        {
+            panels
+                .apply_interaction(
+                    PanelInteraction::Edit {
+                        panel_id: snapshot.document.id.clone(),
+                        generation: snapshot.generation,
+                        revision: snapshot.revision,
+                        control,
+                        value: amigo_runtime_control::ControlValue::String(value),
+                    },
+                    controls.as_ref(),
+                    events.as_ref(),
+                )
+                .map_err(amigo_core::AmigoError::Message)?;
+            break;
         }
         let Some(node) = crate::node_by_id(snapshot, id) else {
             continue;
@@ -222,11 +220,10 @@ pub(super) fn tick_embedded_panel_input(runtime: &Runtime) -> amigo_core::AmigoR
                     mouse.x,
                     mouse.y,
                 )
-                .map(|tab| {
+                .and_then(|tab| {
                     panels.set_embedded_tab(&snapshot.document.id, id, tab);
-                    return None;
+                    None
                 })
-                .flatten()
             }
             UiOverlayNodeKind::Button { .. } if input.mouse_left_released => {
                 Some(PanelInteraction::Click {

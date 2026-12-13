@@ -1,4 +1,3 @@
-use super::particles::ParticleLightMode2dSceneDocument;
 use super::render_values::{SceneVec2Document, SceneVec3Document};
 
 pub(super) fn default_scene_document_version() -> u32 {
@@ -135,12 +134,6 @@ pub(super) fn default_particle_shape_choice_weight() -> f32 {
 
 pub(super) fn default_particle_light_response() -> f32 {
     1.0
-}
-
-impl Default for ParticleLightMode2dSceneDocument {
-    fn default() -> Self {
-        Self::Source
-    }
 }
 
 pub(super) fn default_ui_font_size() -> f32 {

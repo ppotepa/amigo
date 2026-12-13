@@ -7,10 +7,10 @@ pub fn post_fx_stack_from_flat_metadata(
 ) -> Option<PostFx2dStack> {
     let mut effects = Vec::new();
 
-    if metadata.contains_key(&format!("{prefix}.kind")) {
-        if let Some(effect) = post_fx_from_flat_metadata(metadata, prefix) {
-            effects.push(effect);
-        }
+    if metadata.contains_key(&format!("{prefix}.kind"))
+        && let Some(effect) = post_fx_from_flat_metadata(metadata, prefix)
+    {
+        effects.push(effect);
     }
 
     let effect_count = infer_indexed_count(metadata, &format!("{prefix}.effects"));

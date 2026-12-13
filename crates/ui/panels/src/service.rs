@@ -639,12 +639,12 @@ impl PanelService {
                     }
                     Err(e) => panel.error = Some(format!("{}: {e}", panel.path.display())),
                     Ok(_) => {
-                        if panel.error.take().is_some() {
-                            if let Some(c) = &panel.connection {
-                                let _ = c
-                                    .outgoing
-                                    .try_send(ServerMessage::Diagnostic(String::new()));
-                            }
+                        if panel.error.take().is_some()
+                            && let Some(c) = &panel.connection
+                        {
+                            let _ = c
+                                .outgoing
+                                .try_send(ServerMessage::Diagnostic(String::new()));
                         }
                     }
                 }

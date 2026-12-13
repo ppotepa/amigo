@@ -4,7 +4,7 @@ impl EditorPropertyDescriptor {
     /// Access used by editor/runtime consumers after accounting for metadata that
     /// explicitly marks a field as unavailable for live editing.
     pub fn effective_access(&self) -> EditorPropertyAccess {
-        if self.readonly_reason.is_some() || self.tags.iter().any(|tag| *tag == "Unsupported") {
+        if self.readonly_reason.is_some() || self.tags.contains(&"Unsupported") {
             EditorPropertyAccess::ReadOnly
         } else {
             self.access
