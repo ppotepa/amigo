@@ -1,10 +1,10 @@
 # Scene document hydrators (ADR)
 
-Status: accepted (option A). Implemented: `amigo-scene` `document_hydrator.rs`; hydrators in `amigo-2d-composition` and `light-2d`.
+Status: accepted (option A), implemented. Contract in `amigo-scene` `document_hydrator.rs`; hydrators in `amigo-2d-composition` (order 10), `light-2d` (order 20) and 2D physics `collision_event_hydrator.rs` (order 30).
 
-## Problem
+## Problem (historical)
 
-`crates/engine/scene/src/hydration/plan.rs` calls `hydrate_visual2d` once per
+Before this change `crates/engine/scene/src/hydration/plan.rs` called `hydrate_visual2d` once per
 scene, before the entity loop. It reads `document.visual2d` and emits commands
 for domains that `scene` should not own: DepthSpace2d, RenderLayer2d (N),
 LightRoute2d (N), LightGroup2d (N). Plugin component hydrators
@@ -52,12 +52,12 @@ Rules:
   `light-2d`. Ids must be unique across all hydrators.
 - Run order is explicit: `order()` returns an `i32`. Hydrators run in
   ascending `(order, id)`; the id only breaks ties between equal orders.
-  Current values: `composition` = 10, `light-2d` = 20.
+  Current values: `composition` = 10, `light-2d` = 20, collision event rules = 30 (constants `*_DOCUMENT_HYDRATOR_ORDER` next to each hydrator).
 
 ## Call point and ordering
 
 - Called in `build_scene_hydration_plan_with_component_hydrators`, exactly
-  where `hydrate_visual2d` is called today: once per scene, before the entity
+  where `hydrate_visual2d` used to be called: once per scene, before the entity
   loop. Document commands therefore precede entity commands (unchanged).
 - Hydrators run in ascending `(order, id)` order (the registry keeps its
   list sorted on each registration). Within the
@@ -96,9 +96,9 @@ signature.
   cannot register them without a dev-dependency cycle. Tests would need test
   hydrators or relocation anyway. Large churn (about 30 call sites).
 
-## Recommendation
+## Decision
 
-Option A. It matches the target direction (scene is neutral, plugins own
+Option A (chosen). It matches the target direction (scene is neutral, plugins own
 domain output) and avoids the dev-dependency cycle B forces. The behaviour
 difference is confined to tests, and the existing hydration tests do not
 assert visual2d commands (no `visual2d`, `RenderLayer2d`, `DepthSpace2d`,
@@ -107,7 +107,7 @@ low. Runtime coverage remains in `amigo-app` scene loading tests.
 
 ## Test impact
 
-Option A (recommended), expected edits:
+Option A, edits made or expected:
 
 - `crates/engine/scene/src/hydration/tests/plans.rs` - add the C4 test with a
   test hydrator (through `..._with_component_hydrators`); other tests unchanged.
@@ -130,3 +130,8 @@ Option B additionally touches every caller of `build_scene_hydration_plan`:
 ## Out of scope
 
 Moving the types (C5, C6), `LightMap2DSource` (C8), post-fx tail.
+
+Hydration helpers shared by hydrators (transform, vector, curve and colour conversions) live in `amigo_scene::hydration_support`; see `component-metadata.md`.
+
+
+
