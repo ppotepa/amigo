@@ -385,21 +385,6 @@ pub(super) fn lifetime_outcome_from_document(
     }
 }
 
-pub(super) fn bounds_behavior_from_document(
-    behavior: SceneBoundsBehavior2dDocument,
-    restitution: f32,
-) -> BoundsBehavior2dSceneCommand {
-    match behavior {
-        SceneBoundsBehavior2dDocument::Bounce => BoundsBehavior2dSceneCommand::Bounce {
-            restitution: restitution.max(0.0),
-        },
-        SceneBoundsBehavior2dDocument::Wrap => BoundsBehavior2dSceneCommand::Wrap,
-        SceneBoundsBehavior2dDocument::Hide => BoundsBehavior2dSceneCommand::Hide,
-        SceneBoundsBehavior2dDocument::Despawn => BoundsBehavior2dSceneCommand::Despawn,
-        SceneBoundsBehavior2dDocument::Clamp => BoundsBehavior2dSceneCommand::Clamp,
-    }
-}
-
 pub(super) fn transform2_from_document(document: SceneTransform2Document) -> Transform2 {
     Transform2 {
         translation: vec2_from_document(document.translation),

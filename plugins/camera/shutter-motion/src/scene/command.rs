@@ -1,4 +1,7 @@
+use std::sync::Arc;
+
 use amigo_math::{Curve1d, Vec2};
+use amigo_scene::{PluginSceneCommand, PluginSceneCommandPayload};
 
 pub const VELOCITY_2D_PLUGIN_SCENE_COMMAND_TYPE: &str =
     "amigo.camera.shutter-motion.scene-command.Velocity2d";
@@ -31,7 +34,7 @@ impl Velocity2dSceneCommand {
 #[derive(Debug, Clone, PartialEq)]
 pub struct Velocity2dPluginSceneCommandPayload(pub Velocity2dSceneCommand);
 
-impl crate::PluginSceneCommandPayload for Velocity2dPluginSceneCommandPayload {
+impl PluginSceneCommandPayload for Velocity2dPluginSceneCommandPayload {
     fn command_type(&self) -> &'static str {
         VELOCITY_2D_PLUGIN_SCENE_COMMAND_TYPE
     }
@@ -40,7 +43,7 @@ impl crate::PluginSceneCommandPayload for Velocity2dPluginSceneCommandPayload {
         &self.0
     }
 
-    fn eq_payload(&self, other: &dyn crate::PluginSceneCommandPayload) -> bool {
+    fn eq_payload(&self, other: &dyn PluginSceneCommandPayload) -> bool {
         other
             .command_as_any()
             .downcast_ref::<Velocity2dSceneCommand>()
@@ -48,12 +51,8 @@ impl crate::PluginSceneCommandPayload for Velocity2dPluginSceneCommandPayload {
     }
 }
 
-pub fn velocity_2d_plugin_scene_command(
-    command: Velocity2dSceneCommand,
-) -> crate::PluginSceneCommand {
-    crate::PluginSceneCommand::new(std::sync::Arc::new(Velocity2dPluginSceneCommandPayload(
-        command,
-    )))
+pub fn velocity_2d_plugin_scene_command(command: Velocity2dSceneCommand) -> PluginSceneCommand {
+    PluginSceneCommand::new(Arc::new(Velocity2dPluginSceneCommandPayload(command)))
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -95,7 +94,7 @@ impl Bounds2dSceneCommand {
 #[derive(Debug, Clone, PartialEq)]
 pub struct Bounds2dPluginSceneCommandPayload(pub Bounds2dSceneCommand);
 
-impl crate::PluginSceneCommandPayload for Bounds2dPluginSceneCommandPayload {
+impl PluginSceneCommandPayload for Bounds2dPluginSceneCommandPayload {
     fn command_type(&self) -> &'static str {
         BOUNDS_2D_PLUGIN_SCENE_COMMAND_TYPE
     }
@@ -104,7 +103,7 @@ impl crate::PluginSceneCommandPayload for Bounds2dPluginSceneCommandPayload {
         &self.0
     }
 
-    fn eq_payload(&self, other: &dyn crate::PluginSceneCommandPayload) -> bool {
+    fn eq_payload(&self, other: &dyn PluginSceneCommandPayload) -> bool {
         other
             .command_as_any()
             .downcast_ref::<Bounds2dSceneCommand>()
@@ -112,10 +111,8 @@ impl crate::PluginSceneCommandPayload for Bounds2dPluginSceneCommandPayload {
     }
 }
 
-pub fn bounds_2d_plugin_scene_command(command: Bounds2dSceneCommand) -> crate::PluginSceneCommand {
-    crate::PluginSceneCommand::new(std::sync::Arc::new(Bounds2dPluginSceneCommandPayload(
-        command,
-    )))
+pub fn bounds_2d_plugin_scene_command(command: Bounds2dSceneCommand) -> PluginSceneCommand {
+    PluginSceneCommand::new(Arc::new(Bounds2dPluginSceneCommandPayload(command)))
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -141,7 +138,7 @@ pub struct FreeflightMotion2dSceneCommand {
 #[derive(Debug, Clone, PartialEq)]
 pub struct FreeflightMotion2dPluginSceneCommandPayload(pub FreeflightMotion2dSceneCommand);
 
-impl crate::PluginSceneCommandPayload for FreeflightMotion2dPluginSceneCommandPayload {
+impl PluginSceneCommandPayload for FreeflightMotion2dPluginSceneCommandPayload {
     fn command_type(&self) -> &'static str {
         FREEFLIGHT_MOTION_2D_PLUGIN_SCENE_COMMAND_TYPE
     }
@@ -150,7 +147,7 @@ impl crate::PluginSceneCommandPayload for FreeflightMotion2dPluginSceneCommandPa
         &self.0
     }
 
-    fn eq_payload(&self, other: &dyn crate::PluginSceneCommandPayload) -> bool {
+    fn eq_payload(&self, other: &dyn PluginSceneCommandPayload) -> bool {
         other
             .command_as_any()
             .downcast_ref::<FreeflightMotion2dSceneCommand>()
@@ -160,10 +157,10 @@ impl crate::PluginSceneCommandPayload for FreeflightMotion2dPluginSceneCommandPa
 
 pub fn freeflight_motion_2d_plugin_scene_command(
     command: FreeflightMotion2dSceneCommand,
-) -> crate::PluginSceneCommand {
-    crate::PluginSceneCommand::new(std::sync::Arc::new(
-        FreeflightMotion2dPluginSceneCommandPayload(command),
-    ))
+) -> PluginSceneCommand {
+    PluginSceneCommand::new(Arc::new(FreeflightMotion2dPluginSceneCommandPayload(
+        command,
+    )))
 }
 
 impl FreeflightMotion2dSceneCommand {
@@ -214,5 +211,136 @@ impl FreeflightMotion2dSceneCommand {
         self.strafe_response_curve = strafe;
         self.turn_response_curve = turn;
         self
+    }
+}
+
+pub const MOTION_CONTROLLER_2D_PLUGIN_SCENE_COMMAND_TYPE: &str =
+    "amigo.camera.shutter-motion.scene-command.MotionController2d";
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct MotionController2dSceneCommand {
+    pub source_mod: String,
+    pub entity_name: String,
+    pub max_speed: f32,
+    pub acceleration: f32,
+    pub deceleration: f32,
+    pub air_acceleration: f32,
+    pub gravity: f32,
+    pub jump_velocity: f32,
+    pub terminal_velocity: f32,
+}
+
+impl MotionController2dSceneCommand {
+    pub fn new(
+        source_mod: impl Into<String>,
+        entity_name: impl Into<String>,
+        max_speed: f32,
+        acceleration: f32,
+        deceleration: f32,
+        air_acceleration: f32,
+        gravity: f32,
+        jump_velocity: f32,
+        terminal_velocity: f32,
+    ) -> Self {
+        Self {
+            source_mod: source_mod.into(),
+            entity_name: entity_name.into(),
+            max_speed,
+            acceleration,
+            deceleration,
+            air_acceleration,
+            gravity,
+            jump_velocity,
+            terminal_velocity,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct MotionController2dPluginSceneCommandPayload(pub MotionController2dSceneCommand);
+
+impl PluginSceneCommandPayload for MotionController2dPluginSceneCommandPayload {
+    fn command_type(&self) -> &'static str {
+        MOTION_CONTROLLER_2D_PLUGIN_SCENE_COMMAND_TYPE
+    }
+
+    fn command_as_any(&self) -> &dyn std::any::Any {
+        &self.0
+    }
+
+    fn eq_payload(&self, other: &dyn PluginSceneCommandPayload) -> bool {
+        other
+            .command_as_any()
+            .downcast_ref::<MotionController2dSceneCommand>()
+            .is_some_and(|command| command == &self.0)
+    }
+}
+
+pub fn motion_controller_2d_plugin_scene_command(
+    command: MotionController2dSceneCommand,
+) -> PluginSceneCommand {
+    PluginSceneCommand::new(Arc::new(MotionController2dPluginSceneCommandPayload(
+        command,
+    )))
+}
+
+pub const PROJECTILE_EMITTER_2D_PLUGIN_SCENE_COMMAND_TYPE: &str =
+    "amigo.camera.shutter-motion.scene-command.ProjectileEmitter2d";
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct ProjectileEmitter2dSceneCommand {
+    pub source_mod: String,
+    pub entity_name: String,
+    pub pool: String,
+    pub speed: f32,
+    pub spawn_offset: Vec2,
+    pub inherit_velocity_scale: f32,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct ProjectileEmitter2dPluginSceneCommandPayload(pub ProjectileEmitter2dSceneCommand);
+
+impl PluginSceneCommandPayload for ProjectileEmitter2dPluginSceneCommandPayload {
+    fn command_type(&self) -> &'static str {
+        PROJECTILE_EMITTER_2D_PLUGIN_SCENE_COMMAND_TYPE
+    }
+
+    fn command_as_any(&self) -> &dyn std::any::Any {
+        &self.0
+    }
+
+    fn eq_payload(&self, other: &dyn PluginSceneCommandPayload) -> bool {
+        other
+            .command_as_any()
+            .downcast_ref::<ProjectileEmitter2dSceneCommand>()
+            .is_some_and(|command| command == &self.0)
+    }
+}
+
+pub fn projectile_emitter_2d_plugin_scene_command(
+    command: ProjectileEmitter2dSceneCommand,
+) -> PluginSceneCommand {
+    PluginSceneCommand::new(Arc::new(ProjectileEmitter2dPluginSceneCommandPayload(
+        command,
+    )))
+}
+
+impl ProjectileEmitter2dSceneCommand {
+    pub fn new(
+        source_mod: impl Into<String>,
+        entity_name: impl Into<String>,
+        pool: impl Into<String>,
+        speed: f32,
+        spawn_offset: Vec2,
+        inherit_velocity_scale: f32,
+    ) -> Self {
+        Self {
+            source_mod: source_mod.into(),
+            entity_name: entity_name.into(),
+            pool: pool.into(),
+            speed,
+            spawn_offset,
+            inherit_velocity_scale,
+        }
     }
 }

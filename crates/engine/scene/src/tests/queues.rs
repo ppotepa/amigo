@@ -1,13 +1,12 @@
 use crate::{
     AabbCollider2dSceneCommand, KinematicBody2dSceneCommand, Material3dSceneCommand,
-    Mesh3dSceneCommand, MotionController2dSceneCommand, SceneCommand, SceneCommandQueue,
+    Mesh3dSceneCommand, SceneCommand, SceneCommandQueue,
     SceneEvent, SceneEventQueue, SceneKey, SceneSelectionCommandContext,
     SceneSelectionCommandOutcome, SceneService, SceneTransitionService,
     TileMapMarker2dSceneCommand, Trigger2dSceneCommand,
     aabb_collider_2d_plugin_scene_command, can_handle_scene_selection_scene_command,
     handle_scene_selection_scene_command, kinematic_body_2d_plugin_scene_command,
     material_3d_plugin_scene_command, mesh_3d_plugin_scene_command,
-    motion_controller_2d_plugin_scene_command,
     tilemap_marker_2d_plugin_scene_command, trigger_2d_plugin_scene_command,
 };
 use crate::{PluginSceneCommand, PluginSceneCommandPayload};
@@ -116,19 +115,6 @@ fn queues_domain_scene_commands() {
         ),
     )));
     commands.submit(SceneCommand::plugin(
-        motion_controller_2d_plugin_scene_command(MotionController2dSceneCommand::new(
-            "playground-sidescroller",
-            "playground-sidescroller-player",
-            180.0,
-            900.0,
-            1200.0,
-            500.0,
-            900.0,
-            -360.0,
-            720.0,
-        )),
-    ));
-    commands.submit(SceneCommand::plugin(
         tilemap_marker_2d_plugin_scene_command(TileMapMarker2dSceneCommand::new(
             "playground-sidescroller",
             "playground-sidescroller-player",
@@ -154,8 +140,8 @@ fn queues_domain_scene_commands() {
         ),
     )));
 
-    assert_eq!(commands.pending().len(), 11);
-    assert_eq!(commands.drain().len(), 11);
+    assert_eq!(commands.pending().len(), 10);
+    assert_eq!(commands.drain().len(), 10);
 }
 
 #[test]

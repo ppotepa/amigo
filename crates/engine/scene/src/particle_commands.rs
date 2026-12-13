@@ -15,46 +15,6 @@ pub const INPUT_ACTION_MAP_PLUGIN_SCENE_COMMAND_TYPE: &str =
 pub const BEHAVIOR_PLUGIN_SCENE_COMMAND_TYPE: &str = "amigo.behavior.scene-command.Behavior";
 pub const SCRIPT_COMPONENT_PLUGIN_SCENE_COMMAND_TYPE: &str =
     "amigo.scripting-rhai.scene-command.ScriptComponent";
-pub const PROJECTILE_EMITTER_2D_PLUGIN_SCENE_COMMAND_TYPE: &str =
-    "amigo.camera.shutter-motion.scene-command.ProjectileEmitter2d";
-
-#[derive(Debug, Clone, PartialEq)]
-pub struct ProjectileEmitter2dSceneCommand {
-    pub source_mod: String,
-    pub entity_name: String,
-    pub pool: String,
-    pub speed: f32,
-    pub spawn_offset: Vec2,
-    pub inherit_velocity_scale: f32,
-}
-
-#[derive(Debug, Clone, PartialEq)]
-pub struct ProjectileEmitter2dPluginSceneCommandPayload(pub ProjectileEmitter2dSceneCommand);
-
-impl crate::PluginSceneCommandPayload for ProjectileEmitter2dPluginSceneCommandPayload {
-    fn command_type(&self) -> &'static str {
-        PROJECTILE_EMITTER_2D_PLUGIN_SCENE_COMMAND_TYPE
-    }
-
-    fn command_as_any(&self) -> &dyn std::any::Any {
-        &self.0
-    }
-
-    fn eq_payload(&self, other: &dyn crate::PluginSceneCommandPayload) -> bool {
-        other
-            .command_as_any()
-            .downcast_ref::<ProjectileEmitter2dSceneCommand>()
-            .is_some_and(|command| command == &self.0)
-    }
-}
-
-pub fn projectile_emitter_2d_plugin_scene_command(
-    command: ProjectileEmitter2dSceneCommand,
-) -> crate::PluginSceneCommand {
-    crate::PluginSceneCommand::new(std::sync::Arc::new(
-        ProjectileEmitter2dPluginSceneCommandPayload(command),
-    ))
-}
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct InputActionMapSceneCommand {
@@ -624,24 +584,4 @@ pub struct ParticleEmitter2dSceneCommand {
     pub alpha_curve: Curve1d,
     pub speed_curve: Curve1d,
     pub forces: Vec<ParticleForce2dSceneCommand>,
-}
-
-impl ProjectileEmitter2dSceneCommand {
-    pub fn new(
-        source_mod: impl Into<String>,
-        entity_name: impl Into<String>,
-        pool: impl Into<String>,
-        speed: f32,
-        spawn_offset: Vec2,
-        inherit_velocity_scale: f32,
-    ) -> Self {
-        Self {
-            source_mod: source_mod.into(),
-            entity_name: entity_name.into(),
-            pool: pool.into(),
-            speed,
-            spawn_offset,
-            inherit_velocity_scale,
-        }
-    }
 }

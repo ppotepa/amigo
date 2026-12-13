@@ -290,26 +290,74 @@ pub fn bounds_2d_descriptor() -> ComponentTypeDescriptor {
 }
 
 #[derive(Default)]
-pub struct Motion2dComponentMetadataProvider;
+pub struct Velocity2dComponentMetadataProvider;
 
-impl ComponentMetadataProvider for Motion2dComponentMetadataProvider {
+impl ComponentMetadataProvider for Velocity2dComponentMetadataProvider {
     fn provider_id(&self) -> &'static str {
-        "amigo.camera.shutter-motion.component-metadata"
+        "amigo.camera.shutter-motion.component-metadata.Velocity2D"
     }
 
     fn register_component_metadata(&self, registry: &mut ComponentRegistry) {
         registry
             .try_insert(velocity_2d_descriptor())
             .expect("duplicate Velocity2D component metadata");
+    }
+}
+
+#[derive(Default)]
+pub struct MotionController2dComponentMetadataProvider;
+
+impl ComponentMetadataProvider for MotionController2dComponentMetadataProvider {
+    fn provider_id(&self) -> &'static str {
+        "amigo.camera.shutter-motion.component-metadata.MotionController2D"
+    }
+
+    fn register_component_metadata(&self, registry: &mut ComponentRegistry) {
         registry
             .try_insert(motion_controller_2d_descriptor())
             .expect("duplicate MotionController2D component metadata");
+    }
+}
+
+#[derive(Default)]
+pub struct ProjectileEmitter2dComponentMetadataProvider;
+
+impl ComponentMetadataProvider for ProjectileEmitter2dComponentMetadataProvider {
+    fn provider_id(&self) -> &'static str {
+        "amigo.camera.shutter-motion.component-metadata.ProjectileEmitter2D"
+    }
+
+    fn register_component_metadata(&self, registry: &mut ComponentRegistry) {
         registry
             .try_insert(projectile_emitter_2d_descriptor())
             .expect("duplicate ProjectileEmitter2D component metadata");
+    }
+}
+
+#[derive(Default)]
+pub struct FreeflightMotion2dComponentMetadataProvider;
+
+impl ComponentMetadataProvider for FreeflightMotion2dComponentMetadataProvider {
+    fn provider_id(&self) -> &'static str {
+        "amigo.camera.shutter-motion.component-metadata.FreeflightMotion2D"
+    }
+
+    fn register_component_metadata(&self, registry: &mut ComponentRegistry) {
         registry
             .try_insert(freeflight_motion_2d_descriptor())
             .expect("duplicate FreeflightMotion2D component metadata");
+    }
+}
+
+#[derive(Default)]
+pub struct Bounds2dComponentMetadataProvider;
+
+impl ComponentMetadataProvider for Bounds2dComponentMetadataProvider {
+    fn provider_id(&self) -> &'static str {
+        "amigo.camera.shutter-motion.component-metadata.Bounds2D"
+    }
+
+    fn register_component_metadata(&self, registry: &mut ComponentRegistry) {
         registry
             .try_insert(bounds_2d_descriptor())
             .expect("duplicate Bounds2D component metadata");
@@ -341,14 +389,37 @@ mod tests {
             .register(ComponentMetadataProviderRegistry::default())
             .unwrap();
 
-        register_component_metadata_provider(&registry, Motion2dComponentMetadataProvider).unwrap();
+        register_component_metadata_provider(&registry, Velocity2dComponentMetadataProvider)
+            .unwrap();
+        register_component_metadata_provider(
+            &registry,
+            MotionController2dComponentMetadataProvider,
+        )
+        .unwrap();
+        register_component_metadata_provider(
+            &registry,
+            ProjectileEmitter2dComponentMetadataProvider,
+        )
+        .unwrap();
+        register_component_metadata_provider(
+            &registry,
+            FreeflightMotion2dComponentMetadataProvider,
+        )
+        .unwrap();
+        register_component_metadata_provider(&registry, Bounds2dComponentMetadataProvider).unwrap();
 
         let providers = registry
             .resolve::<ComponentMetadataProviderRegistry>()
             .expect("metadata provider registry should remain registered");
         assert_eq!(
             providers.provider_ids(),
-            vec!["amigo.camera.shutter-motion.component-metadata"]
+            vec![
+                "amigo.camera.shutter-motion.component-metadata.Velocity2D",
+                "amigo.camera.shutter-motion.component-metadata.MotionController2D",
+                "amigo.camera.shutter-motion.component-metadata.ProjectileEmitter2D",
+                "amigo.camera.shutter-motion.component-metadata.FreeflightMotion2D",
+                "amigo.camera.shutter-motion.component-metadata.Bounds2D",
+            ]
         );
 
         let component_registry = component_registry_with_providers(Some(providers.as_ref()));

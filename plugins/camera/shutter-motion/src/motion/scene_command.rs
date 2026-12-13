@@ -1,12 +1,15 @@
 use amigo_core::{AmigoError, AmigoResult};
 use amigo_scene::{
-    format_scene_command, Bounds2dSceneCommand, BoundsBehavior2dSceneCommand,
-    EntityPoolSceneCommand, EntityPoolSceneService, FreeflightMotion2dSceneCommand,
-    LifetimeSceneCommand, LifetimeSceneService, MotionController2dSceneCommand,
-    ProjectileEmitter2dSceneCommand, SceneCommand, SceneEvent, SceneEventQueue, SceneService,
-    Velocity2dSceneCommand, BOUNDS_2D_PLUGIN_SCENE_COMMAND_TYPE,
-    ENTITY_POOL_PLUGIN_SCENE_COMMAND_TYPE, FREEFLIGHT_MOTION_2D_PLUGIN_SCENE_COMMAND_TYPE,
-    LIFETIME_PLUGIN_SCENE_COMMAND_TYPE, MOTION_CONTROLLER_2D_PLUGIN_SCENE_COMMAND_TYPE,
+    format_scene_command, EntityPoolSceneCommand, EntityPoolSceneService, LifetimeSceneCommand,
+    LifetimeSceneService, SceneCommand, SceneEvent, SceneEventQueue, SceneService,
+    ENTITY_POOL_PLUGIN_SCENE_COMMAND_TYPE, LIFETIME_PLUGIN_SCENE_COMMAND_TYPE,
+};
+
+use crate::scene::{
+    Bounds2dSceneCommand, BoundsBehavior2dSceneCommand, FreeflightMotion2dSceneCommand,
+    MotionController2dSceneCommand, ProjectileEmitter2dSceneCommand, Velocity2dSceneCommand,
+    BOUNDS_2D_PLUGIN_SCENE_COMMAND_TYPE, FREEFLIGHT_MOTION_2D_PLUGIN_SCENE_COMMAND_TYPE,
+    MOTION_CONTROLLER_2D_PLUGIN_SCENE_COMMAND_TYPE,
     PROJECTILE_EMITTER_2D_PLUGIN_SCENE_COMMAND_TYPE, VELOCITY_2D_PLUGIN_SCENE_COMMAND_TYPE,
 };
 
