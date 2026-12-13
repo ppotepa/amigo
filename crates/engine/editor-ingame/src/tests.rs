@@ -770,7 +770,7 @@ fn render_stack_collects_entities_by_render_layer() {
         children: vec![component],
     };
     let graph = test_graph(vec![layer, entity]);
-    let layers = crate::overlay::collect_render_stack(&graph);
+    let layers = crate::overlay::tree::collect_render_stack(&graph);
     assert_eq!(layers.len(), 1);
     assert_eq!(layers[0].id, "midground");
     assert_eq!(layers[0].entities.len(), 1);
@@ -927,13 +927,13 @@ fn tree_visibility_respects_collapse_but_filter_forces_matching_descendants_visi
     let mut collapsed = std::collections::BTreeSet::new();
     collapsed.insert("parent".to_owned());
 
-    assert!(crate::overlay::is_tree_node_visible(
+    assert!(crate::overlay::tree::is_tree_node_visible(
         &graph, "parent", "", &collapsed
     ));
-    assert!(!crate::overlay::is_tree_node_visible(
+    assert!(!crate::overlay::tree::is_tree_node_visible(
         &graph, "child", "", &collapsed
     ));
-    assert!(crate::overlay::is_tree_node_visible(
+    assert!(crate::overlay::tree::is_tree_node_visible(
         &graph, "child", "rain", &collapsed
     ));
 }
@@ -1031,7 +1031,7 @@ fn tree_filter_matches_light_semantic_fields() {
         source_files: vec!["scene.yml".into()],
         nodes: vec![light],
     };
-    assert!(crate::overlay::is_tree_node_visible(
+    assert!(crate::overlay::tree::is_tree_node_visible(
         &graph,
         "light",
         "skyline",
@@ -1120,10 +1120,8 @@ fn unsupported_and_readonly_properties_have_no_hit_target() {
         true,
         binding,
     );
-    assert!(!crate::overlay::property_has_editable_hit_target(
-        &unsupported
-    ));
-    assert!(!crate::overlay::property_has_editable_hit_target(&readonly));
+    assert!(!crate::overlay::properties::property_has_editable_hit_target(&unsupported));
+    assert!(!crate::overlay::properties::property_has_editable_hit_target(&readonly));
 }
 
 #[test]
@@ -1153,7 +1151,7 @@ fn only_supported_generic_editors_have_hit_targets() {
         false,
         binding,
     );
-    assert!(crate::overlay::property_has_editable_hit_target(&number));
-    assert!(!crate::overlay::property_has_editable_hit_target(&text));
-    assert!(!crate::overlay::property_has_editable_hit_target(&asset));
+    assert!(crate::overlay::properties::property_has_editable_hit_target(&number));
+    assert!(!crate::overlay::properties::property_has_editable_hit_target(&text));
+    assert!(!crate::overlay::properties::property_has_editable_hit_target(&asset));
 }
