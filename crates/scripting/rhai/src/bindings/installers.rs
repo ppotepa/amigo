@@ -1,5 +1,7 @@
 use std::collections::BTreeSet;
 
+use amigo_scripting_rhai_api::ResolvedRhaiDomains;
+
 type Installer = fn(&mut rhai::Engine);
 
 fn installer(namespace: &str) -> Option<Installer> {
@@ -31,8 +33,16 @@ fn installer(namespace: &str) -> Option<Installer> {
     }
 }
 
-pub(crate) fn install_declared(engine: &mut rhai::Engine, namespaces: &[String]) {
-    let mut installed = BTreeSet::new();
+pub(crate) fn install_declared(
+    engine: &mut rhai::Engine,
+    namespaces: &[String],
+    domains: &ResolvedRhaiDomains,
+) {
+    for bindings in &domains.bindings {
+        bindings.register_api(engine);
+    }
+    super::world_root::register_domain_getters(engine, domains.namespaces());
+    let mut installed: BTreeSet<String> = domains.namespaces().map(str::to_owned).collect();
     for namespace in namespaces {
         if !installed.insert(namespace.clone()) {
             continue;

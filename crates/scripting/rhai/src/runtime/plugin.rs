@@ -53,6 +53,10 @@ impl RuntimePlugin for RhaiScriptingPlugin {
             registry.register(InspectRequestService::default())?;
         }
 
+        if !registry.has::<amigo_scripting_rhai_api::RhaiDomainBindingsRegistry>() {
+            registry.register(amigo_scripting_rhai_api::RhaiDomainBindingsRegistry::default())?;
+        }
+
         let mut runtime = RhaiScriptRuntime::from_services(RhaiRuntimeServices::resolve(registry));
         if let Some(host) = registry.resolve::<amigo_playground_api::PlaygroundHostService>() {
             crate::plugin_bindings::register_playground_bindings(&mut runtime.engine,host);
@@ -114,10 +118,11 @@ fn build_engine(
     source_context: Arc<Mutex<Option<ScriptSourceContext>>>,
     runtime_control: Option<Arc<RuntimeControlService>>,
     binding_namespaces: Vec<String>,
+    domains: &amigo_scripting_rhai_api::ResolvedRhaiDomains,
 ) -> rhai::Engine {
     let mut engine = rhai::Engine::new();
     crate::sandbox::configure_rhai_sandbox(&mut engine);
-    register_world_api(&mut engine, &binding_namespaces);
+    register_world_api(&mut engine, &binding_namespaces, domains);
     crate::bindings::controls::register(&mut engine, runtime_control.clone());
 
     let get_entity_world = world.clone();

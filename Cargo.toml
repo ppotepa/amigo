@@ -42,6 +42,7 @@ members = [
     "crates/platform/input-winit",
     "crates/scripting/api",
     "crates/scripting/rhai",
+    "crates/scripting/rhai-api",
     "crates/2d/composition",
     "crates/2d/material-api",
     "crates/2d/spatial",
@@ -183,6 +184,7 @@ amigo-app-host-api = { path = "crates/platform/app-host-api" }
 amigo-app-host-winit = { path = "crates/platform/app-host-winit" }
 amigo-scripting-api = { path = "crates/scripting/api" }
 amigo-scripting-rhai = { path = "crates/scripting/rhai" }
+amigo-scripting-rhai-api = { path = "crates/scripting/rhai-api" }
 amigo-2d-composition = { path = "crates/2d/composition" }
 amigo-material-api = { path = "crates/2d/material-api" }
 amigo-2d-spatial = { path = "crates/2d/spatial" }

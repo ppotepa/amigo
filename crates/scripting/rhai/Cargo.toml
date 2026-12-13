@@ -34,6 +34,7 @@ amigo-runtime.workspace = true
 amigo-runtime-control.workspace = true
 amigo-scene.workspace = true
 amigo-scripting-api.workspace = true
+amigo-scripting-rhai-api.workspace = true
 amigo-session.workspace = true
 amigo-state.workspace = true
 amigo-ui.workspace = true

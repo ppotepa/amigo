@@ -196,6 +196,7 @@ impl RhaiScriptRuntime {
             None,
             None,
             Vec::new(),
+            Default::default(),
         )
     }
 
@@ -256,6 +257,7 @@ impl RhaiScriptRuntime {
             None,
             None,
             Vec::new(),
+            Default::default(),
         )
     }
 
@@ -290,6 +292,7 @@ impl RhaiScriptRuntime {
         inspect_requests: Option<Arc<amigo_editor_api::InspectRequestService>>,
         runtime_control: Option<Arc<amigo_runtime_control::RuntimeControlService>>,
         mut binding_namespaces: Vec<String>,
+        domains: amigo_scripting_rhai_api::ResolvedRhaiDomains,
     ) -> Self {
         if binding_namespaces.is_empty() {
             // Direct/test construction has no provider registry. Keep the
@@ -331,7 +334,8 @@ impl RhaiScriptRuntime {
             console_queue.clone(),
             trace_service,
             inspect_requests,
-        );
+        )
+        .with_domains(domains.values.clone());
         let source_context = Arc::new(Mutex::new(None));
         Self {
             engine: build_engine(
@@ -339,6 +343,7 @@ impl RhaiScriptRuntime {
                 source_context.clone(),
                 runtime_control,
                 binding_namespaces,
+                &domains,
             ),
             scripts: Mutex::new(BTreeMap::new()),
             console_scopes: Mutex::new(BTreeMap::new()),
