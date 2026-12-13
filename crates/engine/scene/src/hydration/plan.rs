@@ -1,6 +1,5 @@
 use super::style::{parse_color_rgba_hex, ui_theme_from_component};
 use super::*;
-use amigo_2d_spatial::{RenderDepth2dSceneCommand, RenderDepthMode2dSceneCommand};
 use amigo_assets::AssetKey;
 use amigo_camera::{RenderContributions2dSceneCommand, camera_optical_response_from_document};
 use amigo_render_api::PostFxScope2d;
@@ -15,38 +14,35 @@ use crate::{
     AabbCollider2dSceneCommand, ActivationEntrySceneCommand, ActivationSetSceneCommand,
     AudioCueSceneCommand, BehaviorConditionSceneCommand, BehaviorSceneCommand,
     Bounds2dSceneCommand, BoxCollider3dSceneCommand, CameraFollow2dSceneCommand,
-    CircleCollider2dSceneCommand, CollisionEventRule2dSceneCommand, DepthCurve2dSceneCommand,
-    DepthSpace2dSceneCommand, EntityPoolSceneCommand, EventPipelineSceneCommand,
-    FreeflightMotion2dSceneCommand, InputActionMapSceneCommand, KinematicBody2dSceneCommand,
-    LifetimeSceneCommand, LightGroup2dSceneCommand, LightGroup2dSourceDocument,
-    LightGroup2dSourceKindSceneCommand, LightGroup2dSourceSceneCommand, LightRoute2dSceneCommand,
+    CircleCollider2dSceneCommand, CollisionEventRule2dSceneCommand, EntityPoolSceneCommand,
+    EventPipelineSceneCommand, FreeflightMotion2dSceneCommand, InputActionMapSceneCommand,
+    KinematicBody2dSceneCommand, LifetimeSceneCommand, LightGroup2dSceneCommand,
+    LightGroup2dSourceDocument, LightGroup2dSourceKindSceneCommand, LightGroup2dSourceSceneCommand,
     Material3dSceneCommand, Mesh3dSceneCommand, MotionController2dSceneCommand,
-    OpticalLayerRole2dDocument, OpticalLayerRole2dSceneCommand, Parallax2dSceneCommand,
-    PhysicsSpawner3dSceneCommand, PhysicsWorld3dSceneCommand, PostFx2dDocument,
-    ProjectileEmitter2dSceneCommand, RenderContributionsDocument, RenderDepth2dDocument,
-    RenderDepthMode2dDocument, RenderLayer2dSceneCommand, RigidBody3dSceneCommand, SceneCommand,
-    SceneComponentDocument, SceneDocument, SceneDocumentResult, SceneEntityLifecycleOverride,
-    ScenePropertyValue, ScriptComponentSceneCommand, StaticBoxCollider3dSceneCommand,
-    StaticCollider2dSceneCommand, Text3dSceneCommand, TileMapMarker2dSceneCommand,
-    Trigger2dSceneCommand, UiModelBindingsSceneCommand, UiSceneCommand, UiThemeSetSceneCommand,
-    Velocity2dSceneCommand, aabb_collider_2d_plugin_scene_command, audio_cue_plugin_scene_command,
+    Parallax2dSceneCommand, PhysicsSpawner3dSceneCommand, PhysicsWorld3dSceneCommand,
+    PostFx2dDocument, ProjectileEmitter2dSceneCommand, RenderContributionsDocument,
+    RigidBody3dSceneCommand, SceneCommand, SceneComponentDocument, SceneDocument,
+    SceneDocumentResult, SceneEntityLifecycleOverride, ScenePropertyValue,
+    ScriptComponentSceneCommand, StaticBoxCollider3dSceneCommand, StaticCollider2dSceneCommand,
+    Text3dSceneCommand, TileMapMarker2dSceneCommand, Trigger2dSceneCommand,
+    UiModelBindingsSceneCommand, UiSceneCommand, UiThemeSetSceneCommand, Velocity2dSceneCommand,
+    aabb_collider_2d_plugin_scene_command, audio_cue_plugin_scene_command,
     behavior_plugin_scene_command, bounds_2d_plugin_scene_command,
     box_collider_3d_plugin_scene_command, camera_follow_2d_plugin_scene_command,
     circle_collider_2d_plugin_scene_command, collision_event_rule_2d_plugin_scene_command,
     entity_pool_plugin_scene_command, event_pipeline_plugin_scene_command,
     freeflight_motion_2d_plugin_scene_command, input_action_map_plugin_scene_command,
     kinematic_body_2d_plugin_scene_command, lifetime_plugin_scene_command,
-    light_group_2d_plugin_scene_command, light_route_2d_plugin_scene_command,
-    material_3d_plugin_scene_command, mesh_3d_plugin_scene_command,
-    motion_controller_2d_plugin_scene_command, parallax_2d_plugin_scene_command,
-    physics_spawner_3d_plugin_scene_command, physics_world_3d_plugin_scene_command,
-    projectile_emitter_2d_plugin_scene_command, render_layer_2d_plugin_scene_command,
+    light_group_2d_plugin_scene_command, material_3d_plugin_scene_command,
+    mesh_3d_plugin_scene_command, motion_controller_2d_plugin_scene_command,
+    parallax_2d_plugin_scene_command, physics_spawner_3d_plugin_scene_command,
+    physics_world_3d_plugin_scene_command, projectile_emitter_2d_plugin_scene_command,
     rigid_body_3d_plugin_scene_command, script_component_plugin_scene_command,
     static_box_collider_3d_plugin_scene_command, static_collider_2d_plugin_scene_command,
     text_3d_plugin_scene_command, tilemap_marker_2d_plugin_scene_command,
     trigger_2d_plugin_scene_command, ui_document_plugin_scene_command,
     ui_model_bindings_plugin_scene_command, ui_theme_set_plugin_scene_command,
-    velocity_2d_plugin_scene_command, visual2d_spatial_plugin_scene_command,
+    velocity_2d_plugin_scene_command,
 };
 
 #[derive(Debug, Clone, PartialEq)]
@@ -61,7 +57,7 @@ pub fn build_scene_hydration_plan(
     source_mod: &str,
     document: &SceneDocument,
 ) -> SceneDocumentResult<SceneHydrationPlan> {
-    build_scene_hydration_plan_with_component_hydrators(source_mod, document, None, None)
+    build_scene_hydration_plan_with_registries(source_mod, document, None, None, None)
 }
 
 pub fn build_scene_hydration_plan_for_runtime(
@@ -81,15 +77,6 @@ pub fn build_scene_hydration_plan_for_runtime(
     )
 }
 
-pub fn build_scene_hydration_plan_with_component_hydrators(
-    source_mod: &str,
-    document: &SceneDocument,
-    hydrators: Option<&crate::ComponentHydratorRegistry>,
-    schemas: Option<&crate::ComponentSchemaRegistry>,
-) -> SceneDocumentResult<SceneHydrationPlan> {
-    build_scene_hydration_plan_with_registries(source_mod, document, hydrators, schemas, None)
-}
-
 pub fn build_scene_hydration_plan_with_registries(
     source_mod: &str,
     document: &SceneDocument,
@@ -105,10 +92,10 @@ pub fn build_scene_hydration_plan_with_registries(
     // typed reference extraction in graph::build_semantic_scene_graph.
     let mut commands = Vec::new();
 
-    hydrate_visual2d(source_mod, document, &mut commands)?;
     if let Some(document_hydrators) = document_hydrators {
         document_hydrators.hydrate(source_mod, document, &mut commands)?;
     }
+    hydrate_visual2d(source_mod, document, &mut commands)?;
 
     for entity in &document.entities {
         let entity_name = entity.display_name();
@@ -271,44 +258,6 @@ fn hydrate_visual2d(
     document: &SceneDocument,
     commands: &mut Vec<SceneCommand>,
 ) -> SceneDocumentResult<()> {
-    let depth_space = document.visual2d.spatial.depth_space.to_runtime();
-    commands.push(SceneCommand::Plugin {
-        command: visual2d_spatial_plugin_scene_command(DepthSpace2dSceneCommand {
-            near_m: depth_space.near_m,
-            far_m: depth_space.far_m,
-            curve: match depth_space.curve {
-                amigo_2d_spatial::DepthCurve2d::Linear => DepthCurve2dSceneCommand::Linear,
-                amigo_2d_spatial::DepthCurve2d::Logarithmic => {
-                    DepthCurve2dSceneCommand::Logarithmic
-                }
-            },
-        }),
-    });
-    for layer in &document.visual2d.render_layers {
-        commands.push(SceneCommand::Plugin {
-            command: render_layer_2d_plugin_scene_command(RenderLayer2dSceneCommand {
-                source_mod: source_mod.to_owned(),
-                id: layer.id.clone(),
-                label: layer.label.clone(),
-                order: layer.order,
-                visible: layer.visible,
-                opacity: layer.opacity.clamp(0.0, 1.0),
-                depth: render_depth_from_document(&layer.depth, depth_space),
-                optical_role: optical_layer_role_from_document(layer.optical_role),
-            }),
-        });
-    }
-
-    for route in &document.visual2d.light_routes {
-        commands.push(SceneCommand::Plugin {
-            command: light_route_2d_plugin_scene_command(LightRoute2dSceneCommand {
-                source_mod: source_mod.to_owned(),
-                receiver_layer: route.receiver_layer.clone(),
-                groups: route.groups.clone(),
-            }),
-        });
-    }
-
     for group in &document.visual2d.light_groups {
         commands.push(SceneCommand::Plugin {
             command: light_group_2d_plugin_scene_command(LightGroup2dSceneCommand {
@@ -451,52 +400,6 @@ fn light_group_render_contribution_defaults(
     ])
 }
 
-fn optical_layer_role_from_document(
-    role: OpticalLayerRole2dDocument,
-) -> OpticalLayerRole2dSceneCommand {
-    match role {
-        OpticalLayerRole2dDocument::WorldSurface => OpticalLayerRole2dSceneCommand::WorldSurface,
-        OpticalLayerRole2dDocument::SceneMedium => OpticalLayerRole2dSceneCommand::SceneMedium,
-        OpticalLayerRole2dDocument::ForegroundMedium => {
-            OpticalLayerRole2dSceneCommand::ForegroundMedium
-        }
-        OpticalLayerRole2dDocument::LensSurface => OpticalLayerRole2dSceneCommand::LensSurface,
-        OpticalLayerRole2dDocument::Overlay => OpticalLayerRole2dSceneCommand::Overlay,
-        OpticalLayerRole2dDocument::Debug => OpticalLayerRole2dSceneCommand::Debug,
-    }
-}
-
-fn render_depth_from_document(
-    depth: &RenderDepth2dDocument,
-    depth_space: amigo_2d_spatial::DepthSpace2d,
-) -> RenderDepth2dSceneCommand {
-    let source = match depth.mode {
-        RenderDepthMode2dDocument::DepthMap => DepthSource2d::DepthMap,
-        RenderDepthMode2dDocument::Distance => DepthSource2d::Distance {
-            meters: depth.distance_m.unwrap_or(depth_space.near_m),
-        },
-        RenderDepthMode2dDocument::ZDepth => DepthSource2d::ZDepth {
-            value: depth.z_depth,
-        },
-        RenderDepthMode2dDocument::Infinity => DepthSource2d::Infinity,
-        RenderDepthMode2dDocument::Overlay => DepthSource2d::Overlay,
-    };
-    let resolved = resolve_depth_source(source, depth_space);
-
-    RenderDepth2dSceneCommand {
-        mode: match depth.mode {
-            RenderDepthMode2dDocument::DepthMap => RenderDepthMode2dSceneCommand::DepthMap,
-            RenderDepthMode2dDocument::Distance => RenderDepthMode2dSceneCommand::Distance,
-            RenderDepthMode2dDocument::ZDepth => RenderDepthMode2dSceneCommand::ZDepth,
-            RenderDepthMode2dDocument::Infinity => RenderDepthMode2dSceneCommand::Infinity,
-            RenderDepthMode2dDocument::Overlay => RenderDepthMode2dSceneCommand::Overlay,
-        },
-        distance_m: resolved.distance_m,
-        z_depth: resolved.z_depth.clamp(0.0, 1.0),
-        blur_scale: depth.blur_scale.clamp(0.0, 4.0),
-    }
-}
-
 fn component_post_fx_documents(component: &SceneComponentDocument) -> Option<&[PostFx2dDocument]> {
     component.post_fx_documents()
 }
@@ -600,4 +503,3 @@ fn light_group_source_from_document(
         }
     }
 }
-use amigo_2d_spatial::{DepthSource2d, resolve_depth_source};

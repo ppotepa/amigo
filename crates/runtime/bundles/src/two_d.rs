@@ -16,7 +16,7 @@ use amigo_particles_2d_plugin::{
 use amigo_runtime::{PluginBundle, Runtime, RuntimeBuilder, RuntimePlugin, ServiceRegistry};
 use amigo_scene::{
     SceneCommand, SceneDocument, SceneEntityDocument, SceneMetadataDocument,
-    build_scene_hydration_plan_with_component_hydrators, plugin_component_document,
+    build_scene_hydration_plan_with_registries, plugin_component_document,
 };
 use amigo_session::RuntimeSession;
 use amigo_shutter_motion_plugin::{MOTION_2D_PLUGIN, Motion2dSceneService};
@@ -128,11 +128,12 @@ pub fn load_particle_preset_file(source_mod: &str, path: &Path) -> AmigoResult<P
             components: vec![emitter_component],
         }],
     };
-    let plan = build_scene_hydration_plan_with_component_hydrators(
+    let plan = build_scene_hydration_plan_with_registries(
         source_mod,
         &scene_document,
         Some(&hydrators),
         Some(&component_schemas),
+        None,
     )
     .map_err(|error| {
         AmigoError::Message(format!(
