@@ -1,5 +1,6 @@
 use super::super::*;
-use amigo_camera_core_plugin::{CameraId, CameraService};
+use amigo_camera::CameraId;
+use amigo_camera_core_plugin::CameraService;
 use amigo_layered_image_2d_plugin::LayeredImageSceneService;
 use amigo_particles_2d_plugin::Particle2dSceneService;
 use amigo_render_api::VisualSourceKind2d;

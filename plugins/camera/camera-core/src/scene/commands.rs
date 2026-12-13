@@ -10,7 +10,8 @@ use super::command::{
     Camera2dSceneCommand, CameraExposureMode2dSceneCommand, CameraFocus2dSceneCommand,
     CAMERA_2D_PLUGIN_SCENE_COMMAND_TYPE,
 };
-use crate::{CameraFollow2dSceneService, CameraId, CameraService, Parallax2dSceneService};
+use crate::{CameraFollow2dSceneService, CameraService, Parallax2dSceneService};
+use amigo_camera::CameraId;
 use amigo_camera_optics_plugin::runtime::{
     Camera2dRuntimeState, CameraAperture2d, CameraAutoExposure2d, CameraDepthOfField2d,
     CameraExposure2d, CameraExposureMode2d, CameraFilm2d, CameraFocus2d, CameraLens2d,

@@ -1,10 +1,10 @@
 use std::sync::Arc;
 
-use crate::{
-    Camera2dRuntimeState, CameraFocus2d, CameraFocusTarget2dService, CameraId,
-    CameraQualityProfile2d, CameraService,
-};
+use crate::{CameraFocusTarget2dService, CameraService};
 use amigo_assets::AssetCatalog;
+use amigo_camera::CameraId;
+use amigo_camera_optics_plugin::runtime::{Camera2dRuntimeState, CameraFocus2d};
+use amigo_camera_profiles_plugin::api::CameraQualityProfile2d;
 use amigo_render_api::RainGlassPatch;
 use amigo_runtime::ServiceRegistry;
 use amigo_scripting_rhai_api::RhaiDomainBindings;
