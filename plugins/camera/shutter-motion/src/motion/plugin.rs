@@ -110,6 +110,14 @@ impl RuntimePlugin for Motion2dPlugin {
                     .register(command_type, Arc::new(crate::Motion2dSceneCommandHandler));
             }
         }
+        amigo_scripting_rhai_api::register_rhai_domain_bindings(
+            registry,
+            crate::scripting::rhai_api::MotionRhaiBindings,
+        )?;
+        amigo_scripting_rhai_api::register_rhai_domain_bindings(
+            registry,
+            crate::scripting::rhai_api::ProjectilesRhaiBindings,
+        )?;
         registry.required::<SystemRegistry>()?.register_fn(
             SystemPhase::Update,
             "motion_2d",

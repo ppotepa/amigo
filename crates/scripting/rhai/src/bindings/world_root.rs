@@ -33,13 +33,11 @@ use crate::bindings::light2d::Light2dApi;
 use crate::bindings::material3d::Material3dApi;
 use crate::bindings::mesh3d::Mesh3dApi;
 use crate::bindings::mod_api::ModApi;
-use crate::bindings::motion::MotionApi;
 use crate::bindings::particles::ParticlesApi;
 use crate::bindings::physics::PhysicsApi;
 use crate::bindings::physics3d::Physics3dApi;
 use crate::bindings::pools::PoolsApi;
 use crate::bindings::postfx::PostFxApi;
-use crate::bindings::projectiles::ProjectilesApi;
 use crate::bindings::random::{RandomApi, ScriptRandomState};
 use crate::bindings::render2d::Render2dApi;
 use crate::bindings::runtime::RuntimeApi;
@@ -69,13 +67,11 @@ pub struct WorldApi {
     physics3d: Physics3dApi,
     postfx: PostFxApi,
     pools: PoolsApi,
-    projectiles: ProjectilesApi,
     random: RandomApi,
     time: TimeApi,
     assets: AssetsApi,
     audio: AudioApi,
     mod_api: ModApi,
-    motion: MotionApi,
     particles: ParticlesApi,
     state: StateApi,
     session: SessionApi,
@@ -176,13 +172,6 @@ impl WorldApi {
                 pools: pool_scene.clone(),
                 lifetimes: lifetime_scene.clone(),
             },
-            projectiles: ProjectilesApi {
-                scene: scene.clone(),
-                motion_scene: motion_scene.clone(),
-                physics_scene,
-                pools: pool_scene,
-                lifetimes: lifetime_scene,
-            },
             random: RandomApi {
                 state: Arc::new(ScriptRandomState::default()),
             },
@@ -198,7 +187,6 @@ impl WorldApi {
                 launch_selection: launch_selection.clone(),
                 mod_catalog,
             },
-            motion: MotionApi { motion_scene },
             particles: ParticlesApi {
                 particles: particle_scene,
                 presets: particle_preset_scene,
@@ -305,10 +293,6 @@ impl WorldApi {
         self.pools.clone()
     }
 
-    pub fn projectiles(&mut self) -> ProjectilesApi {
-        self.projectiles.clone()
-    }
-
     pub fn random(&mut self) -> RandomApi {
         self.random.clone()
     }
@@ -327,10 +311,6 @@ impl WorldApi {
 
     pub fn game_mod(&mut self) -> ModApi {
         self.mod_api.clone()
-    }
-
-    pub fn motion(&mut self) -> MotionApi {
-        self.motion.clone()
     }
 
     pub fn particles(&mut self) -> ParticlesApi {
@@ -436,13 +416,11 @@ pub(crate) fn register_api(engine: &mut rhai::Engine) {
         .register_get("physics3d", WorldApi::physics3d)
         .register_get("postfx", WorldApi::postfx)
         .register_get("pools", WorldApi::pools)
-        .register_get("projectiles", WorldApi::projectiles)
         .register_get("random", WorldApi::random)
         .register_get("time", WorldApi::time)
         .register_get("assets", WorldApi::assets)
         .register_get("audio", WorldApi::audio)
         .register_get("mod", WorldApi::game_mod)
-        .register_get("motion", WorldApi::motion)
         .register_get("particles", WorldApi::particles)
         .register_get("state", WorldApi::state)
         .register_get("session", WorldApi::session)
