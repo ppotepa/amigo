@@ -5,6 +5,7 @@
 
 use std::hash::{Hash, Hasher};
 mod mask;
+pub(crate) mod world_pass;
 pub use mask::NprGpuSurface;
 
 /// Shared execution of declared NPR packets for full scenes and companion targets.
