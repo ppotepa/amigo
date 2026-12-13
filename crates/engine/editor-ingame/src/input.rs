@@ -1,5 +1,7 @@
 use amigo_core::AmigoResult;
-use amigo_editor_api::{EditorRuntimeApplyOutcome, EditorRuntimeApplyRequest};
+use amigo_editor_api::{
+    EditorRuntimeApplyOutcome, EditorRuntimeApplyProviderRegistry, EditorRuntimeApplyRequest,
+};
 use amigo_editor_authoring::AuthoringSceneGraphService;
 use amigo_input_api::{InputEvent, InputModifiers, KeyCode, MouseButton};
 use amigo_overlay_api::UiViewportSize;
@@ -13,7 +15,6 @@ use crate::state::{
     EditorHitAction, EditorHitTarget, EditorOpenMode, EditorPropertyValue, EditorSourceScalar,
     EditorTreeMode, IngameEditorState, SelectionSource,
 };
-use crate::IngameEditorRuntimeApplyProviderRegistry;
 
 pub fn handle_editor_input(
     runtime: &Runtime,
@@ -427,7 +428,7 @@ fn handle_hit_target(
                 );
             }
             "editor.save_npr_document" => {
-                let Some(providers) = runtime.resolve::<IngameEditorRuntimeApplyProviderRegistry>() else {
+                let Some(providers) = runtime.resolve::<EditorRuntimeApplyProviderRegistry>() else {
                     state.set_status("NPR document save unavailable".to_owned());
                     return Ok(());
                 };

@@ -3,10 +3,11 @@ use amigo_devtools::{
     ConsoleCommandResult, ConsoleCommandSchema, DevConsoleCommandContext, ParsedConsoleCommand,
     RuntimeConsoleCommandHandler,
 };
-use amigo_editor_api::{EditorRuntimeApplyOutcome, EditorRuntimeApplyRequest};
+use amigo_editor_api::{
+    EditorRuntimeApplyOutcome, EditorRuntimeApplyProviderRegistry, EditorRuntimeApplyRequest,
+};
 use amigo_scripting_api::ScriptRuntimeService;
 
-use crate::IngameEditorRuntimeApplyProviderRegistry;
 use crate::inspect::{
     format_inspect_error, process_pending_inspect_requests, resolve_text_inspect_selector,
 };
@@ -840,7 +841,7 @@ fn editor_runtime_command(
 ) -> Option<String> {
     let registry = ctx
         .runtime
-        .resolve::<IngameEditorRuntimeApplyProviderRegistry>()?;
+        .resolve::<EditorRuntimeApplyProviderRegistry>()?;
     let outcome = registry
         .apply_first(
             ctx.runtime,

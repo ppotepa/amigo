@@ -1,17 +1,17 @@
 use std::sync::RwLock;
 
-use amigo_editor_api::{
+use crate::{
     EditorCommandProvider, EditorRuntimeApplyOutcome, EditorRuntimeApplyProvider,
     EditorRuntimeApplyRequest,
 };
 use amigo_runtime::Runtime;
 
 #[derive(Default)]
-pub struct IngameEditorProviderRegistry {
+pub struct EditorCommandProviderRegistry {
     providers: RwLock<Vec<Box<dyn EditorCommandProvider>>>,
 }
 
-impl IngameEditorProviderRegistry {
+impl EditorCommandProviderRegistry {
     pub fn register<P>(&self, provider: P)
     where
         P: EditorCommandProvider + 'static,
@@ -24,11 +24,11 @@ impl IngameEditorProviderRegistry {
 }
 
 #[derive(Default)]
-pub struct IngameEditorRuntimeApplyProviderRegistry {
+pub struct EditorRuntimeApplyProviderRegistry {
     providers: RwLock<Vec<Box<dyn EditorRuntimeApplyProvider>>>,
 }
 
-impl IngameEditorRuntimeApplyProviderRegistry {
+impl EditorRuntimeApplyProviderRegistry {
     pub fn register<P>(&self, provider: P)
     where
         P: EditorRuntimeApplyProvider + 'static,
