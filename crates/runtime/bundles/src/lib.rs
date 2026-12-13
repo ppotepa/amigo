@@ -6,10 +6,12 @@ mod devtools;
 mod event_pipeline;
 mod full;
 mod host_viewport;
+#[cfg(all(feature = "npr", feature = "playground"))]
 mod npr_playground_viewport;
 mod offscreen_runtime_frame;
 mod panels;
 mod platform;
+#[cfg(feature = "playground")]
 mod playgrounds;
 mod plugin_composition;
 mod plugin_manifests;
@@ -37,6 +39,7 @@ pub use host_viewport::*;
 pub use offscreen_runtime_frame::*;
 pub use panels::*;
 pub use platform::*;
+#[cfg(feature = "playground")]
 pub use playgrounds::*;
 pub use plugin_composition::*;
 pub use plugin_manifests::*;

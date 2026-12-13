@@ -721,6 +721,7 @@ pub fn dispatch_playground_client() -> Option<amigo_core::AmigoResult<()>> {
         let bootstrap =
             read_playground_client_bootstrap().map_err(amigo_core::AmigoError::Message)?;
         let assets = match bootstrap.client.as_str() {
+            #[cfg(feature = "npr")]
             "npr-playground" => amigo_npr_playground_plugin::playground_client_assets(),
             other => {
                 return Err(amigo_core::AmigoError::Message(format!(
