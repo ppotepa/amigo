@@ -42,3 +42,8 @@ reason = "plugins register editor providers through editor-api contracts, not th
 from_prefix = "plugins/"
 to_prefix = "crates/engine/devtools"
 reason = "plugins register console commands through console-api contracts, not the devtools implementation"
+
+[[forbid]]
+from_prefix = "crates/scripting/"
+to_prefix = "plugins/"
+reason = "plugins install their script namespaces through scripting rhai-api contracts"

@@ -346,7 +346,7 @@ pub(crate) fn register_domain_getters<'a>(
 ) {
     for namespace in namespaces {
         let name = namespace.to_owned();
-        engine.register_get_result(namespace, move |world: &mut WorldApi| {
+        engine.register_get(namespace, move |world: &mut WorldApi| {
             world.domain_value(&name)
         });
     }

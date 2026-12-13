@@ -24,34 +24,8 @@ impl RhaiScriptRuntime {
         )
     }
 
-    pub fn new_with_motion(
-        scene: Option<Arc<SceneService>>,
-        physics_scene: Option<Arc<Physics2dSceneService>>,
-        asset_catalog: Option<Arc<AssetCatalog>>,
-        input_state: Option<Arc<InputState>>,
-        launch_selection: Option<Arc<LaunchSelection>>,
-        mod_catalog: Option<Arc<ModCatalog>>,
-        diagnostics: Option<Arc<RuntimeDiagnostics>>,
-        command_queue: Option<Arc<ScriptCommandQueue>>,
-        event_queue: Option<Arc<ScriptEventQueue>>,
-        console_queue: Option<Arc<DevConsoleQueue>>,
-    ) -> Self {
-        Self::new_with_motion_and_vector(
-            scene,
-            physics_scene,
-            asset_catalog,
-            input_state,
-            launch_selection,
-            mod_catalog,
-            diagnostics,
-            command_queue,
-            event_queue,
-            console_queue,
-        )
-    }
-
     #[allow(clippy::too_many_arguments)]
-    pub fn new_with_motion_and_vector(
+    pub fn new_with_motion(
         scene: Option<Arc<SceneService>>,
         physics_scene: Option<Arc<Physics2dSceneService>>,
         asset_catalog: Option<Arc<AssetCatalog>>,
