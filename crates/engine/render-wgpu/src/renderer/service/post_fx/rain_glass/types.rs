@@ -1,25 +1,10 @@
 use amigo_render_api::{RainGlass2d, RainGlassDebugView, RainGlassRaindropCompose};
 
 #[repr(C)]
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, bytemuck::Pod, bytemuck::Zeroable)]
 pub(crate) struct RainGlassInstance {
     pub center_size: [f32; 4],
     pub params: [f32; 4],
-}
-
-impl RainGlassInstance {
-    pub(crate) fn bytes(instances: &[Self]) -> &[u8] {
-        // SAFETY: the slice is valid for `size_of_val(slice)` contiguous bytes for the whole
-        // borrow and u8 has alignment 1; callers pass only `#[repr(C)]` plain-data
-        // `RainGlassInstance` elements without pointers, whose bytes are only copied into GPU
-        // buffers.
-        unsafe {
-            std::slice::from_raw_parts(
-                instances.as_ptr() as *const u8,
-                std::mem::size_of_val(instances),
-            )
-        }
-    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -245,7 +230,7 @@ impl RainGlassTrailSegment {
 }
 
 #[repr(C)]
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, bytemuck::Pod, bytemuck::Zeroable)]
 pub(crate) struct RainGlassUniform {
     pub params0: [f32; 4],
     pub params1: [f32; 4],
@@ -390,16 +375,6 @@ pub(crate) fn debug_view_id(view: RainGlassDebugView) -> f32 {
     }
 }
 
-pub(crate) fn bytes_of<T>(value: &T) -> &[u8] {
-    // SAFETY: the reference is valid and aligned for `size_of::<T>()` bytes for the whole
-    // borrow and u8 has alignment 1, so the byte view cannot outlive or outrun the value;
-    // callers pass only `#[repr(C)]` plain-data uniform/vertex structs without pointers, whose
-    // bytes are only copied into GPU buffers.
-    unsafe {
-        std::slice::from_raw_parts((value as *const T) as *const u8, std::mem::size_of::<T>())
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -433,5 +408,24 @@ mod tests {
         assert!(reference_instance.center_size[2] < custom_instance.center_size[2] * 0.75);
         assert!(reference_instance.center_size[3] < custom_instance.center_size[3] * 0.75);
         assert_eq!(reference_instance.params[1], custom_instance.params[1]);
+    }
+}
+
+#[cfg(test)]
+mod gpu_layout_tests {
+    use super::*;
+
+    #[test]
+    fn gpu_struct_sizes_are_stable() {
+        assert_eq!(
+            std::mem::size_of::<RainGlassInstance>(),
+            32,
+            "RainGlassInstance"
+        );
+        assert_eq!(
+            std::mem::size_of::<RainGlassUniform>(),
+            256,
+            "RainGlassUniform"
+        );
     }
 }

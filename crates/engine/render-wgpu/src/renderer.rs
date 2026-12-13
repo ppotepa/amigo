@@ -59,7 +59,6 @@ impl WgpuSceneRenderer {
 }
 
 mod assets;
-mod buffers;
 mod cached_resources;
 mod core_pipelines;
 mod glyphs;
@@ -79,7 +78,6 @@ mod world_2d;
 mod world_3d;
 
 use assets::*;
-use buffers::*;
 use core_pipelines::*;
 use glyphs::*;
 use math::*;

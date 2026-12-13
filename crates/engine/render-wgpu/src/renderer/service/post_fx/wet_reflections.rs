@@ -26,7 +26,7 @@ effect_executor!(
 );
 
 #[repr(C)]
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, bytemuck::Pod, bytemuck::Zeroable)]
 struct WetReflectionsUniform {
     resolution: [f32; 2],
     time_seconds: f32,
@@ -177,7 +177,7 @@ pub(crate) fn execute_wet_reflections(
     };
     let uniform_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
         label: Some("amigo-wet-reflections-uniform-buffer"),
-        contents: bytes_of(&uniforms),
+        contents: bytemuck::bytes_of(&uniforms),
         usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
     });
     let uniform_bind_group = device.create_bind_group(&wgpu::BindGroupDescriptor {
@@ -218,7 +218,7 @@ pub(crate) fn execute_wet_reflections(
     let vertices = fullscreen_vertices();
     let vertex_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
         label: Some("amigo-wet-reflections-vertex-buffer"),
-        contents: bytes_of_slice(&vertices),
+        contents: bytemuck::cast_slice(&vertices),
         usage: wgpu::BufferUsages::VERTEX,
     });
 
@@ -384,19 +384,16 @@ fn fullscreen_vertices() -> [TextureVertex; 6] {
     ]
 }
 
-fn bytes_of<T>(value: &T) -> &[u8] {
-    // SAFETY: the reference is valid and aligned for `size_of::<T>()` bytes for the whole
-    // borrow and u8 has alignment 1, so the byte view cannot outlive or outrun the value;
-    // callers pass only `#[repr(C)]` plain-data uniform/vertex structs without pointers, whose
-    // bytes are only copied into GPU buffers.
-    unsafe {
-        std::slice::from_raw_parts((value as *const T).cast::<u8>(), std::mem::size_of::<T>())
-    }
-}
+#[cfg(test)]
+mod gpu_layout_tests {
+    use super::*;
 
-fn bytes_of_slice<T>(slice: &[T]) -> &[u8] {
-    // SAFETY: the slice is valid for `size_of_val(slice)` contiguous bytes for the whole
-    // borrow and u8 has alignment 1; callers pass only `#[repr(C)]` plain-data vertex/instance
-    // elements without pointers, whose bytes are only copied into GPU buffers.
-    unsafe { std::slice::from_raw_parts(slice.as_ptr().cast::<u8>(), std::mem::size_of_val(slice)) }
+    #[test]
+    fn gpu_struct_sizes_are_stable() {
+        assert_eq!(
+            std::mem::size_of::<WetReflectionsUniform>(),
+            80,
+            "WetReflectionsUniform"
+        );
+    }
 }
