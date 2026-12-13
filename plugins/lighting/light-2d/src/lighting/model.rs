@@ -90,14 +90,14 @@ pub enum LightGroup2dSourceKind {
     GlobalLight { id: String },
 }
 
-impl From<amigo_scene::LightGroup2dSourceSceneCommand> for LightGroup2dSourceCommand {
-    fn from(value: amigo_scene::LightGroup2dSourceSceneCommand) -> Self {
+impl From<crate::scene::LightGroup2dSourceSceneCommand> for LightGroup2dSourceCommand {
+    fn from(value: crate::scene::LightGroup2dSourceSceneCommand) -> Self {
         let kind = match value.kind {
-            amigo_scene::LightGroup2dSourceKindSceneCommand::LightMapChannel {
+            crate::scene::LightGroup2dSourceKindSceneCommand::LightMapChannel {
                 source,
                 channel,
             } => LightGroup2dSourceKind::LightMapChannel { source, channel },
-            amigo_scene::LightGroup2dSourceKindSceneCommand::GlobalLight { id } => {
+            crate::scene::LightGroup2dSourceKindSceneCommand::GlobalLight { id } => {
                 LightGroup2dSourceKind::GlobalLight { id }
             }
         };

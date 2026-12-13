@@ -61,7 +61,7 @@ fn push_global_light_command(
     Ok(())
 }
 
-fn parse_color_rgba_hex(
+pub(super) fn parse_color_rgba_hex(
     value: &str,
     scene_id: &str,
     entity_id: &str,

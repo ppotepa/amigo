@@ -68,10 +68,14 @@ impl RuntimePlugin for Lighting2dPlugin {
                 Arc::new(super::scene_command::Lighting2dSceneCommandHandler),
             );
             plugin_scene_handlers.register(
-                amigo_scene::LIGHT_GROUP_2D_PLUGIN_SCENE_COMMAND_TYPE,
+                crate::scene::LIGHT_GROUP_2D_PLUGIN_SCENE_COMMAND_TYPE,
                 Arc::new(super::scene_command::Lighting2dSceneCommandHandler),
             );
         }
+        amigo_scene::register_scene_document_hydrator(
+            registry,
+            crate::scene::Light2dDocumentHydrator,
+        )?;
         let script_handlers =
             registry.required::<amigo_scripting_api::RuntimeScriptCommandHandlerRegistry>()?;
         amigo_scripting_api::register_runtime_script_command_handler(

@@ -3,6 +3,8 @@ mod descriptors;
 mod document;
 mod graph;
 mod hydration;
+mod light_group_command;
+mod light_group_hydrator;
 mod lightmap;
 mod metadata;
 
@@ -11,6 +13,8 @@ pub use descriptors::*;
 pub use document::*;
 pub use graph::*;
 pub use hydration::*;
+pub use light_group_command::*;
+pub use light_group_hydrator::*;
 pub use lightmap::*;
 pub use metadata::*;
 

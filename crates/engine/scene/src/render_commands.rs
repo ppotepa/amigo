@@ -1,5 +1,4 @@
 use amigo_assets::AssetKey;
-use amigo_camera::RenderContributions2dSceneCommand;
 use amigo_math::{ColorRgba, Transform3, Vec2, Vec3};
 
 use crate::*;
