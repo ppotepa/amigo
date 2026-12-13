@@ -1,12 +1,15 @@
+use amigo_camera::RenderContributions2dSceneCommand;
 use amigo_camera::camera_optical_response_from_document;
+use amigo_material_api::{
+    Material2dLightingSceneCommand, Material2dOpticalModeSceneCommand,
+    Material2dOpticalSceneCommand, Material2dSceneCommand,
+};
 use amigo_math::{ColorRgba, Transform2, Vec2};
 use amigo_scene::{
-    Material2dDocument, Material2dLightingSceneCommand, Material2dOpticalModeDocument,
-    Material2dOpticalModeSceneCommand, Material2dOpticalSceneCommand, Material2dSceneCommand,
-    PluginComponentHydrationContext, PluginComponentHydrator, RenderContributions2dSceneCommand,
-    SceneDocumentError, SceneDocumentResult, SceneTransform2Document, SceneTransform3Document,
-    SceneVec2Document, SceneVectorShapeKindComponentDocument, VectorShape2dSceneCommand,
-    VectorShapeKind2dSceneCommand, VectorStyle2dSceneCommand,
+    Material2dDocument, Material2dOpticalModeDocument, PluginComponentHydrationContext,
+    PluginComponentHydrator, SceneDocumentError, SceneDocumentResult, SceneTransform2Document,
+    SceneTransform3Document, SceneVec2Document, SceneVectorShapeKindComponentDocument,
+    VectorShape2dSceneCommand, VectorShapeKind2dSceneCommand, VectorStyle2dSceneCommand,
 };
 
 use super::Vector2dDocument;

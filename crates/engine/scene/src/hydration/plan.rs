@@ -1,7 +1,8 @@
 use super::style::{parse_color_rgba_hex, ui_theme_from_component};
 use super::*;
+use amigo_2d_spatial::{RenderDepth2dSceneCommand, RenderDepthMode2dSceneCommand};
 use amigo_assets::AssetKey;
-use amigo_camera::camera_optical_response_from_document;
+use amigo_camera::{RenderContributions2dSceneCommand, camera_optical_response_from_document};
 use amigo_render_api::PostFxScope2d;
 use std::collections::BTreeMap;
 
@@ -24,15 +25,13 @@ use crate::{
     Material3dSceneCommand, Mesh3dSceneCommand, MotionController2dSceneCommand,
     OpticalLayerRole2dDocument, OpticalLayerRole2dSceneCommand, Parallax2dSceneCommand,
     PhysicsSpawner3dSceneCommand, PhysicsWorld3dSceneCommand, PostFx2dDocument,
-    ProjectileEmitter2dSceneCommand, RenderContributions2dSceneCommand,
-    RenderContributionsDocument, RenderDepth2dDocument, RenderDepth2dSceneCommand,
-    RenderDepthMode2dDocument, RenderDepthMode2dSceneCommand, RenderLayer2dSceneCommand,
-    RigidBody3dSceneCommand, SceneCommand, SceneComponentDocument, SceneDocument,
-    SceneDocumentResult, SceneEntityLifecycleOverride, ScenePropertyValue,
-    ScriptComponentSceneCommand, StaticBoxCollider3dSceneCommand, StaticCollider2dSceneCommand,
-    Text3dSceneCommand, TileMapMarker2dSceneCommand, Trigger2dSceneCommand,
-    UiModelBindingsSceneCommand, UiSceneCommand, UiThemeSetSceneCommand, Velocity2dSceneCommand,
-    aabb_collider_2d_plugin_scene_command, audio_cue_plugin_scene_command,
+    ProjectileEmitter2dSceneCommand, RenderContributionsDocument, RenderDepth2dDocument,
+    RenderDepthMode2dDocument, RenderLayer2dSceneCommand, RigidBody3dSceneCommand, SceneCommand,
+    SceneComponentDocument, SceneDocument, SceneDocumentResult, SceneEntityLifecycleOverride,
+    ScenePropertyValue, ScriptComponentSceneCommand, StaticBoxCollider3dSceneCommand,
+    StaticCollider2dSceneCommand, Text3dSceneCommand, TileMapMarker2dSceneCommand,
+    Trigger2dSceneCommand, UiModelBindingsSceneCommand, UiSceneCommand, UiThemeSetSceneCommand,
+    Velocity2dSceneCommand, aabb_collider_2d_plugin_scene_command, audio_cue_plugin_scene_command,
     behavior_plugin_scene_command, bounds_2d_plugin_scene_command,
     box_collider_3d_plugin_scene_command, camera_follow_2d_plugin_scene_command,
     circle_collider_2d_plugin_scene_command, collision_event_rule_2d_plugin_scene_command,

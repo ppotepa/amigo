@@ -276,7 +276,7 @@ fn has_visual_map(runtime: &Runtime, kind: amigo_render_api::VisualSourceKind2d)
 }
 
 fn visual_map_for_kind(
-    maps: Option<&amigo_scene::VisualMaps2dSceneCommand>,
+    maps: Option<&amigo_material_api::VisualMaps2dSceneCommand>,
     kind: amigo_render_api::VisualSourceKind2d,
 ) -> Option<&amigo_assets::AssetKey> {
     let maps = maps?;

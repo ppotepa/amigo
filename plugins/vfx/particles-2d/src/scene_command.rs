@@ -1,8 +1,9 @@
 use amigo_core::{AmigoError, AmigoResult};
 use amigo_light_2d_plugin::{GlobalLight2dSceneService, LightMap2dSceneService};
+use amigo_material_api::LightReceiver2dBindingSceneCommand;
 use amigo_scene::{
-    LightReceiver2dBindingSceneCommand, ParticleEmitter2dSceneCommand, SceneCommand, SceneEvent,
-    SceneEventQueue, SceneService, format_scene_command,
+    ParticleEmitter2dSceneCommand, SceneCommand, SceneEvent, SceneEventQueue, SceneService,
+    format_scene_command,
 };
 
 use crate::{Particle2dSceneService, ParticleEmitter2d, ParticleEmitter2dCommand};

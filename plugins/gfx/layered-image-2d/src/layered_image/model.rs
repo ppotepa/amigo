@@ -59,13 +59,13 @@ pub enum LayeredImageViewportFit2d {
     Cover,
 }
 
-impl From<amigo_scene::LayeredImageViewportFit2dSceneCommand> for LayeredImageViewportFit2d {
-    fn from(value: amigo_scene::LayeredImageViewportFit2dSceneCommand) -> Self {
+impl From<amigo_2d_spatial::LayeredImageViewportFit2dSceneCommand> for LayeredImageViewportFit2d {
+    fn from(value: amigo_2d_spatial::LayeredImageViewportFit2dSceneCommand) -> Self {
         match value {
-            amigo_scene::LayeredImageViewportFit2dSceneCommand::Fixed => Self::Fixed,
-            amigo_scene::LayeredImageViewportFit2dSceneCommand::Stretch => Self::Stretch,
-            amigo_scene::LayeredImageViewportFit2dSceneCommand::Contain => Self::Contain,
-            amigo_scene::LayeredImageViewportFit2dSceneCommand::Cover => Self::Cover,
+            amigo_2d_spatial::LayeredImageViewportFit2dSceneCommand::Fixed => Self::Fixed,
+            amigo_2d_spatial::LayeredImageViewportFit2dSceneCommand::Stretch => Self::Stretch,
+            amigo_2d_spatial::LayeredImageViewportFit2dSceneCommand::Contain => Self::Contain,
+            amigo_2d_spatial::LayeredImageViewportFit2dSceneCommand::Cover => Self::Cover,
         }
     }
 }
@@ -99,7 +99,7 @@ pub struct LayeredImageLayerOverride {
     pub opacity: Option<f32>,
     pub enabled: Option<bool>,
     pub blend_mode: Option<LayeredImageBlendMode2d>,
-    pub visual_maps: Option<amigo_scene::VisualMaps2dSceneCommand>,
+    pub visual_maps: Option<amigo_material_api::VisualMaps2dSceneCommand>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -108,7 +108,7 @@ pub struct LayeredImageInstance {
     pub size: Vec2,
     pub base_opacity: f32,
     pub viewport_fit: LayeredImageViewportFit2d,
-    pub visual_maps: Option<amigo_scene::VisualMaps2dSceneCommand>,
+    pub visual_maps: Option<amigo_material_api::VisualMaps2dSceneCommand>,
     pub layer_overrides: Vec<LayeredImageLayerOverride>,
 }
 

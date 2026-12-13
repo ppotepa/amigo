@@ -1,11 +1,13 @@
 use amigo_fx::{ColorInterpolation, ColorRamp, ColorStop};
+use amigo_material_api::{
+    LightReceiver2dBindingSceneCommand, LightReceiverDarkPolicy2dSceneCommand,
+    LightReceiverGlobalLight2dSceneCommand, LightSampleStrategy2dSceneCommand,
+};
 use amigo_math::{ColorRgba, Curve1d, CurvePoint1d, Vec2};
 use amigo_scene::{
     ColorInterpolationSceneDocument, ColorRampSceneDocument, Curve1dSceneDocument,
-    LightReceiver2dBindingSceneCommand, LightReceiver2dBindingSceneDocument,
-    LightReceiverDarkPolicy2dSceneCommand, LightReceiverDarkPolicy2dSceneDocument,
-    LightReceiverGlobalLight2dSceneCommand, LightReceiverGlobalLight2dSceneDocument,
-    LightSampleStrategy2dSceneCommand, LightSampleStrategy2dSceneDocument,
+    LightReceiver2dBindingSceneDocument, LightReceiverDarkPolicy2dSceneDocument,
+    LightReceiverGlobalLight2dSceneDocument, LightSampleStrategy2dSceneDocument,
     Material2dLightingModeSceneCommand, Material2dLightingModeSceneDocument,
     ParticleAlignMode2dSceneCommand, ParticleAlignMode2dSceneDocument,
     ParticleBlendMode2dSceneCommand, ParticleBlendMode2dSceneDocument,

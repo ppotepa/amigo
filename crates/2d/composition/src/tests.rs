@@ -1,7 +1,7 @@
+use amigo_2d_spatial::{RenderDepth2dSceneCommand, RenderDepthMode2dSceneCommand};
 use amigo_scene::{
-    LightRoute2dSceneCommand, OpticalLayerRole2dSceneCommand, RenderDepth2dSceneCommand,
-    RenderDepthMode2dSceneCommand, RenderLayer2dSceneCommand, SceneCommand,
-    light_route_2d_plugin_scene_command, render_layer_2d_plugin_scene_command,
+    LightRoute2dSceneCommand, OpticalLayerRole2dSceneCommand, RenderLayer2dSceneCommand,
+    SceneCommand, light_route_2d_plugin_scene_command, render_layer_2d_plugin_scene_command,
     visual2d_spatial_plugin_scene_command,
 };
 use amigo_scripting_api::ScriptCommand;

@@ -36,7 +36,7 @@ pub struct Sprite {
     pub sheet: Option<SpriteSheet>,
     pub sheet_is_explicit: bool,
     pub animation_override: Option<SpriteAnimationOverride>,
-    pub visual_maps: Option<amigo_scene::VisualMaps2dSceneCommand>,
+    pub visual_maps: Option<amigo_material_api::VisualMaps2dSceneCommand>,
     pub frame_index: u32,
     pub frame_elapsed: f32,
 }

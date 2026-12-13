@@ -12,11 +12,21 @@ pub fn render_layer_2d_command_from_scene(
         opacity: value.opacity.clamp(0.0, 1.0),
         depth: RenderDepth2d {
             mode: match value.depth.mode {
-                amigo_scene::RenderDepthMode2dSceneCommand::DepthMap => RenderDepthMode2d::DepthMap,
-                amigo_scene::RenderDepthMode2dSceneCommand::Distance => RenderDepthMode2d::Distance,
-                amigo_scene::RenderDepthMode2dSceneCommand::ZDepth => RenderDepthMode2d::ZDepth,
-                amigo_scene::RenderDepthMode2dSceneCommand::Infinity => RenderDepthMode2d::Infinity,
-                amigo_scene::RenderDepthMode2dSceneCommand::Overlay => RenderDepthMode2d::Overlay,
+                amigo_2d_spatial::RenderDepthMode2dSceneCommand::DepthMap => {
+                    RenderDepthMode2d::DepthMap
+                }
+                amigo_2d_spatial::RenderDepthMode2dSceneCommand::Distance => {
+                    RenderDepthMode2d::Distance
+                }
+                amigo_2d_spatial::RenderDepthMode2dSceneCommand::ZDepth => {
+                    RenderDepthMode2d::ZDepth
+                }
+                amigo_2d_spatial::RenderDepthMode2dSceneCommand::Infinity => {
+                    RenderDepthMode2d::Infinity
+                }
+                amigo_2d_spatial::RenderDepthMode2dSceneCommand::Overlay => {
+                    RenderDepthMode2d::Overlay
+                }
             },
             distance_m: value.depth.distance_m,
             z_depth: value.depth.z_depth,

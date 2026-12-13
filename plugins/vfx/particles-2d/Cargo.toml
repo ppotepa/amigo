@@ -19,6 +19,7 @@ amigo-render-api.workspace = true
 amigo-capabilities.workspace = true
 amigo-runtime.workspace = true
 amigo-runtime-control.workspace = true
+amigo-material-api.workspace = true
 amigo-scene.workspace = true
 amigo-session.workspace = true
 serde.workspace = true

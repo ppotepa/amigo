@@ -1,14 +1,17 @@
 use amigo_assets::AssetKey;
+use amigo_camera::RenderContributions2dSceneCommand;
 use amigo_camera::camera_optical_response_from_document;
+use amigo_material_api::{
+    Material2dLightingSceneCommand, Material2dOpticalModeSceneCommand,
+    Material2dOpticalSceneCommand, Material2dSceneCommand, VisualMaps2dSceneCommand,
+};
 use amigo_math::{Transform2, Vec2};
 use amigo_scene::{
-    Material2dDocument, Material2dLightingSceneCommand, Material2dOpticalModeDocument,
-    Material2dOpticalModeSceneCommand, Material2dOpticalSceneCommand, Material2dSceneCommand,
-    PluginComponentHydrationContext, PluginComponentHydrator, RenderContributions2dSceneCommand,
-    SceneDocumentError, SceneDocumentResult, SceneSpriteAnimationDocument,
+    Material2dDocument, Material2dOpticalModeDocument, PluginComponentHydrationContext,
+    PluginComponentHydrator, SceneDocumentError, SceneDocumentResult, SceneSpriteAnimationDocument,
     SceneSpriteSheetDocument, SceneTransform2Document, SceneTransform3Document, SceneVec2Document,
     Sprite2dSceneCommand, SpriteAnimation2dSceneOverride, SpriteSheet2dSceneCommand,
-    VisualMaps2dDocument, VisualMaps2dSceneCommand,
+    VisualMaps2dDocument,
 };
 
 use crate::api::{Sprite2dRenderResponse, Sprite2dRenderableCandidate};

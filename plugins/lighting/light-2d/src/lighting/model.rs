@@ -137,11 +137,11 @@ pub enum LightSampleStrategy2d {
     Line,
 }
 
-impl From<amigo_scene::LightSampleStrategy2dSceneCommand> for LightSampleStrategy2d {
-    fn from(value: amigo_scene::LightSampleStrategy2dSceneCommand) -> Self {
+impl From<amigo_material_api::LightSampleStrategy2dSceneCommand> for LightSampleStrategy2d {
+    fn from(value: amigo_material_api::LightSampleStrategy2dSceneCommand) -> Self {
         match value {
-            amigo_scene::LightSampleStrategy2dSceneCommand::Point => Self::Point,
-            amigo_scene::LightSampleStrategy2dSceneCommand::Line => Self::Line,
+            amigo_material_api::LightSampleStrategy2dSceneCommand::Point => Self::Point,
+            amigo_material_api::LightSampleStrategy2dSceneCommand::Line => Self::Line,
         }
     }
 }
@@ -153,12 +153,16 @@ pub enum LightReceiverDarkPolicy2d {
     ShadowTint,
 }
 
-impl From<amigo_scene::LightReceiverDarkPolicy2dSceneCommand> for LightReceiverDarkPolicy2d {
-    fn from(value: amigo_scene::LightReceiverDarkPolicy2dSceneCommand) -> Self {
+impl From<amigo_material_api::LightReceiverDarkPolicy2dSceneCommand> for LightReceiverDarkPolicy2d {
+    fn from(value: amigo_material_api::LightReceiverDarkPolicy2dSceneCommand) -> Self {
         match value {
-            amigo_scene::LightReceiverDarkPolicy2dSceneCommand::Transparent => Self::Transparent,
-            amigo_scene::LightReceiverDarkPolicy2dSceneCommand::BaseColor => Self::BaseColor,
-            amigo_scene::LightReceiverDarkPolicy2dSceneCommand::ShadowTint => Self::ShadowTint,
+            amigo_material_api::LightReceiverDarkPolicy2dSceneCommand::Transparent => {
+                Self::Transparent
+            }
+            amigo_material_api::LightReceiverDarkPolicy2dSceneCommand::BaseColor => Self::BaseColor,
+            amigo_material_api::LightReceiverDarkPolicy2dSceneCommand::ShadowTint => {
+                Self::ShadowTint
+            }
         }
     }
 }
@@ -169,8 +173,10 @@ pub struct LightReceiverGlobalLight2d {
     pub response: f32,
 }
 
-impl From<&amigo_scene::LightReceiverGlobalLight2dSceneCommand> for LightReceiverGlobalLight2d {
-    fn from(value: &amigo_scene::LightReceiverGlobalLight2dSceneCommand) -> Self {
+impl From<&amigo_material_api::LightReceiverGlobalLight2dSceneCommand>
+    for LightReceiverGlobalLight2d
+{
+    fn from(value: &amigo_material_api::LightReceiverGlobalLight2dSceneCommand) -> Self {
         Self {
             id: value.id.clone(),
             response: value.response.max(0.0),
@@ -191,8 +197,8 @@ pub struct LightReceiver2dBinding {
     pub global_lights: Vec<LightReceiverGlobalLight2d>,
 }
 
-impl From<&amigo_scene::LightReceiver2dBindingSceneCommand> for LightReceiver2dBinding {
-    fn from(value: &amigo_scene::LightReceiver2dBindingSceneCommand) -> Self {
+impl From<&amigo_material_api::LightReceiver2dBindingSceneCommand> for LightReceiver2dBinding {
+    fn from(value: &amigo_material_api::LightReceiver2dBindingSceneCommand) -> Self {
         Self {
             groups: value.groups.clone(),
             source: value.source.clone(),

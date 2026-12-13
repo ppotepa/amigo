@@ -1,3 +1,4 @@
+use amigo_material_api::{Material2dOpticalModeSceneCommand, Material2dSceneCommand};
 use super::model::{Sprite, SpriteAnimationOverride, SpriteDrawCommand, SpriteSheet};
 use super::service::SpriteSceneService;
 use amigo_assets::{AssetCatalog, PreparedAsset, PreparedAssetKind};
@@ -8,8 +9,7 @@ use amigo_material_2d_plugin::{
 use amigo_math::Vec2;
 use amigo_render_api::{render_contribution_roles as roles, RenderContributionSet};
 use amigo_scene::{
-    Material2dOpticalModeSceneCommand, Material2dSceneCommand, SceneEntityId, SceneService,
-    Sprite2dSceneCommand, SpriteAnimation2dSceneOverride,
+    SceneEntityId, SceneService, Sprite2dSceneCommand, SpriteAnimation2dSceneOverride,
 };
 
 pub fn queue_sprite_scene_command(

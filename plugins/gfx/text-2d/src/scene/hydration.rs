@@ -1,14 +1,18 @@
 use amigo_assets::AssetKey;
+use amigo_camera::RenderContributions2dSceneCommand;
 use amigo_camera::camera_optical_response_from_document;
+use amigo_material_api::{
+    Material2dLightingSceneCommand, Material2dOpticalModeSceneCommand,
+    Material2dOpticalSceneCommand, Material2dSceneCommand,
+};
 use amigo_math::{ColorRgba, Transform2, Vec2};
 use amigo_scene::{
-    Material2dDocument, Material2dLightingSceneCommand, Material2dOpticalModeDocument,
-    Material2dOpticalModeSceneCommand, Material2dOpticalSceneCommand, Material2dSceneCommand,
-    PluginComponentHydrationContext, PluginComponentHydrator, RenderContributions2dSceneCommand,
-    SceneDocumentError, SceneDocumentResult, SceneTransform2Document, SceneTransform3Document,
-    SceneVec2Document, Text2dAlignDocument, Text2dAlignSceneCommand, Text2dBlendModeDocument,
-    Text2dBlendModeSceneCommand, Text2dGlowSceneCommand, Text2dOutlineSceneCommand,
-    Text2dSceneCommand, Text2dShadowSceneCommand, Text2dStyleDocument, Text2dStyleSceneCommand,
+    Material2dDocument, Material2dOpticalModeDocument, PluginComponentHydrationContext,
+    PluginComponentHydrator, SceneDocumentError, SceneDocumentResult, SceneTransform2Document,
+    SceneTransform3Document, SceneVec2Document, Text2dAlignDocument, Text2dAlignSceneCommand,
+    Text2dBlendModeDocument, Text2dBlendModeSceneCommand, Text2dGlowSceneCommand,
+    Text2dOutlineSceneCommand, Text2dSceneCommand, Text2dShadowSceneCommand, Text2dStyleDocument,
+    Text2dStyleSceneCommand,
 };
 
 use super::Text2dDocument;

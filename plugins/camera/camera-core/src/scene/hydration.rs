@@ -1,11 +1,12 @@
+use amigo_camera::RenderContributions2dSceneCommand;
 use amigo_scene::{
     Camera2dModeDocument, Camera2dSceneCommand, CameraAperture2dSceneCommand,
     CameraAutoExposure2dSceneCommand, CameraDepthOfField2dSceneCommand,
     CameraExposure2dSceneCommand, CameraExposureMode2dSceneCommand, CameraFilm2dSceneCommand,
     CameraFocus2dDocument, CameraFocus2dSceneCommand, CameraLens2dSceneCommand,
     CameraLensSurface2dSceneCommand, CameraLook2dSceneCommand, CameraShutter2dSceneCommand,
-    PluginComponentHydrationContext, PluginComponentHydrator, RenderContributions2dSceneCommand,
-    SceneCommand, SceneDocumentError, SceneDocumentResult,
+    PluginComponentHydrationContext, PluginComponentHydrator, SceneCommand, SceneDocumentError,
+    SceneDocumentResult,
 };
 
 use super::Camera2dDocument;

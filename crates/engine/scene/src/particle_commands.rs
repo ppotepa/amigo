@@ -4,7 +4,7 @@ use std::path::PathBuf;
 use amigo_fx::ColorRamp;
 use amigo_math::{ColorRgba, Curve1d, Vec2};
 
-use crate::LightReceiver2dBindingSceneCommand;
+use amigo_material_api::LightReceiver2dBindingSceneCommand;
 
 pub const PARTICLE_EMITTER_2D_PLUGIN_SCENE_COMMAND_TYPE: &str =
     "amigo.vfx.particles-2d.scene-command.ParticleEmitter2d";

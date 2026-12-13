@@ -1,3 +1,4 @@
+use amigo_material_api::{Material2dOpticalModeSceneCommand, Material2dSceneCommand};
 use super::model::{
     VectorShape2d, VectorShape2dDrawCommand, VectorShapeKind2d, VectorStyle2d, VectorViewportFit2d,
 };
@@ -8,8 +9,8 @@ use amigo_material_2d_plugin::{
 };
 use amigo_render_api::{render_contribution_roles as roles, RenderContributionSet};
 use amigo_scene::{
-    Material2dOpticalModeSceneCommand, Material2dSceneCommand, SceneService,
-    VectorShape2dSceneCommand, VectorShapeKind2dSceneCommand, VectorStyle2dSceneCommand,
+    SceneService, VectorShape2dSceneCommand, VectorShapeKind2dSceneCommand,
+    VectorStyle2dSceneCommand,
 };
 
 pub fn queue_vector_shape_scene_command(

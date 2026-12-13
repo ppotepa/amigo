@@ -6,8 +6,8 @@ use amigo_assets::{AssetCatalog, AssetKey, AssetSourceKind, PreparedAsset, Prepa
 use amigo_math::{Transform2, Vec2};
 use amigo_runtime_control::{ControlValue, RuntimeControlService};
 use amigo_scene::{
-    layered_image_2d_plugin_scene_command, SceneCommand, SceneEntityId, SceneEvent,
-    SceneEventQueue, SceneService,
+    SceneCommand, SceneEntityId, SceneEvent, SceneEventQueue, SceneService,
+    layered_image_2d_plugin_scene_command,
 };
 
 use super::{
@@ -112,7 +112,7 @@ fn can_handle_layered_image_scene_command_returns_true_for_layered_image_command
             asset: AssetKey::new("test-mod/layered-images/test-scene"),
             size: Vec2::new(1280.0, 720.0),
             base_opacity: 1.0,
-            viewport_fit: amigo_scene::LayeredImageViewportFit2dSceneCommand::Fixed,
+            viewport_fit: amigo_2d_spatial::LayeredImageViewportFit2dSceneCommand::Fixed,
             visual_maps: None,
             layer_overrides: Vec::new(),
             render_layer: "background.city".to_owned(),
@@ -136,7 +136,7 @@ fn handle_layered_image_scene_command_queues_image_and_publishes_event() {
             asset: AssetKey::new("test-mod/layered-images/test-scene"),
             size: Vec2::new(1280.0, 720.0),
             base_opacity: 1.0,
-            viewport_fit: amigo_scene::LayeredImageViewportFit2dSceneCommand::Fixed,
+            viewport_fit: amigo_2d_spatial::LayeredImageViewportFit2dSceneCommand::Fixed,
             visual_maps: None,
             layer_overrides: Vec::new(),
             render_layer: "background.city".to_owned(),

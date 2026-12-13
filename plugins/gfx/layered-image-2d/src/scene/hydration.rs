@@ -1,12 +1,14 @@
+use amigo_2d_spatial::LayeredImageViewportFit2dSceneCommand;
 use amigo_assets::AssetKey;
+use amigo_material_api::VisualMaps2dSceneCommand;
 use amigo_math::{Transform2, Vec2};
 use amigo_scene::{
     LayeredImage2dSceneCommand, LayeredImageBlendMode2dDocument,
     LayeredImageBlendMode2dSceneCommand, LayeredImageLayerOverrideDocument,
     LayeredImageLayerOverrideSceneCommand, LayeredImageViewportFit2dDocument,
-    LayeredImageViewportFit2dSceneCommand, PluginComponentHydrationContext,
-    PluginComponentHydrator, SceneDocumentError, SceneDocumentResult, SceneTransform2Document,
-    SceneTransform3Document, SceneVec2Document, VisualMaps2dDocument, VisualMaps2dSceneCommand,
+    PluginComponentHydrationContext, PluginComponentHydrator, SceneDocumentError,
+    SceneDocumentResult, SceneTransform2Document, SceneTransform3Document, SceneVec2Document,
+    VisualMaps2dDocument,
 };
 
 use super::LayeredImage2dDocument;

@@ -1,8 +1,8 @@
 use std::sync::Arc;
 
+use amigo_2d_spatial::LayeredImageViewportFit2dSceneCommand;
 use amigo_math::{ColorRgba, Transform2};
 use amigo_runtime_control::{ControlValue, RuntimeControlService};
-use amigo_scene::LayeredImageViewportFit2dSceneCommand;
 
 use super::{Beacon2dControlProvider, BeaconLight2dCommand};
 

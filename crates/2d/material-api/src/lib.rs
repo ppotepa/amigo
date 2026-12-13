@@ -1,6 +1,8 @@
 pub mod runtime;
+pub mod scene_command;
 
 pub use runtime::*;
+pub use scene_command::*;
 
 use amigo_camera::CameraOpticalResponse2dDocument;
 use serde::{Deserialize, Serialize};

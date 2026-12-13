@@ -747,12 +747,14 @@ dependencies = [
 name = "amigo-layered-image-2d-plugin"
 version = "0.1.0"
 dependencies = [
+ "amigo-2d-spatial",
  "amigo-assets",
  "amigo-capabilities",
  "amigo-composite-plugin",
  "amigo-console-api",
  "amigo-core",
  "amigo-editor-api",
+ "amigo-material-api",
  "amigo-math",
  "amigo-plugin-api",
  "amigo-render-api",
@@ -775,6 +777,7 @@ dependencies = [
  "amigo-console-api",
  "amigo-core",
  "amigo-layered-image-2d-plugin",
+ "amigo-material-api",
  "amigo-math",
  "amigo-plugin-api",
  "amigo-render-api",
@@ -816,6 +819,7 @@ dependencies = [
 name = "amigo-material-api"
 version = "0.1.0"
 dependencies = [
+ "amigo-assets",
  "amigo-camera",
  "serde",
 ]
@@ -933,6 +937,7 @@ dependencies = [
  "amigo-editor-api",
  "amigo-fx",
  "amigo-light-2d-plugin",
+ "amigo-material-api",
  "amigo-math",
  "amigo-plugin-api",
  "amigo-render-api",

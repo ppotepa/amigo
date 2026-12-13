@@ -1,3 +1,7 @@
+use amigo_material_api::{
+    Material2dLightingSceneCommand, Material2dOpticalModeSceneCommand,
+    Material2dOpticalSceneCommand, Material2dSceneCommand,
+};
 use super::{
     infer_sprite_sheet_from_prepared_asset, queue_sprite_scene_command,
     resolve_sprite_sheet_for_command, Sprite, SpriteAnimationOverride, SpriteDrawCommand,
@@ -11,10 +15,8 @@ use amigo_camera_optics_plugin::scene::CameraOpticalResponse2dSceneCommand;
 use amigo_math::{Transform2, Transform3, Vec2, Vec3};
 use amigo_render_api::RenderContributionSet;
 use amigo_scene::{
-    sprite_2d_plugin_scene_command, Material2dLightingSceneCommand,
-    Material2dOpticalModeSceneCommand, Material2dOpticalSceneCommand, Material2dSceneCommand,
     SceneCommand, SceneEntityId, SceneEvent, SceneEventQueue, SceneService, Sprite2dSceneCommand,
-    SpriteAnimation2dSceneOverride,
+    SpriteAnimation2dSceneOverride, sprite_2d_plugin_scene_command,
 };
 use std::path::PathBuf;
 

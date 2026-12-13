@@ -1,3 +1,8 @@
+use amigo_material_api::{
+    Material2dLightingSceneCommand, Material2dOpticalModeSceneCommand,
+    Material2dOpticalSceneCommand, Material2dSceneCommand,
+};
+use amigo_camera::RenderContributions2dSceneCommand;
 use super::model::{
     radial_jitter_polygon_points, ProceduralVectorError, RadialJitterPolygon, VectorShape2d,
     VectorShape2dDrawCommand, VectorShapeKind2d, VectorStyle2d, VectorViewportFit2d,
@@ -10,10 +15,9 @@ use amigo_render_api::{render_contribution_roles as roles, RenderContributionSet
 use amigo_runtime::RuntimeBuilder;
 use amigo_scene::{
     ComponentGraphProviderRegistry, ComponentHydratorRegistry, ComponentMetadataProviderRegistry,
-    ComponentSchemaRegistry, Material2dLightingSceneCommand, Material2dOpticalModeSceneCommand,
-    Material2dOpticalSceneCommand, Material2dSceneCommand, RenderContributions2dSceneCommand,
-    RuntimeSceneCommandHandlerRegistry, SceneCommand, SceneEvent, SceneEventQueue, SceneService,
-    VectorShape2dSceneCommand, VectorShapeKind2dSceneCommand, VectorStyle2dSceneCommand,
+    ComponentSchemaRegistry, RuntimeSceneCommandHandlerRegistry, SceneCommand, SceneEvent,
+    SceneEventQueue, SceneService, VectorShape2dSceneCommand, VectorShapeKind2dSceneCommand,
+    VectorStyle2dSceneCommand,
 };
 
 #[test]

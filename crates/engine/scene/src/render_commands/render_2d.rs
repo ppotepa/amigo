@@ -1,4 +1,3 @@
-use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use amigo_camera::CameraOpticalResponse2dSceneCommand;
@@ -114,23 +113,6 @@ pub enum LayeredImageBlendMode2dSceneCommand {
     Screen,
     Multiply,
     Lighten,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum LayeredImageViewportFit2dSceneCommand {
-    Fixed,
-    Stretch,
-    Contain,
-    Cover,
-}
-
-#[derive(Debug, Clone, Default, PartialEq)]
-pub struct VisualMaps2dSceneCommand {
-    pub normal: Option<AssetKey>,
-    pub wetness: Option<AssetKey>,
-    pub emissive: Option<AssetKey>,
-    pub highlight: Option<AssetKey>,
-    pub roughness: Option<f32>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -525,17 +507,6 @@ pub fn camera_2d_plugin_scene_command(command: Camera2dSceneCommand) -> PluginSc
     PluginSceneCommand::new(Arc::new(Camera2dPluginSceneCommandPayload(command)))
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
-pub struct RenderContributions2dSceneCommand {
-    pub roles: BTreeMap<String, bool>,
-}
-
-impl RenderContributions2dSceneCommand {
-    pub fn enabled_or(&self, role: &str, default: bool) -> bool {
-        self.roles.get(role).copied().unwrap_or(default)
-    }
-}
-
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CameraExposureMode2dSceneCommand {
     Auto,
@@ -725,23 +696,6 @@ impl OpticalLayerRole2dSceneCommand {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum RenderDepthMode2dSceneCommand {
-    DepthMap,
-    Distance,
-    ZDepth,
-    Infinity,
-    Overlay,
-}
-
-#[derive(Debug, Clone, PartialEq)]
-pub struct RenderDepth2dSceneCommand {
-    pub mode: RenderDepthMode2dSceneCommand,
-    pub distance_m: Option<f32>,
-    pub z_depth: f32,
-    pub blur_scale: f32,
-}
-
 #[derive(Debug, Clone, PartialEq)]
 pub struct LightRoute2dSceneCommand {
     pub source_mod: String,
@@ -823,38 +777,6 @@ pub struct LightGroup2dSourceSceneCommand {
 pub enum LightGroup2dSourceKindSceneCommand {
     LightMapChannel { source: String, channel: String },
     GlobalLight { id: String },
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum LightSampleStrategy2dSceneCommand {
-    Point,
-    Line,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum LightReceiverDarkPolicy2dSceneCommand {
-    Transparent,
-    BaseColor,
-    ShadowTint,
-}
-
-#[derive(Debug, Clone, PartialEq)]
-pub struct LightReceiverGlobalLight2dSceneCommand {
-    pub id: String,
-    pub response: f32,
-}
-
-#[derive(Debug, Clone, PartialEq)]
-pub struct LightReceiver2dBindingSceneCommand {
-    pub groups: Vec<String>,
-    pub source: String,
-    pub channel: String,
-    pub sample_strategy: LightSampleStrategy2dSceneCommand,
-    pub sample_points: u32,
-    pub radius_px: f32,
-    pub exposure: f32,
-    pub dark_policy: LightReceiverDarkPolicy2dSceneCommand,
-    pub global_lights: Vec<LightReceiverGlobalLight2dSceneCommand>,
 }
 #[derive(Debug, Clone, PartialEq)]
 pub struct Sprite2dSceneCommand {
@@ -1179,38 +1101,6 @@ pub struct Text2dGlowSceneCommand {
     pub radius: f32,
     pub intensity: f32,
     pub passes: u8,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Material2dOpticalModeSceneCommand {
-    Opaque,
-    Transmissive,
-    Refractive,
-    Emissive,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Material2dOpticalSceneCommand {
-    pub mode: Material2dOpticalModeSceneCommand,
-    pub transmission: f32,
-    pub refraction_px: f32,
-    pub distortion: f32,
-    pub dispersion: f32,
-    pub roughness: f32,
-    pub edge_boost: f32,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Material2dLightingSceneCommand {
-    pub receives_light: bool,
-    pub response: f32,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Material2dSceneCommand {
-    pub optical: Material2dOpticalSceneCommand,
-    pub lighting: Material2dLightingSceneCommand,
-    pub camera_response: CameraOpticalResponse2dSceneCommand,
 }
 
 impl Default for Text2dStyleSceneCommand {

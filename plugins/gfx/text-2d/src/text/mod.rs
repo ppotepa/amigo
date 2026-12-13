@@ -1,6 +1,7 @@
 //! 2D text scene service for labels and HUD-style content.
 //! It queues world-space text state that the renderer consumes for captions and lightweight UI.
 
+use amigo_material_api::{Material2dOpticalModeSceneCommand, Material2dSceneCommand};
 use std::sync::Mutex;
 
 use amigo_assets::AssetKey;
@@ -14,9 +15,8 @@ use amigo_math::{ColorRgba, Transform2, Vec2};
 use amigo_render_api::{render_contribution_roles, RenderContributionSet};
 use amigo_runtime::{RuntimePlugin, ServiceRegistry};
 use amigo_scene::{
-    Material2dOpticalModeSceneCommand, Material2dSceneCommand, SceneEntityId, SceneService,
-    Text2dAlignSceneCommand, Text2dBlendModeSceneCommand, Text2dSceneCommand,
-    Text2dStyleSceneCommand,
+    SceneEntityId, SceneService, Text2dAlignSceneCommand, Text2dBlendModeSceneCommand,
+    Text2dSceneCommand, Text2dStyleSceneCommand,
 };
 mod editor_capability;
 mod reset;
