@@ -3,12 +3,36 @@
 
 use std::sync::Arc;
 
-use amigo_particles_2d_plugin::{Particle2dSceneService, ParticlePreset2dService};
+use amigo_runtime::ServiceRegistry;
+use amigo_scripting_rhai_api::RhaiDomainBindings;
+use rhai::Dynamic;
+
+use crate::{Particle2dSceneService, ParticlePreset2dService};
 
 mod curves;
 mod emitter;
 mod forces;
 mod presets;
+
+/// Installs `world.particles` into the Rhai scripting backend.
+pub struct ParticlesRhaiBindings;
+
+impl RhaiDomainBindings for ParticlesRhaiBindings {
+    fn namespace(&self) -> &'static str {
+        "particles"
+    }
+
+    fn register_api(&self, engine: &mut rhai::Engine) {
+        register_api(engine);
+    }
+
+    fn world_value(&self, services: &ServiceRegistry) -> Option<Dynamic> {
+        Some(Dynamic::from(ParticlesApi {
+            particles: services.resolve::<Particle2dSceneService>(),
+            presets: services.resolve::<ParticlePreset2dService>(),
+        }))
+    }
+}
 
 #[derive(Clone)]
 pub struct ParticlesApi {

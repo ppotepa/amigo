@@ -47,7 +47,6 @@ fn exposes_world_physics_overlap_queries_to_scripts() {
 
     let runtime = RhaiScriptRuntime::new_with_motion(
         Some(scene),
-        None,
         Some(physics.clone()),
         None,
         None,

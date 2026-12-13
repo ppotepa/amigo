@@ -14,7 +14,6 @@ fn installer(namespace: &str) -> Option<Installer> {
         "postfx" => Some(super::postfx::register_api),
         "pools" => Some(super::pools::register_api),
         "mod" => Some(super::mod_api::register_api),
-        "particles" => Some(super::particles::register_api),
         "layered_image2d" => Some(super::layered_image2d::register_api),
         "beacon2d" => Some(super::beacon2d::register_api),
         "light2d" => Some(super::light2d::register_api),

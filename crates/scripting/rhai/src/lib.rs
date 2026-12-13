@@ -22,7 +22,6 @@ use amigo_core::{AmigoError, AmigoResult, LaunchSelection, RuntimeDiagnostics};
 use amigo_input_actions::InputActionService;
 use amigo_input_api::InputState;
 use amigo_modding::ModCatalog;
-use amigo_particles_2d_plugin::{Particle2dSceneService, ParticlePreset2dService};
 use amigo_runtime::{RuntimePlugin, ServiceRegistry};
 use amigo_scene::{EntityPoolSceneService, LifetimeSceneService, SceneService};
 use amigo_scripting_api::{
@@ -31,7 +30,6 @@ use amigo_scripting_api::{
     ScriptParams, ScriptRuntime, ScriptRuntimeInfo, ScriptRuntimeService, ScriptSourceContext,
     ScriptTraceService, ScriptValue,
 };
-use amigo_shutter_motion_plugin::Motion2dSceneService;
 use amigo_state::{SceneStateService, SceneTimerService, SessionStateService};
 use amigo_ui::UiThemeService;
 use bindings::{ScriptTimeState, WorldApi, register_world_api};

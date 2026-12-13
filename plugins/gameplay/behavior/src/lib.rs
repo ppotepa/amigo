@@ -4,6 +4,7 @@
 mod component_metadata;
 mod runtime_capabilities;
 mod scene_command;
+pub mod scripting;
 mod systems;
 
 use std::collections::BTreeMap;
