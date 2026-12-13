@@ -8,7 +8,10 @@ pub(crate) use std::time::SystemTime;
 use amigo_assets::{PreparedAsset, PreparedAssetKind};
 use amigo_core::AmigoResult;
 pub(crate) use amigo_math::ColorRgba;
-use amigo_math::{Transform2, Transform3, Vec2, Vec3};
+use amigo_math::{
+    Transform2, Transform3, Vec2, Vec3, cross, dot, normalize, rotate_x, rotate_y, rotate_z, sub,
+    transform_point_3d,
+};
 use amigo_render_api::MaterialDrawCommand;
 use amigo_render_api::MeshDrawCommand;
 use amigo_render_api::Text3dDrawCommand;
@@ -89,8 +92,8 @@ use world_3d::*;
 
 pub(crate) use cached_resources::*;
 pub(crate) use lightmap2d::lit_particle_color;
+pub use math::project_point_with_camera;
 pub(crate) use math::sprite_color;
-pub use math::{cross, dot, normalize, project_point_with_camera, sub, transform_point_3d};
 pub(crate) use particles::append_particle_light_primitive_vertices;
 pub(crate) use particles::append_particle_primitive_vertices;
 pub(crate) use particles::color_batch_vertices;

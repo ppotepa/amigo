@@ -1,5 +1,5 @@
 mod tests {
-    use super::{Curve1d, CurvePoint1d};
+    use super::{Curve1d, CurvePoint1d, Transform3, Vec3, cross, dot, normalize, sub, transform_point_3d};
 
     #[test]
     fn linear_returns_t() {
@@ -87,5 +87,28 @@ mod tests {
     fn custom_handles_empty_points() {
         assert_eq!(Curve1d::Custom { points: vec![] }.sample(0.5), 1.0);
     }
-}
 
+    #[test]
+    fn vector_helpers_match_expected_values() {
+        let x = Vec3::new(1.0, 0.0, 0.0);
+        let y = Vec3::new(0.0, 1.0, 0.0);
+        assert_eq!(cross(x, y), Vec3::new(0.0, 0.0, 1.0));
+        assert_eq!(dot(x, y), 0.0);
+        assert_eq!(sub(x, y), Vec3::new(1.0, -1.0, 0.0));
+        assert_eq!(normalize(Vec3::ZERO), Vec3::ZERO);
+        assert_eq!(normalize(Vec3::new(0.0, 3.0, 0.0)), y);
+    }
+
+    #[test]
+    fn transform_point_3d_scales_then_translates() {
+        let transform = Transform3 {
+            translation: Vec3::new(1.0, 2.0, 3.0),
+            scale: Vec3::new(2.0, 2.0, 2.0),
+            ..Transform3::default()
+        };
+        assert_eq!(
+            transform_point_3d(Vec3::ONE, transform),
+            Vec3::new(3.0, 4.0, 5.0)
+        );
+    }
+}
