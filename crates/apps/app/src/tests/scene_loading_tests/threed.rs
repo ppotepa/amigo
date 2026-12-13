@@ -866,7 +866,7 @@ fn playground_sidescroller_vertical_slice_bootstraps() {
     assert!(
         component_kinds
             .iter()
-            .any(|kind| kind == "MotionController2D x1")
+            .any(|kind| kind == "amigo.camera.shutter-motion.MotionController2D x1")
     );
     assert!(
         component_kinds

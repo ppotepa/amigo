@@ -33,8 +33,6 @@ mod graph;
 mod hydration;
 /// Declarative metadata traits used by engine, backend DTOs, editor UI, and tools.
 mod metadata_traits;
-/// Commands for the 2D motion domain.
-mod motion_commands;
 /// Commands for the particle domain.
 mod particle_commands;
 /// Runtime plugin wiring for the scene crate.
@@ -86,7 +84,6 @@ pub use error::*;
 pub use graph::*;
 pub use hydration::*;
 pub use metadata_traits::*;
-pub use motion_commands::*;
 pub use particle_commands::*;
 pub use plugin::*;
 pub use plugin_command::*;

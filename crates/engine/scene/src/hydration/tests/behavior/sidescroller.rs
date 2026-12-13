@@ -50,14 +50,6 @@ entities:
         offset: { x: 0.0, y: 1.0 }
         layer: player
         mask: [world, trigger]
-      - type: MotionController2D
-        max_speed: 180.0
-        acceleration: 900.0
-        deceleration: 1200.0
-        air_acceleration: 500.0
-        gravity: 900.0
-        jump_velocity: -360.0
-        terminal_velocity: 720.0
   - id: coin
     name: playground-sidescroller-coin
     components:
@@ -90,10 +82,6 @@ entities:
     }));
     assert!(plan.commands.iter().any(|command| {
         plugin_payload::<crate::AabbCollider2dSceneCommand>(command)
-            .is_some_and(|command| command.entity_name == "playground-sidescroller-player")
-    }));
-    assert!(plan.commands.iter().any(|command| {
-        plugin_payload::<crate::MotionController2dSceneCommand>(command)
             .is_some_and(|command| command.entity_name == "playground-sidescroller-player")
     }));
     assert!(plan.commands.iter().any(|command| {

@@ -48,25 +48,6 @@ fn hydrate_component_core(
                 )),
             });
         }
-        ComponentDocument::ProjectileEmitter2d {
-            pool,
-            speed,
-            spawn_offset,
-            inherit_velocity_scale,
-        } => {
-            commands.push(SceneCommand::Plugin {
-                command: projectile_emitter_2d_plugin_scene_command(
-                    ProjectileEmitter2dSceneCommand::new(
-                        source_mod.to_owned(),
-                        entity_name.clone(),
-                        pool.clone(),
-                        *speed,
-                        vec2_from_document(*spawn_offset),
-                        *inherit_velocity_scale,
-                    ),
-                ),
-            });
-        }
         ComponentDocument::InputActionMap {
             id,
             active,

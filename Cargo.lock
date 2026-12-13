@@ -1293,6 +1293,8 @@ dependencies = [
  "amigo-scripting-rhai-api",
  "amigo-session",
  "rhai",
+ "serde",
+ "serde_yaml",
 ]
 
 [[package]]

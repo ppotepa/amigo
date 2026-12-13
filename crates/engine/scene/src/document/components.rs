@@ -76,15 +76,6 @@ pub enum SceneComponentDocumentModel {
         #[serde(default)]
         pool: Option<String>,
     },
-    #[serde(rename = "ProjectileEmitter2D")]
-    ProjectileEmitter2d {
-        pool: String,
-        speed: f32,
-        #[serde(default = "default_vec2_zero")]
-        spawn_offset: SceneVec2Document,
-        #[serde(default)]
-        inherit_velocity_scale: f32,
-    },
     #[serde(rename = "InputActionMap")]
     InputActionMap {
         id: String,
@@ -117,42 +108,6 @@ pub enum SceneComponentDocumentModel {
         script: String,
         #[serde(default)]
         params: BTreeMap<String, ScenePropertyValueDocument>,
-    },
-    #[serde(rename = "Velocity2D")]
-    Velocity2d {
-        #[serde(default = "default_vec2_zero")]
-        velocity: SceneVec2Document,
-    },
-    #[serde(rename = "Bounds2D")]
-    Bounds2d {
-        min: SceneVec2Document,
-        max: SceneVec2Document,
-        behavior: SceneBoundsBehavior2dDocument,
-        #[serde(default = "default_bounds_restitution")]
-        restitution: f32,
-    },
-    #[serde(rename = "FreeflightMotion2D")]
-    FreeflightMotion2d {
-        thrust_acceleration: f32,
-        reverse_acceleration: f32,
-        strafe_acceleration: f32,
-        turn_acceleration: f32,
-        linear_damping: f32,
-        turn_damping: f32,
-        max_speed: f32,
-        max_angular_speed: f32,
-        #[serde(default = "default_vec2_zero")]
-        initial_velocity: SceneVec2Document,
-        #[serde(default)]
-        initial_angular_velocity: f32,
-        #[serde(default)]
-        thrust_response_curve: Option<Curve1dSceneDocument>,
-        #[serde(default)]
-        reverse_response_curve: Option<Curve1dSceneDocument>,
-        #[serde(default)]
-        strafe_response_curve: Option<Curve1dSceneDocument>,
-        #[serde(default)]
-        turn_response_curve: Option<Curve1dSceneDocument>,
     },
     #[serde(rename = "KinematicBody2D")]
     KinematicBody2d {
@@ -195,16 +150,6 @@ pub enum SceneComponentDocumentModel {
         mask: Vec<String>,
         #[serde(default)]
         event: Option<String>,
-    },
-    #[serde(rename = "MotionController2D")]
-    MotionController2d {
-        max_speed: f32,
-        acceleration: f32,
-        deceleration: f32,
-        air_acceleration: f32,
-        gravity: f32,
-        jump_velocity: f32,
-        terminal_velocity: f32,
     },
     #[serde(rename = "CameraFollow2D")]
     CameraFollow2d {
@@ -385,21 +330,16 @@ pub fn is_builtin_component_type(kind: &str) -> bool {
             | "Light3D"
             | "EntityPool"
             | "Lifetime"
-            | "ProjectileEmitter2D"
             | "InputActionMap"
             | "Behavior"
             | "EventPipeline"
             | "UiModelBindings"
             | "ScriptComponent"
-            | "Velocity2D"
-            | "Bounds2D"
-            | "FreeflightMotion2D"
             | "KinematicBody2D"
             | "AabbCollider2D"
             | "StaticCollider2D"
             | "CircleCollider2D"
             | "Trigger2D"
-            | "MotionController2D"
             | "CameraFollow2D"
             | "Parallax2D"
             | "TileMapMarker2D"
@@ -436,21 +376,16 @@ impl SceneComponentDocument {
             Self::Light3d { .. } => "Light3D",
             Self::EntityPool { .. } => "EntityPool",
             Self::Lifetime { .. } => "Lifetime",
-            Self::ProjectileEmitter2d { .. } => "ProjectileEmitter2D",
             Self::InputActionMap { .. } => "InputActionMap",
             Self::Behavior { .. } => "Behavior",
             Self::EventPipeline { .. } => "EventPipeline",
             Self::UiModelBindings { .. } => "UiModelBindings",
             Self::ScriptComponent { .. } => "ScriptComponent",
-            Self::Velocity2d { .. } => "Velocity2D",
-            Self::Bounds2d { .. } => "Bounds2D",
-            Self::FreeflightMotion2d { .. } => "FreeflightMotion2D",
             Self::KinematicBody2d { .. } => "KinematicBody2D",
             Self::AabbCollider2d { .. } => "AabbCollider2D",
             Self::StaticCollider2d { .. } => "StaticCollider2D",
             Self::CircleCollider2d { .. } => "CircleCollider2D",
             Self::Trigger2d { .. } => "Trigger2D",
-            Self::MotionController2d { .. } => "MotionController2D",
             Self::CameraFollow2d { .. } => "CameraFollow2D",
             Self::Parallax2d { .. } => "Parallax2D",
             Self::TileMapMarker2d { .. } => "TileMapMarker2D",
@@ -497,9 +432,6 @@ impl SceneComponentDocument {
     pub fn semantic_class(&self) -> SceneComponentSemanticClass {
         match self {
             Self::CameraFollow2d { .. } => SceneComponentSemanticClass::Camera2d,
-            Self::Velocity2d { .. }
-            | Self::FreeflightMotion2d { .. }
-            | Self::MotionController2d { .. } => SceneComponentSemanticClass::Motion2d,
             Self::KinematicBody2d { .. }
             | Self::AabbCollider2d { .. }
             | Self::StaticCollider2d { .. }

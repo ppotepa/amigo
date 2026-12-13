@@ -37,16 +37,6 @@ pub enum SceneLifetimeExpirationOutcomeDocument {
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
-#[serde(rename_all = "snake_case")]
-pub enum SceneBoundsBehavior2dDocument {
-    Bounce,
-    Wrap,
-    Hide,
-    Despawn,
-    Clamp,
-}
-
-#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "kebab-case")]
 pub enum SceneVectorShapeKindComponentDocument {
     Polyline,

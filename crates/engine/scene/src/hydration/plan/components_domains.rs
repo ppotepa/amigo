@@ -9,72 +9,6 @@ fn hydrate_component_domains(
     commands: &mut Vec<SceneCommand>,
 ) -> SceneDocumentResult<bool> {
     match component {
-        DomainComponentDocument::Velocity2d { velocity } => {
-            commands.push(SceneCommand::Plugin {
-                command: velocity_2d_plugin_scene_command(Velocity2dSceneCommand::new(
-                    source_mod.to_owned(),
-                    entity_name.clone(),
-                    vec2_from_document(*velocity),
-                )),
-            });
-        }
-        DomainComponentDocument::Bounds2d {
-            min,
-            max,
-            behavior,
-            restitution,
-        } => {
-            commands.push(SceneCommand::Plugin {
-                command: bounds_2d_plugin_scene_command(Bounds2dSceneCommand::new(
-                    source_mod.to_owned(),
-                    entity_name.clone(),
-                    vec2_from_document(*min),
-                    vec2_from_document(*max),
-                    bounds_behavior_from_document(*behavior, *restitution),
-                )),
-            });
-        }
-        DomainComponentDocument::FreeflightMotion2d {
-            thrust_acceleration,
-            reverse_acceleration,
-            strafe_acceleration,
-            turn_acceleration,
-            linear_damping,
-            turn_damping,
-            max_speed,
-            max_angular_speed,
-            initial_velocity,
-            initial_angular_velocity,
-            thrust_response_curve,
-            reverse_response_curve,
-            strafe_response_curve,
-            turn_response_curve,
-        } => {
-            commands.push(SceneCommand::Plugin {
-                command: freeflight_motion_2d_plugin_scene_command(
-                    FreeflightMotion2dSceneCommand::new(
-                        source_mod.to_owned(),
-                        entity_name.clone(),
-                        *thrust_acceleration,
-                        *reverse_acceleration,
-                        *strafe_acceleration,
-                        *turn_acceleration,
-                        *linear_damping,
-                        *turn_damping,
-                        *max_speed,
-                        *max_angular_speed,
-                        vec2_from_document(*initial_velocity),
-                        *initial_angular_velocity,
-                    )
-                    .with_response_curves(
-                        curve1d_from_optional_document(thrust_response_curve.as_ref()),
-                        curve1d_from_optional_document(reverse_response_curve.as_ref()),
-                        curve1d_from_optional_document(strafe_response_curve.as_ref()),
-                        curve1d_from_optional_document(turn_response_curve.as_ref()),
-                    ),
-                ),
-            });
-        }
         DomainComponentDocument::KinematicBody2d {
             velocity,
             gravity_scale,
@@ -158,31 +92,6 @@ fn hydrate_component_domains(
                     mask.clone(),
                     event.clone(),
                 )),
-            });
-        }
-        DomainComponentDocument::MotionController2d {
-            max_speed,
-            acceleration,
-            deceleration,
-            air_acceleration,
-            gravity,
-            jump_velocity,
-            terminal_velocity,
-        } => {
-            commands.push(SceneCommand::Plugin {
-                command: motion_controller_2d_plugin_scene_command(
-                    MotionController2dSceneCommand::new(
-                        source_mod.to_owned(),
-                        entity_name.clone(),
-                        *max_speed,
-                        *acceleration,
-                        *deceleration,
-                        *air_acceleration,
-                        *gravity,
-                        *jump_velocity,
-                        *terminal_velocity,
-                    ),
-                ),
             });
         }
         DomainComponentDocument::CameraFollow2d {
