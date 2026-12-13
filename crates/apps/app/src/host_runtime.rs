@@ -1,4 +1,5 @@
 use super::*;
+#[cfg(feature = "devtools")]
 use amigo_input_api::InputModifiers;
 use amigo_runtime::SystemPhase;
 use amigo_runtime_bundles::{AudioOutputBackendService, AudioOutputStartStatus};
@@ -73,6 +74,7 @@ pub(crate) struct InteractiveRuntimeHostHandler {
     printed_console_lines: usize,
     last_hot_reload_poll: Option<std::time::Instant>,
     printed: bool,
+    #[cfg(feature = "devtools")]
     modifiers: InputModifiers,
     last_window_title_refresh: Option<std::time::Instant>,
     last_window_title: Option<String>,
@@ -113,6 +115,7 @@ impl InteractiveRuntimeHostHandler {
             scene_ids,
             printed: false,
             last_hot_reload_poll: None,
+            #[cfg(feature = "devtools")]
             modifiers: InputModifiers::default(),
             last_window_title_refresh: None,
             last_window_title: None,
@@ -207,6 +210,7 @@ impl InteractiveRuntimeHostHandler {
                 clock.mark_game_frame_rendered();
             }
 
+            #[cfg(feature = "devtools")]
             if let Ok(debug_overlay_service) =
                 required::<crate::debug_overlay::DebugOverlayService>(self.runtime())
             {
@@ -259,6 +263,7 @@ impl InteractiveRuntimeHostHandler {
             }
         }
 
+        #[cfg(feature = "devtools")]
         if let Ok(debug_overlay_service) =
             required::<crate::debug_overlay::DebugOverlayService>(self.runtime())
         {
@@ -310,6 +315,7 @@ impl InteractiveRuntimeHostHandler {
         self.summary.startup_mod.as_deref() == Some("core-game") && self.scene_ids.len() > 1
     }
 
+    #[cfg(feature = "devtools")]
     fn handle_dev_console_input(&mut self, event: &InputEvent) -> AmigoResult<bool> {
         let mut modifiers = self.modifiers;
         let outcome = amigo_devtools::DevConsoleInputController::handle_event(
@@ -579,10 +585,12 @@ impl HostHandler for InteractiveRuntimeHostHandler {
     }
 
     fn on_input_event(&mut self, event: InputEvent) -> AmigoResult<HostControl> {
+        #[cfg(feature = "devtools")]
         if self.handle_dev_console_input(&event)? {
             return Ok(HostControl::Continue);
         }
 
+        #[cfg(feature = "editor")]
         if amigo_editor_ingame::handle_editor_input(self.runtime(), &event, self.modifiers)? {
             return Ok(HostControl::Continue);
         }

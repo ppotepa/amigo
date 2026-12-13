@@ -57,11 +57,13 @@ impl RuntimePlugin for RhaiScriptingPlugin {
             registry.register(amigo_scripting_rhai_api::RhaiDomainBindingsRegistry::default())?;
         }
 
+        #[cfg_attr(not(any(feature = "playground", feature = "editor")), allow(unused_mut))]
         let mut runtime = RhaiScriptRuntime::from_services(RhaiRuntimeServices::resolve(registry));
         #[cfg(feature = "playground")]
         if let Some(host) = registry.resolve::<amigo_playground_api::PlaygroundHostService>() {
             crate::plugin_bindings::register_playground_bindings(&mut runtime.engine,host);
         }
+        #[cfg(feature = "editor")]
         crate::bindings::panels::register(
             &mut runtime.engine,
             registry.resolve(),

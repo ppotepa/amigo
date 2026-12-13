@@ -311,7 +311,9 @@ fn app_render_extractor_registry_collects_vector_and_ui_data() {
     scene.spawn("hidden-dot");
     scene.set_visible("hidden-dot", false);
     let dev_console_state = DevConsoleState::default();
+    #[cfg(feature = "devtools")]
     let dev_console_completion = amigo_devtools::ConsoleCompletionState::default();
+    #[cfg(feature = "devtools")]
     let debug_overlay_service = crate::debug_overlay::DebugOverlayService::default();
     let post_fx_service = PostFx2dService::default();
     let ui_viewport_state = UiInputViewportState::default();
@@ -358,14 +360,14 @@ fn app_render_extractor_registry_collects_vector_and_ui_data() {
         .with_service(post_fx_service)
         .unwrap()
         .with_service(dev_console_state)
-        .unwrap()
+        .unwrap();
+    #[cfg(feature = "devtools")]
+    let runtime = runtime
         .with_service(dev_console_completion)
         .unwrap()
         .with_service(debug_overlay_service)
-        .unwrap()
-        .with_service(ui_viewport_state)
-        .unwrap()
-        .build();
+        .unwrap();
+    let runtime = runtime.with_service(ui_viewport_state).unwrap().build();
 
     let packet =
         amigo_runtime_bundles::default_wgpu_render_extractor_registry().extract_all(&runtime);
@@ -404,6 +406,7 @@ fn app_render_extractor_registry_collects_vector_and_ui_data() {
     );
 }
 
+#[cfg(feature = "devtools")]
 #[test]
 fn app_render_extractor_registry_appends_enabled_debug_overlay() {
     let tilemaps = TileMap2dSceneService::default();

@@ -8,6 +8,7 @@ use amigo_assets::AssetCatalog;
 use amigo_camera::CameraOpticalCandidate2d;
 use amigo_composite_plugin::PostFx2dService;
 use amigo_core::{AmigoError, AmigoResult};
+#[cfg(feature = "devtools")]
 use amigo_particles_2d_plugin::Particle2dSceneService;
 use amigo_render_api::{
     FrameGraphBuildInfo, LightRoute2dCommand, RenderAssetSource,
@@ -48,8 +49,10 @@ pub struct CameraFocusPlanInfo {
     max_blur_px: f32,
 }
 
+#[cfg(feature = "editor")]
 pub struct WgpuEditorOverlayOutput<'a>(pub &'a mut amigo_render_wgpu::WgpuRenderFramePacket);
 
+#[cfg(feature = "editor")]
 impl amigo_overlay_api::EditorOverlayRenderOutput for WgpuEditorOverlayOutput<'_> {
     fn push_editor_overlay_document(&mut self, document: amigo_overlay_api::UiOverlayDocument) {
         self.0.push_debug_overlay(document);
@@ -78,7 +81,9 @@ pub fn extract_live_host_overlay_packet(
 ) -> AmigoResult<amigo_render_wgpu::WgpuRenderFramePacket> {
     let mut registry = crate::render_extractor_bridges::WgpuRenderExtractorRegistry::new();
     crate::render_extractor_bridges::register_surface_overlay_render_extractors(&mut registry);
+    #[cfg_attr(not(feature = "editor"), allow(unused_mut))]
     let mut render_packet = registry.extract_all(session.runtime());
+    #[cfg(feature = "editor")]
     amigo_editor_ingame::append_editor_overlay(
         session.runtime(),
         &mut WgpuEditorOverlayOutput(&mut render_packet),
@@ -221,18 +226,24 @@ pub fn render_game_frame_to_cache(
     let assets = required::<AssetCatalog>(runtime)?;
     let render_layers = required::<RenderLayer2dSceneService>(runtime)?;
     let light_routes = required::<LightRoute2dSceneService>(runtime)?;
+    #[cfg(feature = "devtools")]
     let particles = required::<Particle2dSceneService>(runtime)?;
+    #[cfg(feature = "devtools")]
     let debug_overlay_service = runtime.resolve::<amigo_devtools::DebugOverlayService>();
     let dev_console_open = runtime
         .resolve::<DevConsoleState>()
         .is_some_and(|console| console.is_open());
+    #[cfg(feature = "devtools")]
     let debug_overlay_enabled = debug_overlay_service
         .as_ref()
         .is_some_and(|service| service.is_enabled());
+    #[cfg(feature = "devtools")]
     let wants_render_diagnostics = dev_console_open
         || debug_overlay_service
             .as_ref()
             .is_some_and(|service| service.wants_render_diagnostics());
+    #[cfg(not(feature = "devtools"))]
+    let wants_render_diagnostics = dev_console_open;
 
     let render_packet = extract_game_frame_packet(session, include_game_ui)?;
 
@@ -302,12 +313,14 @@ pub fn render_game_frame_to_cache(
             ..npr_frame_stats(&render_packet)
         };
         stats_service.set(stats.clone());
+        #[cfg(feature = "devtools")]
         if let Some(debug_overlay_service) = &debug_overlay_service
             && (debug_overlay_enabled || dev_console_open)
         {
             debug_overlay_service.record_render_frame(stats);
         }
     }
+    #[cfg(feature = "devtools")]
     if let Some(debug_overlay_service) = &debug_overlay_service
         && (debug_overlay_enabled || dev_console_open)
     {

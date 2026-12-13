@@ -2,6 +2,7 @@ mod asset_domain_preparers;
 mod audio;
 mod bootstrap;
 mod core;
+#[cfg(feature = "devtools")]
 mod devtools;
 mod event_pipeline;
 mod full;
@@ -9,6 +10,7 @@ mod host_viewport;
 #[cfg(all(feature = "npr", feature = "playground"))]
 mod npr_playground_viewport;
 mod offscreen_runtime_frame;
+#[cfg(feature = "editor")]
 mod panels;
 mod platform;
 #[cfg(feature = "playground")]
@@ -32,11 +34,13 @@ pub use asset_domain_preparers::*;
 pub use audio::*;
 pub use bootstrap::*;
 pub use core::*;
+#[cfg(feature = "devtools")]
 pub use devtools::*;
 pub use event_pipeline::*;
 pub use full::*;
 pub use host_viewport::*;
 pub use offscreen_runtime_frame::*;
+#[cfg(feature = "editor")]
 pub use panels::*;
 pub use platform::*;
 #[cfg(feature = "playground")]
@@ -71,12 +75,14 @@ pub fn register_runtime_bundle_capabilities(session: &mut RuntimeSession) {
     register_audio_runtime_capabilities(session);
     register_three_d_runtime_capabilities(session);
     register_modding_and_scripting_runtime_capabilities(session);
+    #[cfg(feature = "devtools")]
     register_devtools_runtime_capabilities(session);
 }
 
 pub fn register_full_runtime_capabilities(session: &mut RuntimeSession) {
     register_runtime_bundle_capabilities(session);
     register_host_runtime_capabilities(session);
+    #[cfg(feature = "devtools")]
     amigo_devtools::register_devtools_capabilities(session);
     register_host_render_extractor_provider(session);
 }

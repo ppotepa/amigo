@@ -17,6 +17,7 @@ pub(crate) mod light2d;
 pub(crate) mod material3d;
 pub(crate) mod mesh3d;
 pub(crate) mod mod_api;
+#[cfg(feature = "editor")]
 pub(crate) mod panels;
 pub(crate) mod physics;
 pub(crate) mod physics3d;

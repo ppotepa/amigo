@@ -769,6 +769,7 @@ fn rotten_club_main_menu_preview_is_not_black_after_warmup() {
     );
 }
 
+#[cfg(feature = "devtools")]
 #[test]
 fn playground_2d_scene_selection_rehydrates_document_content() {
     let (runtime, _summary) = bootstrap_with_options(
