@@ -1,6 +1,7 @@
 use amigo_plugin_api::PluginId;
 
 /// Exposes registered domains without importing domain crates into the Rhai backend.
+#[cfg(feature = "playground")]
 pub(crate) fn register_playground_bindings(
     engine: &mut rhai::Engine,
     host: std::sync::Arc<amigo_playground_api::PlaygroundHostService>,
@@ -68,7 +69,7 @@ impl RhaiPluginBindingProviderDescriptor {
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "playground"))]
 mod playground_tests {
     use super::*;
     use amigo_playground_api::*;

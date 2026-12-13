@@ -6,8 +6,12 @@ rust-version.workspace = true
 license.workspace = true
 authors.workspace = true
 
+[features]
+default = []
+playground = ["dep:amigo-playground-api"]
+
 [dependencies]
-amigo-playground-api.workspace = true
+amigo-playground-api = { workspace = true, optional = true }
 serde_json.workspace = true
 amigo-panels.workspace = true
 amigo-2d-physics.workspace = true
