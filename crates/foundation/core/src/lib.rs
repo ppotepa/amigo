@@ -162,6 +162,7 @@ pub struct RuntimeDiagnostics {
 }
 
 impl RuntimeDiagnostics {
+    #[allow(clippy::too_many_arguments)]
     pub fn new(
         window_backend: impl Into<String>,
         input_backend: impl Into<String>,

@@ -71,11 +71,11 @@ fn kind_slug(kind: &LayoutKind) -> &'static str {
     }
 }
 
-fn layout_group_box_children<'a, T>(
-    node: &'a LayoutElement<T>,
+fn layout_group_box_children<T>(
+    node: &LayoutElement<T>,
     content: LayoutRect,
     gap: f32,
-) -> Vec<(&'a LayoutElement<T>, LayoutRect)> {
+) -> Vec<(&LayoutElement<T>, LayoutRect)> {
     let label_height = group_box_label_height(node.style.font_size);
     let content = LayoutRect::new(
         content.x,
@@ -109,11 +109,11 @@ fn layout_tab_view_children<'a, T>(
         .collect()
 }
 
-fn layout_column_children<'a, T>(
-    node: &'a LayoutElement<T>,
+fn layout_column_children<T>(
+    node: &LayoutElement<T>,
     content: LayoutRect,
     gap: f32,
-) -> Vec<(&'a LayoutElement<T>, LayoutRect)> {
+) -> Vec<(&LayoutElement<T>, LayoutRect)> {
     let fill_count = node
         .children
         .iter()
@@ -150,11 +150,11 @@ fn layout_column_children<'a, T>(
     laid_out
 }
 
-fn layout_row_children<'a, T>(
-    node: &'a LayoutElement<T>,
+fn layout_row_children<T>(
+    node: &LayoutElement<T>,
     content: LayoutRect,
     gap: f32,
-) -> Vec<(&'a LayoutElement<T>, LayoutRect)> {
+) -> Vec<(&LayoutElement<T>, LayoutRect)> {
     let mut cursor = content.x;
     let mut laid_out = Vec::with_capacity(node.children.len());
     for child in &node.children {
@@ -173,10 +173,10 @@ fn layout_row_children<'a, T>(
     laid_out
 }
 
-fn layout_stack_children<'a, T>(
-    node: &'a LayoutElement<T>,
+fn layout_stack_children<T>(
+    node: &LayoutElement<T>,
     content: LayoutRect,
-) -> Vec<(&'a LayoutElement<T>, LayoutRect)> {
+) -> Vec<(&LayoutElement<T>, LayoutRect)> {
     let mut laid_out = Vec::with_capacity(node.children.len());
     for child in &node.children {
         let measured = measure_element(child);

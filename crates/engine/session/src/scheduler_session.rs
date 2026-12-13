@@ -1,18 +1,13 @@
 use amigo_runtime::SystemPhase;
 use std::sync::{Arc, Mutex};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum SchedulerSessionLifecycleState {
+    #[default]
     Idle,
     RunningPhase,
     CompletedPhase,
     Error,
-}
-
-impl Default for SchedulerSessionLifecycleState {
-    fn default() -> Self {
-        Self::Idle
-    }
 }
 
 #[derive(Debug, Clone)]

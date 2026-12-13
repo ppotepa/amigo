@@ -96,19 +96,10 @@ pub enum AuthoringPropertyEditor {
     Vec3,
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Default)]
 pub struct AuthoringPropertyHints {
     pub number: Option<AuthoringNumberConstraints>,
     pub options: Vec<AuthoringOption>,
-}
-
-impl Default for AuthoringPropertyHints {
-    fn default() -> Self {
-        Self {
-            number: None,
-            options: Vec::new(),
-        }
-    }
 }
 
 #[derive(Debug, Clone, PartialEq)]

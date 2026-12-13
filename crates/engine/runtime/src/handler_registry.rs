@@ -109,7 +109,7 @@ mod tests {
 
     #[test]
     fn stores_trait_object_handlers() {
-        let mut registry = HandlerRegistry::<dyn TestHandler>::new();
+        let registry = HandlerRegistry::<dyn TestHandler>::new();
         registry.register_arc(Arc::new(ExampleHandler));
 
         assert_eq!(registry.handlers().len(), 1);
@@ -118,7 +118,7 @@ mod tests {
 
     #[test]
     fn dispatches_first_matching_handler() {
-        let mut registry = HandlerRegistry::<dyn TestHandler>::new();
+        let registry = HandlerRegistry::<dyn TestHandler>::new();
         registry.register_arc(Arc::new(ExampleHandler));
 
         let dispatched = HandlerDispatcher::new(Arc::new(registry))
@@ -129,8 +129,8 @@ mod tests {
 
     #[test]
     fn stores_and_dispatches_routed_handlers() {
-        let mut registry = RoutedHandlerRegistry::<(), &'static str, &'static str>::new();
-        register_routed_handler(&mut registry, ExampleHandler);
+        let registry = RoutedHandlerRegistry::<(), &'static str, &'static str>::new();
+        register_routed_handler(&registry, ExampleHandler);
 
         let dispatched = HandlerDispatcher::new(Arc::new(registry)).dispatch_first(|handler| {
             handler

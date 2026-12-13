@@ -1,17 +1,12 @@
 use std::sync::{Arc, Mutex};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum ScriptSessionLifecycleState {
+    #[default]
     Idle,
     DispatchingCommand,
     DispatchedCommand,
     Error,
-}
-
-impl Default for ScriptSessionLifecycleState {
-    fn default() -> Self {
-        Self::Idle
-    }
 }
 
 #[derive(Debug, Clone)]
