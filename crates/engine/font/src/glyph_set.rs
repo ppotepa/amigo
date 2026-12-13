@@ -136,11 +136,11 @@ const CONSOLE_LATIN_EXT: &str = concat!(
     "█▓▒░",
 );
 
-/// Characters of `text` that the glyph set cannot render (whitespace is ignored).
+/// Characters of `text` that the glyph set cannot render (whitespace and `\r` are ignored).
 pub fn missing_characters(glyphs: &FontGlyphSet, text: &str) -> BTreeSet<char> {
     let available: BTreeSet<char> = glyphs.characters(' ').into_iter().collect();
     text.chars()
-        .filter(|ch| !matches!(ch, ' ' | '\t' | '\n'))
+        .filter(|ch| !matches!(ch, ' ' | '\t' | '\n' | '\r'))
         .filter(|ch| !available.contains(ch))
         .collect()
 }

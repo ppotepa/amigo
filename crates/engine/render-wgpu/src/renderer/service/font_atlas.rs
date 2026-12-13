@@ -4,7 +4,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use amigo_assets::AssetKey;
 use amigo_font::{
-    Font2dAsset, Font2dFormat, Font2dSource, font2d_asset_from_prepared, missing_characters,
+    Font2dAsset, Font2dFormat, Font2dSource, FontGlyphSet, font2d_asset_from_prepared,
 };
 use amigo_math::{ColorRgba, Vec2};
 use amigo_render_api::RenderAssetSource;
@@ -23,6 +23,23 @@ pub(crate) struct CachedFontAtlas {
     pub(crate) glyphs: BTreeMap<char, CachedFontGlyph>,
     pub(crate) line_height: f32,
     pub(crate) missing_glyph: char,
+}
+
+/// Glyph coverage of one font, built once per glyph set so per-frame text only does set lookups.
+pub(crate) struct FontGlyphCoverage {
+    glyphs: FontGlyphSet,
+    available: BTreeSet<char>,
+    warned: BTreeSet<char>,
+}
+
+impl FontGlyphCoverage {
+    fn new(glyphs: &FontGlyphSet) -> Self {
+        Self {
+            glyphs: glyphs.clone(),
+            available: glyphs.characters(' ').into_iter().collect(),
+            warned: BTreeSet::new(),
+        }
+    }
 }
 
 #[derive(Clone, Copy)]
@@ -51,7 +68,29 @@ impl WgpuSceneRenderer {
     }
 
     fn warn_text_missing_glyphs(&mut self, asset: &Font2dAsset, font: &AssetKey, content: &str) {
-        for ch in missing_characters(&asset.glyphs, content) {
+        let stale = self
+            .font_glyph_coverage
+            .get(font.as_str())
+            .is_none_or(|coverage| coverage.glyphs != asset.glyphs);
+        if stale {
+            self.font_glyph_coverage.insert(
+                font.as_str().to_owned(),
+                FontGlyphCoverage::new(&asset.glyphs),
+            );
+        }
+        let Some(coverage) = self.font_glyph_coverage.get_mut(font.as_str()) else {
+            return;
+        };
+        let mut newly_missing = Vec::new();
+        for ch in content.chars() {
+            if matches!(ch, ' ' | '\t' | '\n' | '\r') || coverage.available.contains(&ch) {
+                continue;
+            }
+            if coverage.warned.insert(ch) {
+                newly_missing.push(ch);
+            }
+        }
+        for ch in newly_missing {
             self.warn_font_missing_glyph_once(format!(
                 "font {}: missing glyph '{}' (U+{:04X}) in text",
                 font.as_str(),

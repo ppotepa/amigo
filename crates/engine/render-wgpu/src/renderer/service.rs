@@ -10,7 +10,7 @@ mod texture_batches;
 mod visual_source_buffers;
 mod visual_sources;
 
-pub(crate) use font_atlas::CachedFontAtlas;
+pub(crate) use font_atlas::{CachedFontAtlas, FontGlyphCoverage};
 pub use model::WgpuSceneRenderer;
 pub(crate) use model::*;
 pub(crate) use render::{WgpuMaterialCandidate2d, collect_material_candidate_2d};
