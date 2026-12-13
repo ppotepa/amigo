@@ -19,6 +19,5 @@ amigo-session.workspace = true
 amigo-shutter-motion-plugin.workspace = true
 amigo-relight-2d-plugin.workspace = true
 amigo-scripting-api.workspace = true
-amigo-vector-2d-plugin.workspace = true
 serde.workspace = true
 serde_yaml.workspace = true

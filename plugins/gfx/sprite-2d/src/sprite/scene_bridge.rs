@@ -2,10 +2,10 @@ use super::model::{Sprite, SpriteAnimationOverride, SpriteDrawCommand, SpriteShe
 use super::service::SpriteSceneService;
 use amigo_assets::{AssetCatalog, PreparedAsset, PreparedAssetKind};
 use amigo_camera::CameraOpticalResponse2d;
-use amigo_material_2d_plugin::{
+use amigo_material_api::{
     Material2d, Material2dLighting, Material2dOptical, Material2dOpticalMode,
+    Material2dOpticalModeSceneCommand, Material2dSceneCommand,
 };
-use amigo_material_api::{Material2dOpticalModeSceneCommand, Material2dSceneCommand};
 use amigo_math::Vec2;
 use amigo_render_api::{render_contribution_roles as roles, RenderContributionSet};
 use amigo_scene::{SceneEntityId, SceneService};

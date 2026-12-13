@@ -3,10 +3,10 @@ use super::model::{
 };
 use super::service::VectorSceneService;
 use amigo_camera::CameraOpticalResponse2d;
-use amigo_material_2d_plugin::{
+use amigo_material_api::{
     Material2d, Material2dLighting, Material2dOptical, Material2dOpticalMode,
+    Material2dOpticalModeSceneCommand, Material2dSceneCommand,
 };
-use amigo_material_api::{Material2dOpticalModeSceneCommand, Material2dSceneCommand};
 use amigo_render_api::{render_contribution_roles as roles, RenderContributionSet};
 use amigo_scene::SceneService;
 
