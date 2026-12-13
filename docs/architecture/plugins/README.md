@@ -57,3 +57,5 @@ Manifest-referenced documentation and tests must exist. A pipeline document is r
 ## Related
 
 See ../feature-profiles.md for Cargo feature profiles, API crates and the architecture lint (including the allowed plugin-to-plugin edges), and ../component-metadata.md for component ownership.
+
+ADRs for engine features beyond the plugin graph (all Proposed): ../adr-save-load.md, ../adr-gamepad-input.md, ../adr-game-audio.md, ../adr-frame-profiling.md.
