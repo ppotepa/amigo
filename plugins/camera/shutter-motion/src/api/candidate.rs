@@ -1,6 +1,6 @@
 use amigo_plugin_api::{CandidateStatus, TargetId};
 
-use super::{MotionShutterCoverage2d, MotionShutterResponse2d};
+use amigo_camera::{MotionShutterCoverage2d, MotionShutterResponse2d};
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct MotionShutterContribution2d {

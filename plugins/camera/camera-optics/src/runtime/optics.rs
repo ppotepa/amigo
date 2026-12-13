@@ -295,7 +295,7 @@ impl Camera2dRuntimeState {
     pub fn resolved_lens_profile(
         &self,
         assets: Option<&AssetCatalog>,
-    ) -> amigo_camera_profiles_plugin::runtime::LensProfile2d {
+    ) -> amigo_camera::LensProfile2d {
         let mut profile = assets
             .and_then(|assets| lens_profile_2d_from_catalog(assets, &self.lens.profile))
             .or_else(|| lens_profile_2d(&self.lens.profile))
@@ -347,7 +347,7 @@ impl Camera2dRuntimeState {
     pub fn resolved_film_stock(
         &self,
         assets: Option<&AssetCatalog>,
-    ) -> amigo_camera_profiles_plugin::runtime::FilmStockProfile2d {
+    ) -> amigo_camera::FilmStockProfile2d {
         let mut profile = assets
             .and_then(|assets| film_stock_2d_from_catalog(assets, &self.film.profile))
             .or_else(|| film_stock_2d(&self.film.profile))

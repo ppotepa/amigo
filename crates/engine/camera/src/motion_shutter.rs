@@ -1,3 +1,24 @@
+#[derive(Clone, Debug, PartialEq)]
+pub enum MotionShutterCoverage2d {
+    SceneVelocity,
+    CameraMotion,
+    RenderLayer { layer_id: String },
+    Unsupported { reason: String },
+}
+
+impl MotionShutterCoverage2d {
+    pub fn is_supported(&self) -> bool {
+        !matches!(self, Self::Unsupported { .. })
+    }
+
+    pub fn unsupported_reason(&self) -> Option<&str> {
+        match self {
+            Self::Unsupported { reason } => Some(reason.as_str()),
+            _ => None,
+        }
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct MotionShutterResponse2d {
     pub enabled: bool,
@@ -40,9 +61,13 @@ impl MotionShutterResponse2d {
 }
 
 fn finite_or_zero(value: f32) -> f32 {
-    if value.is_finite() {
-        value
-    } else {
-        0.0
-    }
+    if value.is_finite() { value } else { 0.0 }
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct MotionShutterSource2d {
+    pub owner: String,
+    pub declared: bool,
+    pub coverage: MotionShutterCoverage2d,
+    pub response: MotionShutterResponse2d,
 }

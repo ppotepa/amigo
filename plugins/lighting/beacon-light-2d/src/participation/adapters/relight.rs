@@ -1,4 +1,4 @@
-use amigo_relight_2d_plugin::api::Relight2dContribution;
+use amigo_camera::Relight2dContribution;
 
 use crate::api::BeaconLight2dSource;
 

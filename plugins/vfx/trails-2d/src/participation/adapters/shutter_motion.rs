@@ -1,6 +1,4 @@
-use amigo_shutter_motion_plugin::api::{
-    MotionShutterCoverage2d, MotionShutterResponse2d, MotionShutterSource2d,
-};
+use amigo_camera::{MotionShutterCoverage2d, MotionShutterResponse2d, MotionShutterSource2d};
 
 use crate::api::Trail2dSource;
 
