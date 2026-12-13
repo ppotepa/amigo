@@ -1,4 +1,4 @@
-use amigo_camera_optics_plugin::api::CameraOpticalCoverage2d;
+use amigo_camera::CameraOpticalCoverage2d;
 
 use crate::api::Sprite2dCoverage;
 

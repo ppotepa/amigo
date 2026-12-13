@@ -30,7 +30,7 @@ fn vector_document_collects_vector_candidate() {
         .any(|target| target.0 == "SceneColor"));
     assert!(matches!(
         vector_coverage_to_camera_optics(&candidate.coverage),
-        amigo_camera_optics_plugin::api::CameraOpticalCoverage2d::VectorCoverage { .. }
+        amigo_camera::CameraOpticalCoverage2d::VectorCoverage { .. }
     ));
 }
 

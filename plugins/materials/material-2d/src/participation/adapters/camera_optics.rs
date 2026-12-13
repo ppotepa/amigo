@@ -1,4 +1,4 @@
-use amigo_camera_optics_plugin::api::CameraOpticalResponse2d;
+use amigo_camera::CameraOpticalResponse2d;
 
 use crate::api::Material2dSource;
 

@@ -1,6 +1,6 @@
 use crate::BeaconLight2dSceneCommand;
 use amigo_2d_spatial::LayeredImageViewportFit2dSceneCommand;
-use amigo_camera_optics_plugin::api::CameraOpticalResponse2d;
+use amigo_camera::CameraOpticalResponse2d;
 use amigo_math::{ColorRgba, Transform2, Vec2};
 use amigo_render_api::{render_contribution_roles as roles, RenderContributionSet};
 

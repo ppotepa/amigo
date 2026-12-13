@@ -1,4 +1,4 @@
-use amigo_camera_optics_plugin::api::CameraOpticalResponse2d;
+use amigo_camera::CameraOpticalResponse2d;
 use amigo_math::ColorRgba;
 use amigo_render_api::RenderContributionSet;
 

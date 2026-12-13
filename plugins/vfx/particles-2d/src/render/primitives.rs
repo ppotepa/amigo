@@ -1,4 +1,4 @@
-use amigo_camera_optics_plugin::api::CameraOpticalResponse2d;
+use amigo_camera::CameraOpticalResponse2d;
 use amigo_render_api::{
     LightContributionKind2d, LightEmitterKind2d, LightSource2dCommon, LightSource2dCommonParams,
 };

@@ -41,7 +41,7 @@ fn runtime_control_sets_glow_strength() {
         aberration_px: 0.0,
 
         bloom: 0.0,
-        camera_response: amigo_camera_optics_plugin::api::CameraOpticalResponse2d::default(),
+        camera_response: amigo_camera::CameraOpticalResponse2d::default(),
         distance_m: None,
         z_depth: None,
         z_index: 0.0,
@@ -92,7 +92,7 @@ fn beacon_service_sets_z_depth() {
         aberration_px: 0.0,
 
         bloom: 0.0,
-        camera_response: amigo_camera_optics_plugin::api::CameraOpticalResponse2d::default(),
+        camera_response: amigo_camera::CameraOpticalResponse2d::default(),
         distance_m: None,
         z_depth: None,
         z_index: 0.0,

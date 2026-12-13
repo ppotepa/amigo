@@ -8,7 +8,7 @@ authors.workspace = true
 
 [dependencies]
 amigo-plugin-api = { path = "../../../crates/core/plugin-api" }
-amigo-camera-optics-plugin.workspace = true
+amigo-camera.workspace = true
 amigo-core.workspace = true
 amigo-console-api.workspace = true
 amigo-editor-api.workspace = true

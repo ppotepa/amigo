@@ -32,7 +32,7 @@ fn text_document_collects_glyph_candidate() {
         .any(|target| target.0 == "SceneColor"));
     assert!(matches!(
         text_coverage_to_camera_optics(&candidate.coverage),
-        amigo_camera_optics_plugin::api::CameraOpticalCoverage2d::Glyphs { .. }
+        amigo_camera::CameraOpticalCoverage2d::Glyphs { .. }
     ));
 }
 
