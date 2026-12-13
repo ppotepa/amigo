@@ -7,6 +7,17 @@ use crate::WgpuOffscreenTarget;
 use crate::renderer::TextureVertex;
 use crate::renderer::service::WgpuSceneRenderer;
 
+use super::executor::effect_executor;
+
+pub(super) struct CameraExposureExecutor;
+
+effect_executor!(
+    CameraExposureExecutor,
+    crate::renderer::service::POST_FX_EXECUTOR_CAMERA_EXPOSURE,
+    into_camera_exposure,
+    |renderer, ctx, effect| execute_camera_exposure(renderer, effect, ctx.input_view, ctx.output)
+);
+
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct CameraExposureUniform {

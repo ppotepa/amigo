@@ -13,6 +13,23 @@ use crate::renderer::service::{WgpuFrameRenderRequest, WgpuSceneRenderer};
 use crate::renderer::world_2d::append_tinted_textured_sprite_vertices;
 use crate::renderer::{TextureBlendMode, TextureUvRect, TextureVertex, Viewport};
 
+use super::executor::effect_executor;
+
+pub(super) struct FocusBlurExecutor;
+
+effect_executor!(
+    FocusBlurExecutor,
+    crate::renderer::service::POST_FX_EXECUTOR_FOCUS_BLUR,
+    into_focus_blur,
+    |renderer, ctx, effect| execute_focus_blur(
+        renderer,
+        ctx.request,
+        effect,
+        ctx.input_view,
+        ctx.output
+    )
+);
+
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct FocusBlurUniform {

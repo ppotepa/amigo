@@ -2,6 +2,17 @@ use amigo_render_api::PostFxLensDroplets2d;
 
 use crate::{WgpuOffscreenTarget, renderer::service::WgpuSceneRenderer, renderer::*};
 
+use super::executor::effect_executor;
+
+pub(super) struct LensDropletsExecutor;
+
+effect_executor!(
+    LensDropletsExecutor,
+    crate::renderer::service::POST_FX_EXECUTOR_LENS_DROPLETS,
+    into_lens_droplets,
+    |renderer, ctx, effect| execute_lens_droplets(renderer, effect, ctx.input_view, ctx.output)
+);
+
 pub(crate) fn execute_lens_droplets(
     renderer: &mut WgpuSceneRenderer,
     lens: PostFxLensDroplets2d,

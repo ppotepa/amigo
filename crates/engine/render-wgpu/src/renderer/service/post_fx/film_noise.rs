@@ -8,6 +8,17 @@ use crate::WgpuOffscreenTarget;
 use crate::renderer::TextureVertex;
 use crate::renderer::service::WgpuSceneRenderer;
 
+use super::executor::effect_executor;
+
+pub(super) struct FilmNoiseExecutor;
+
+effect_executor!(
+    FilmNoiseExecutor,
+    crate::renderer::service::POST_FX_EXECUTOR_FILM_NOISE,
+    into_film_noise,
+    |renderer, ctx, effect| execute_film_noise(renderer, effect, ctx.input_view, ctx.output)
+);
+
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct FilmNoiseUniform {

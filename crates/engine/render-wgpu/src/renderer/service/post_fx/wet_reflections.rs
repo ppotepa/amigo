@@ -8,6 +8,23 @@ use crate::renderer::TextureVertex;
 use crate::renderer::assets::resolve_image_path;
 use crate::renderer::service::{WgpuFrameRenderRequest, WgpuSceneRenderer};
 
+use super::executor::effect_executor;
+
+pub(super) struct WetReflectionsExecutor;
+
+effect_executor!(
+    WetReflectionsExecutor,
+    crate::renderer::service::POST_FX_EXECUTOR_WET_REFLECTIONS,
+    into_wet_reflections,
+    |renderer, ctx, effect| execute_wet_reflections(
+        renderer,
+        ctx.request,
+        effect,
+        ctx.input_view,
+        ctx.output
+    )
+);
+
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct WetReflectionsUniform {

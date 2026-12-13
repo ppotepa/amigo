@@ -7,6 +7,35 @@ use crate::WgpuOffscreenTarget;
 use crate::renderer::TextureVertex;
 use crate::renderer::service::WgpuSceneRenderer;
 
+use super::executor::effect_executor;
+use super::visual_source::{
+    composite_descriptor_visual_source_response, descriptor_visual_source_views,
+};
+
+pub(super) struct FilmEmulsionExecutor;
+
+effect_executor!(
+    FilmEmulsionExecutor,
+    crate::renderer::service::POST_FX_EXECUTOR_FILM_EMULSION,
+    into_film_emulsion,
+    |renderer, ctx, effect| {
+        let visual_sources = descriptor_visual_source_views(renderer, ctx.descriptor);
+        let response =
+            (effect.shoulder + effect.push_pull.max(0.0) + effect.opacity).clamp(0.0, 3.0) / 4.0;
+        execute_film_emulsion(
+            renderer,
+            effect,
+            ctx.input_view,
+            visual_sources.normal.as_ref(),
+            visual_sources.wetness.as_ref(),
+            visual_sources.highlight.as_ref(),
+            visual_sources.emissive.as_ref(),
+            ctx.output,
+        )?;
+        composite_descriptor_visual_source_response(renderer, ctx.descriptor, ctx.output, response)
+    }
+);
+
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct FilmEmulsionUniform {

@@ -7,6 +7,17 @@ use crate::WgpuOffscreenTarget;
 use crate::renderer::TextureVertex;
 use crate::renderer::service::WgpuSceneRenderer;
 
+use super::executor::effect_executor;
+
+pub(super) struct DownscaleExecutor;
+
+effect_executor!(
+    DownscaleExecutor,
+    crate::renderer::service::POST_FX_EXECUTOR_DOWNSCALE,
+    into_downscale,
+    |renderer, ctx, effect| execute_downscale(renderer, effect, ctx.input_view, ctx.output)
+);
+
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct DownscaleUniform {

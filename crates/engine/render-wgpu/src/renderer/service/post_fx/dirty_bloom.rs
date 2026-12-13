@@ -8,6 +8,17 @@ use crate::WgpuOffscreenTarget;
 use crate::renderer::TextureVertex;
 use crate::renderer::service::WgpuSceneRenderer;
 
+use super::executor::effect_executor;
+
+pub(super) struct DirtyBloomExecutor;
+
+effect_executor!(
+    DirtyBloomExecutor,
+    crate::renderer::service::POST_FX_EXECUTOR_DIRTY_BLOOM,
+    into_dirty_bloom,
+    |renderer, ctx, effect| execute_dirty_bloom(renderer, effect, ctx.input_view, ctx.output)
+);
+
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct DirtyBloomUniform {
