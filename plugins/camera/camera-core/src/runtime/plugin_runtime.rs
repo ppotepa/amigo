@@ -37,10 +37,12 @@ impl RuntimePlugin for CameraPlugin {
         amigo_scene::register_scene_component_plugin_spec::<
             crate::scene::Camera2dSceneComponentSpec,
         >(registry)?;
-        amigo_scene::register_component_metadata_provider(
-            registry,
-            crate::CameraMotion2dComponentMetadataProvider,
-        )?;
+        amigo_scene::register_scene_component_plugin_spec::<
+            crate::scene::CameraFollow2dSceneComponentSpec,
+        >(registry)?;
+        amigo_scene::register_scene_component_plugin_spec::<
+            crate::scene::Parallax2dSceneComponentSpec,
+        >(registry)?;
 
         if let (Some(control), Some(cameras), Some(assets)) = (
             registry.resolve::<RuntimeControlService>(),
@@ -63,11 +65,11 @@ impl RuntimePlugin for CameraPlugin {
                 Arc::new(CameraSceneCommandHandler),
             );
             plugin_scene_handlers.register(
-                amigo_scene::CAMERA_FOLLOW_2D_PLUGIN_SCENE_COMMAND_TYPE,
+                crate::CAMERA_FOLLOW_2D_PLUGIN_SCENE_COMMAND_TYPE,
                 Arc::new(CameraSceneCommandHandler),
             );
             plugin_scene_handlers.register(
-                amigo_scene::PARALLAX_2D_PLUGIN_SCENE_COMMAND_TYPE,
+                crate::PARALLAX_2D_PLUGIN_SCENE_COMMAND_TYPE,
                 Arc::new(CameraSceneCommandHandler),
             );
         }

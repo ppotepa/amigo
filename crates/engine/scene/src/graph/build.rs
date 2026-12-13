@@ -447,28 +447,6 @@ fn add_component_references(
     graph_providers: Option<&ComponentGraphProviderRegistry>,
 ) {
     match component {
-        ComponentDocument::CameraFollow2d { target, .. } => {
-            add_scene_object_ref(
-                graph,
-                component_node,
-                "target",
-                SceneReferenceKind::FollowsSceneObject,
-                target,
-                scene_objects,
-                "missing_camera_follow_target",
-            );
-        }
-        ComponentDocument::Parallax2d { camera, .. } => {
-            add_scene_object_ref(
-                graph,
-                component_node,
-                "camera",
-                SceneReferenceKind::UsesCameraObject,
-                camera,
-                scene_objects,
-                "missing_parallax_camera",
-            );
-        }
         ComponentDocument::TileMapMarker2d { tilemap_entity, .. } => {
             if let Some(tilemap_entity) = tilemap_entity {
                 add_scene_object_ref(

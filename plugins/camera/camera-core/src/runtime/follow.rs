@@ -1,6 +1,6 @@
 use std::sync::Mutex;
 
-use amigo_scene::CameraFollow2dSceneCommand;
+use crate::CameraFollow2dSceneCommand;
 
 #[derive(Debug, Default)]
 pub struct CameraFollow2dSceneService {

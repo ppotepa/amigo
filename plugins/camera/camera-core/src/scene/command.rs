@@ -2,6 +2,7 @@ use std::sync::Arc;
 
 use amigo_assets::AssetKey;
 use amigo_camera::RenderContributions2dSceneCommand;
+use amigo_math::Vec2;
 use amigo_scene::{PluginSceneCommand, PluginSceneCommandPayload, SceneAssetDependency};
 
 pub const CAMERA_2D_PLUGIN_SCENE_COMMAND_TYPE: &str =
@@ -400,4 +401,134 @@ mod tests {
             ]
         );
     }
+}
+
+pub const CAMERA_FOLLOW_2D_PLUGIN_SCENE_COMMAND_TYPE: &str =
+    "amigo.camera.camera-core.scene-command.CameraFollow2d";
+pub const PARALLAX_2D_PLUGIN_SCENE_COMMAND_TYPE: &str =
+    "amigo.camera.camera-core.scene-command.Parallax2d";
+#[derive(Debug, Clone, PartialEq)]
+pub struct CameraFollow2dSceneCommand {
+    pub source_mod: String,
+    pub entity_name: String,
+    pub target: String,
+    pub offset: Vec2,
+    pub lerp: f32,
+    pub lookahead_velocity_scale: f32,
+    pub lookahead_max_distance: f32,
+    pub sway_amount: f32,
+    pub sway_frequency: f32,
+}
+
+impl CameraFollow2dSceneCommand {
+    pub fn new(
+        source_mod: impl Into<String>,
+        entity_name: impl Into<String>,
+        target: impl Into<String>,
+        offset: Vec2,
+        lerp: f32,
+    ) -> Self {
+        Self {
+            source_mod: source_mod.into(),
+            entity_name: entity_name.into(),
+            target: target.into(),
+            offset,
+            lerp,
+            lookahead_velocity_scale: 0.0,
+            lookahead_max_distance: 0.0,
+            sway_amount: 0.0,
+            sway_frequency: 0.0,
+        }
+    }
+
+    pub fn with_lookahead(mut self, velocity_scale: f32, max_distance: f32) -> Self {
+        self.lookahead_velocity_scale = velocity_scale;
+        self.lookahead_max_distance = max_distance;
+        self
+    }
+
+    pub fn with_sway(mut self, amount: f32, frequency: f32) -> Self {
+        self.sway_amount = amount;
+        self.sway_frequency = frequency;
+        self
+    }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct CameraFollow2dPluginSceneCommandPayload(pub CameraFollow2dSceneCommand);
+
+impl PluginSceneCommandPayload for CameraFollow2dPluginSceneCommandPayload {
+    fn command_type(&self) -> &'static str {
+        CAMERA_FOLLOW_2D_PLUGIN_SCENE_COMMAND_TYPE
+    }
+
+    fn command_as_any(&self) -> &dyn std::any::Any {
+        &self.0
+    }
+
+    fn eq_payload(&self, other: &dyn PluginSceneCommandPayload) -> bool {
+        other
+            .command_as_any()
+            .downcast_ref::<CameraFollow2dSceneCommand>()
+            .is_some_and(|command| command == &self.0)
+    }
+}
+
+pub fn camera_follow_2d_plugin_scene_command(
+    command: CameraFollow2dSceneCommand,
+) -> PluginSceneCommand {
+    PluginSceneCommand::new(Arc::new(CameraFollow2dPluginSceneCommandPayload(command)))
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct Parallax2dSceneCommand {
+    pub source_mod: String,
+    pub entity_name: String,
+    pub camera: String,
+    pub factor: Vec2,
+    pub anchor: Vec2,
+    pub camera_origin: Option<Vec2>,
+}
+
+impl Parallax2dSceneCommand {
+    pub fn new(
+        source_mod: impl Into<String>,
+        entity_name: impl Into<String>,
+        camera: impl Into<String>,
+        factor: Vec2,
+        anchor: Vec2,
+    ) -> Self {
+        Self {
+            source_mod: source_mod.into(),
+            entity_name: entity_name.into(),
+            camera: camera.into(),
+            factor,
+            anchor,
+            camera_origin: None,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct Parallax2dPluginSceneCommandPayload(pub Parallax2dSceneCommand);
+
+impl PluginSceneCommandPayload for Parallax2dPluginSceneCommandPayload {
+    fn command_type(&self) -> &'static str {
+        PARALLAX_2D_PLUGIN_SCENE_COMMAND_TYPE
+    }
+
+    fn command_as_any(&self) -> &dyn std::any::Any {
+        &self.0
+    }
+
+    fn eq_payload(&self, other: &dyn PluginSceneCommandPayload) -> bool {
+        other
+            .command_as_any()
+            .downcast_ref::<Parallax2dSceneCommand>()
+            .is_some_and(|command| command == &self.0)
+    }
+}
+
+pub fn parallax_2d_plugin_scene_command(command: Parallax2dSceneCommand) -> PluginSceneCommand {
+    PluginSceneCommand::new(Arc::new(Parallax2dPluginSceneCommandPayload(command)))
 }

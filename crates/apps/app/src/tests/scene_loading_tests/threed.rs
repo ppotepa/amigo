@@ -871,9 +871,13 @@ fn playground_sidescroller_vertical_slice_bootstraps() {
     assert!(
         component_kinds
             .iter()
-            .any(|kind| kind == "CameraFollow2D x1")
+            .any(|kind| kind == "amigo.camera.camera-core.CameraFollow2D x1")
     );
-    assert!(component_kinds.iter().any(|kind| kind == "Parallax2D x4"));
+    assert!(
+        component_kinds
+            .iter()
+            .any(|kind| kind == "amigo.camera.camera-core.Parallax2D x4")
+    );
     assert!(
         component_kinds
             .iter()
