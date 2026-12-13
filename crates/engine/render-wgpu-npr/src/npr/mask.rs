@@ -271,3 +271,15 @@ mod tests {
         assert_eq!(std::mem::size_of::<MaskProgram>(), 16 + 128 * 48);
     }
 }
+
+#[cfg(test)]
+mod gpu_layout_tests {
+    use super::*;
+
+    #[test]
+    fn gpu_struct_sizes_are_stable() {
+        assert_eq!(std::mem::size_of::<NprGpuSurface>(), 32, "NprGpuSurface");
+        assert_eq!(std::mem::size_of::<MaskTerm>(), 48, "MaskTerm");
+        assert_eq!(std::mem::size_of::<MaskProgram>(), 6160, "MaskProgram");
+    }
+}

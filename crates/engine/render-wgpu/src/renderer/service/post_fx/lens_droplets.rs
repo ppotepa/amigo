@@ -152,7 +152,7 @@ fn render_lens_droplets_overlay_to_offscreen(
             .device
             .create_buffer_init(&wgpu::util::BufferInitDescriptor {
                 label: Some("amigo-lens-droplets-overlay-vertices"),
-                contents: vertices_as_bytes(&batch.vertices),
+                contents: bytemuck::cast_slice(&batch.vertices),
                 usage: wgpu::BufferUsages::VERTEX,
             });
 

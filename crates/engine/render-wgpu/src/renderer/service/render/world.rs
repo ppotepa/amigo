@@ -465,7 +465,7 @@ impl WgpuSceneRenderer {
                 .device
                 .create_buffer_init(&wgpu::util::BufferInitDescriptor {
                     label: Some("amigo-offscreen-color-vertices"),
-                    contents: vertices_as_bytes(&color_vertices),
+                    contents: bytemuck::cast_slice(&color_vertices),
                     usage: wgpu::BufferUsages::VERTEX,
                 })
         });
@@ -476,7 +476,7 @@ impl WgpuSceneRenderer {
                     .device
                     .create_buffer_init(&wgpu::util::BufferInitDescriptor {
                         label: Some("amigo-offscreen-texture-vertices"),
-                        contents: texture_vertices_as_bytes(&batch.vertices),
+                        contents: bytemuck::cast_slice(&batch.vertices),
                         usage: wgpu::BufferUsages::VERTEX,
                     })
             })
@@ -488,7 +488,7 @@ impl WgpuSceneRenderer {
                     .device
                     .create_buffer_init(&wgpu::util::BufferInitDescriptor {
                         label: Some("amigo-offscreen-ui-texture-vertices"),
-                        contents: texture_vertices_as_bytes(&batch.vertices),
+                        contents: bytemuck::cast_slice(&batch.vertices),
                         usage: wgpu::BufferUsages::VERTEX,
                     })
             })

@@ -243,7 +243,7 @@ impl WgpuSceneRenderer {
                     .device
                     .create_buffer_init(&wgpu::util::BufferInitDescriptor {
                         label: Some("amigo-emergency-overlay-vertices"),
-                        contents: vertices_as_bytes(&batch.vertices),
+                        contents: bytemuck::cast_slice(&batch.vertices),
                         usage: wgpu::BufferUsages::VERTEX,
                     })
             })

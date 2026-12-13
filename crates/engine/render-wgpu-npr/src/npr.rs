@@ -762,3 +762,13 @@ mod tests {
         }
     }
 }
+
+#[cfg(test)]
+mod gpu_layout_tests {
+    use super::*;
+
+    #[test]
+    fn gpu_struct_sizes_are_stable() {
+        assert_eq!(std::mem::size_of::<NprGpuVertex>(), 88, "NprGpuVertex");
+    }
+}
