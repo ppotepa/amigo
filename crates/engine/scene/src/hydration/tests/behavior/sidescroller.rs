@@ -21,8 +21,6 @@ entities:
     name: playground-sidescroller-camera
     components:
       - type: Camera2D
-      - type: CameraFollow2D
-        target: playground-sidescroller-player
   - id: tilemap
     name: playground-sidescroller-tilemap
     components:
@@ -87,12 +85,6 @@ entities:
     assert!(plan.commands.iter().any(|command| {
         plugin_payload::<crate::TileMapMarker2dSceneCommand>(command).is_some_and(|command| {
             command.entity_name == "playground-sidescroller-player" && command.symbol == "P"
-        })
-    }));
-    assert!(plan.commands.iter().any(|command| {
-        plugin_payload::<crate::CameraFollow2dSceneCommand>(command).is_some_and(|command| {
-            command.entity_name == "playground-sidescroller-camera"
-                && command.target == "playground-sidescroller-player"
         })
     }));
     assert!(plan.commands.iter().any(|command| {

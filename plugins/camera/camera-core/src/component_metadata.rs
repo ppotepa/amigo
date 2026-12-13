@@ -119,23 +119,34 @@ pub fn parallax_2d_descriptor() -> ComponentTypeDescriptor {
 }
 
 #[derive(Default)]
-pub struct CameraMotion2dComponentMetadataProvider;
+pub struct CameraFollow2dComponentMetadataProvider;
 
-impl ComponentMetadataProvider for CameraMotion2dComponentMetadataProvider {
+impl ComponentMetadataProvider for CameraFollow2dComponentMetadataProvider {
     fn provider_id(&self) -> &'static str {
-        "amigo.camera.camera-core.motion-component-metadata"
+        "amigo.camera.camera-core.component-metadata.CameraFollow2D"
     }
 
     fn register_component_metadata(&self, registry: &mut ComponentRegistry) {
         registry
             .try_insert(camera_follow_2d_descriptor())
             .expect("duplicate CameraFollow2D component metadata");
+    }
+}
+
+#[derive(Default)]
+pub struct Parallax2dComponentMetadataProvider;
+
+impl ComponentMetadataProvider for Parallax2dComponentMetadataProvider {
+    fn provider_id(&self) -> &'static str {
+        "amigo.camera.camera-core.component-metadata.Parallax2D"
+    }
+
+    fn register_component_metadata(&self, registry: &mut ComponentRegistry) {
         registry
             .try_insert(parallax_2d_descriptor())
             .expect("duplicate Parallax2D component metadata");
     }
 }
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -152,7 +163,9 @@ mod tests {
             .register(ComponentMetadataProviderRegistry::default())
             .unwrap();
 
-        register_component_metadata_provider(&registry, CameraMotion2dComponentMetadataProvider)
+        register_component_metadata_provider(&registry, CameraFollow2dComponentMetadataProvider)
+            .unwrap();
+        register_component_metadata_provider(&registry, Parallax2dComponentMetadataProvider)
             .unwrap();
 
         let providers = registry
@@ -160,7 +173,10 @@ mod tests {
             .expect("metadata provider registry should remain registered");
         assert_eq!(
             providers.provider_ids(),
-            vec!["amigo.camera.camera-core.motion-component-metadata"]
+            vec![
+                "amigo.camera.camera-core.component-metadata.CameraFollow2D",
+                "amigo.camera.camera-core.component-metadata.Parallax2D",
+            ]
         );
 
         let component_registry = component_registry_with_providers(Some(providers.as_ref()));

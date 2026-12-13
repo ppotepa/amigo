@@ -147,10 +147,6 @@ pub(super) fn default_ui_font_size() -> f32 {
     16.0
 }
 
-pub(super) fn default_camera_follow_lerp() -> f32 {
-    1.0
-}
-
 pub(super) fn default_entity_lifecycle_flag() -> bool {
     true
 }

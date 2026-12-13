@@ -1,7 +1,7 @@
 use std::sync::Mutex;
 
+use crate::Parallax2dSceneCommand;
 use amigo_math::Vec2;
-use amigo_scene::Parallax2dSceneCommand;
 
 #[derive(Debug, Default)]
 pub struct Parallax2dSceneService {

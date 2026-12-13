@@ -151,27 +151,6 @@ pub enum SceneComponentDocumentModel {
         #[serde(default)]
         event: Option<String>,
     },
-    #[serde(rename = "CameraFollow2D")]
-    CameraFollow2d {
-        target: String,
-        #[serde(default = "default_vec2_zero")]
-        offset: SceneVec2Document,
-        #[serde(default = "default_camera_follow_lerp")]
-        lerp: f32,
-        #[serde(default)]
-        lookahead_velocity_scale: f32,
-        #[serde(default)]
-        lookahead_max_distance: f32,
-        #[serde(default)]
-        sway_amount: f32,
-        #[serde(default)]
-        sway_frequency: f32,
-    },
-    #[serde(rename = "Parallax2D")]
-    Parallax2d {
-        camera: String,
-        factor: SceneVec2Document,
-    },
     #[serde(rename = "TileMapMarker2D")]
     TileMapMarker2d {
         symbol: String,
@@ -340,8 +319,6 @@ pub fn is_builtin_component_type(kind: &str) -> bool {
             | "StaticCollider2D"
             | "CircleCollider2D"
             | "Trigger2D"
-            | "CameraFollow2D"
-            | "Parallax2D"
             | "TileMapMarker2D"
             | "Mesh3D"
             | "Material3D"
@@ -386,8 +363,6 @@ impl SceneComponentDocument {
             Self::StaticCollider2d { .. } => "StaticCollider2D",
             Self::CircleCollider2d { .. } => "CircleCollider2D",
             Self::Trigger2d { .. } => "Trigger2D",
-            Self::CameraFollow2d { .. } => "CameraFollow2D",
-            Self::Parallax2d { .. } => "Parallax2D",
             Self::TileMapMarker2d { .. } => "TileMapMarker2D",
             Self::Mesh3d { .. } => "Mesh3D",
             Self::Material3d { .. } => "Material3D",
@@ -431,7 +406,6 @@ impl SceneComponentDocument {
 
     pub fn semantic_class(&self) -> SceneComponentSemanticClass {
         match self {
-            Self::CameraFollow2d { .. } => SceneComponentSemanticClass::Camera2d,
             Self::KinematicBody2d { .. }
             | Self::AabbCollider2d { .. }
             | Self::StaticCollider2d { .. }

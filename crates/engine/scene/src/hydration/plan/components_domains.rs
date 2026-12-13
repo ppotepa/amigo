@@ -94,40 +94,6 @@ fn hydrate_component_domains(
                 )),
             });
         }
-        DomainComponentDocument::CameraFollow2d {
-            target,
-            offset,
-            lerp,
-            lookahead_velocity_scale,
-            lookahead_max_distance,
-            sway_amount,
-            sway_frequency,
-        } => {
-            commands.push(SceneCommand::Plugin {
-                command: camera_follow_2d_plugin_scene_command(
-                    CameraFollow2dSceneCommand::new(
-                        source_mod.to_owned(),
-                        entity_name.clone(),
-                        target.clone(),
-                        vec2_from_document(*offset),
-                        *lerp,
-                    )
-                    .with_lookahead(*lookahead_velocity_scale, *lookahead_max_distance)
-                    .with_sway(*sway_amount, *sway_frequency),
-                ),
-            });
-        }
-        DomainComponentDocument::Parallax2d { camera, factor } => {
-            commands.push(SceneCommand::Plugin {
-                command: parallax_2d_plugin_scene_command(Parallax2dSceneCommand::new(
-                    source_mod.to_owned(),
-                    entity_name.clone(),
-                    camera.clone(),
-                    vec2_from_document(*factor),
-                    transform2_for_entity(entity).translation,
-                )),
-            });
-        }
         DomainComponentDocument::TileMapMarker2d {
             symbol,
             tilemap_entity,
