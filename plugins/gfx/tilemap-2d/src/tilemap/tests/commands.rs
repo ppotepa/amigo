@@ -2,9 +2,11 @@ use amigo_assets::AssetCatalog;
 use amigo_assets::AssetKey;
 use amigo_math::Vec2;
 use amigo_scene::{
-    tilemap_2d_plugin_scene_command, tilemap_marker_2d_plugin_scene_command, SceneCommand,
-    SceneEntityId, SceneEvent, SceneEventQueue, SceneService,
-    TileMap2dSceneCommand as SceneTileMap2dSceneCommand, TileMapMarker2dSceneCommand,
+    tilemap_marker_2d_plugin_scene_command, SceneCommand, SceneEntityId, SceneEvent,
+    SceneEventQueue, SceneService, TileMapMarker2dSceneCommand,
+};
+use crate::scene::{
+    tilemap_2d_plugin_scene_command, TileMap2dSceneCommand as SceneTileMap2dSceneCommand,
 };
 
 use crate::{
@@ -284,4 +286,60 @@ fn handle_tilemap_marker_scene_command_reports_missing_tilemap() {
         }
     );
     assert!(scene_event_queue.pending().is_empty());
+}
+
+fn dependency_tuples(
+    dependencies: Vec<amigo_scene::SceneAssetDependency>,
+) -> Vec<(String, String, &'static str, &'static str)> {
+    dependencies
+        .into_iter()
+        .map(|dependency| {
+            (
+                dependency.source_mod,
+                dependency.key.as_str().to_owned(),
+                dependency.domain_scope,
+                dependency.domain_tag,
+            )
+        })
+        .collect()
+}
+
+#[test]
+fn tilemap_asset_dependencies_include_ruleset_and_backing_spritesheet() {
+    use amigo_scene::PluginSceneCommandPayload;
+
+    let mut command = SceneTileMap2dSceneCommand::new(
+        "test-mod",
+        "level",
+        AssetKey::new("test-mod/spritesheets/city/tilesets/base"),
+        Vec2::new(8.0, 8.0),
+        vec!["##".to_owned()],
+    );
+    command.ruleset = Some(AssetKey::new("test-mod/spritesheets/city/rulesets/base"));
+
+    assert_eq!(
+        dependency_tuples(
+            crate::scene::TileMap2dPluginSceneCommandPayload(command).asset_dependencies()
+        ),
+        vec![
+            (
+                "test-mod".to_owned(),
+                "test-mod/spritesheets/city/tilesets/base".to_owned(),
+                "tilemaps",
+                "tilemap-2d",
+            ),
+            (
+                "test-mod".to_owned(),
+                "test-mod/spritesheets/city/rulesets/base".to_owned(),
+                "tilemaps",
+                "tile-ruleset-2d",
+            ),
+            (
+                "test-mod".to_owned(),
+                "test-mod/spritesheets/city".to_owned(),
+                "spritesheets",
+                "sprite-sheet-2d",
+            ),
+        ]
+    );
 }

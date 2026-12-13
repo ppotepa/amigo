@@ -15,9 +15,10 @@ use amigo_camera_optics_plugin::scene::CameraOpticalResponse2dSceneCommand;
 use amigo_math::{Transform2, Transform3, Vec2, Vec3};
 use amigo_render_api::RenderContributionSet;
 use amigo_scene::{
-    SceneCommand, SceneEntityId, SceneEvent, SceneEventQueue, SceneService, Sprite2dSceneCommand,
-    SpriteAnimation2dSceneOverride, sprite_2d_plugin_scene_command,
+    SceneCommand, SceneEntityId, SceneEvent, SceneEventQueue, SceneService,
 };
+use crate::scene::{Sprite2dSceneCommand, SpriteAnimation2dSceneOverride};
+use crate::sprite_plugin_scene_command;
 use std::path::PathBuf;
 
 #[test]
@@ -382,7 +383,7 @@ looping: true
 
 #[test]
 fn can_handle_sprite_scene_command_returns_true_for_sprite_command() {
-    let command = SceneCommand::plugin(sprite_2d_plugin_scene_command(Sprite2dSceneCommand::new(
+    let command = SceneCommand::plugin(sprite_plugin_scene_command(Sprite2dSceneCommand::new(
         "playground-2d",
         "hero",
         AssetKey::new("playground-2d/sprites/hero"),
@@ -398,7 +399,7 @@ fn handle_sprite_scene_command_queues_sprite_and_publishes_event() {
     let sprite_scene_service = SpriteSceneService::default();
     let scene_event_queue = SceneEventQueue::default();
     let asset_catalog = AssetCatalog::default();
-    let command = SceneCommand::plugin(sprite_2d_plugin_scene_command(Sprite2dSceneCommand::new(
+    let command = SceneCommand::plugin(sprite_plugin_scene_command(Sprite2dSceneCommand::new(
         "playground-2d",
         "hero",
         AssetKey::new("playground-2d/sprites/hero"),
@@ -436,4 +437,63 @@ fn handle_sprite_scene_command_queues_sprite_and_publishes_event() {
         }
         other => panic!("expected sprite queued event, got {other:?}"),
     }
+}
+
+fn dependency_tuples(
+    dependencies: Vec<amigo_scene::SceneAssetDependency>,
+) -> Vec<(String, String, &'static str, &'static str)> {
+    dependencies
+        .into_iter()
+        .map(|dependency| {
+            (
+                dependency.source_mod,
+                dependency.key.as_str().to_owned(),
+                dependency.domain_scope,
+                dependency.domain_tag,
+            )
+        })
+        .collect()
+}
+
+#[test]
+fn sprite_asset_dependencies_include_texture_and_visual_maps() {
+    use amigo_scene::PluginSceneCommandPayload;
+
+    let mut command = Sprite2dSceneCommand::new(
+        "test-mod",
+        "hero",
+        AssetKey::new("test-mod/spritesheets/hero"),
+        Vec2::new(16.0, 16.0),
+    );
+    command.visual_maps = Some(amigo_material_api::VisualMaps2dSceneCommand {
+        normal: Some(AssetKey::new("test-mod/visual-maps/hero-normal")),
+        wetness: None,
+        emissive: Some(AssetKey::new("test-mod/visual-maps/hero-emissive")),
+        highlight: None,
+        roughness: None,
+    });
+
+    assert_eq!(
+        dependency_tuples(crate::Sprite2dPluginCommandPayload(command).asset_dependencies()),
+        vec![
+            (
+                "test-mod".to_owned(),
+                "test-mod/spritesheets/hero".to_owned(),
+                "spritesheets",
+                "sprite-sheet-2d",
+            ),
+            (
+                "test-mod".to_owned(),
+                "test-mod/visual-maps/hero-normal".to_owned(),
+                "visual-maps",
+                "image-2d",
+            ),
+            (
+                "test-mod".to_owned(),
+                "test-mod/visual-maps/hero-emissive".to_owned(),
+                "visual-maps",
+                "image-2d",
+            ),
+        ]
+    );
 }

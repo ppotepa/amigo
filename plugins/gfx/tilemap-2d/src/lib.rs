@@ -8,3 +8,4 @@ pub mod tilemap;
 
 pub use render::*;
 pub use tilemap::*;
+pub use scene::command::*;

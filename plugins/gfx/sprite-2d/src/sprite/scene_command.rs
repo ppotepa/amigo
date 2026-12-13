@@ -5,8 +5,10 @@ use amigo_assets::{AssetCatalog, AssetKey};
 use amigo_core::{AmigoError, AmigoResult};
 use amigo_scene::{
     format_scene_command, PluginSceneCommand, PluginSceneCommandPayload, SceneCommand, SceneEvent,
-    SceneEventQueue, SceneService, Sprite2dSceneCommand,
+    SceneEventQueue, SceneService,
 };
+
+use crate::scene::{Sprite2dSceneCommand, SPRITE_2D_PLUGIN_SCENE_COMMAND_TYPE};
 
 use super::{queue_sprite_scene_command, resolve_sprite_sheet_for_command, SpriteSceneService};
 
@@ -17,7 +19,7 @@ pub struct Sprite2dPluginCommandPayload(pub Sprite2dSceneCommand);
 
 impl PluginSceneCommandPayload for Sprite2dPluginCommandPayload {
     fn command_type(&self) -> &'static str {
-        "amigo.gfx.sprite-2d.scene-command.Sprite2D"
+        SPRITE_2D_PLUGIN_SCENE_COMMAND_TYPE
     }
 
     fn command_as_any(&self) -> &dyn Any {
@@ -83,7 +85,7 @@ pub fn can_handle_sprite_scene_command(command: &SceneCommand) -> bool {
     matches!(
         command,
         SceneCommand::Plugin { command }
-            if command.command_type == "amigo.gfx.sprite-2d.scene-command.Sprite2D"
+            if command.command_type == SPRITE_2D_PLUGIN_SCENE_COMMAND_TYPE
     )
 }
 

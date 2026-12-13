@@ -82,7 +82,7 @@ entities:
     assert!(
         plan.commands
             .iter()
-            .all(|command| plugin_payload::<crate::TileMap2dSceneCommand>(command).is_none())
+            .all(|command| !matches!(command, SceneCommand::Plugin { command } if command.command_type == "amigo.gfx.tilemap-2d.scene-command.TileMap2d"))
     );
     assert!(plan.commands.iter().any(|command| {
         plugin_payload::<crate::KinematicBody2dSceneCommand>(command)
@@ -116,6 +116,6 @@ entities:
     assert!(
         plan.commands
             .iter()
-            .all(|command| plugin_payload::<crate::Sprite2dSceneCommand>(command).is_none())
+            .all(|command| !matches!(command, SceneCommand::Plugin { command } if command.command_type == "amigo.gfx.sprite-2d.scene-command.Sprite2D"))
     );
 }

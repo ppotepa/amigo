@@ -2,9 +2,10 @@ use amigo_assets::AssetKey;
 use amigo_math::Vec2;
 use amigo_scene::{
     PluginComponentHydrationContext, PluginComponentHydrator, SceneDocumentResult,
-    SceneVec2Document, TileMap2dSceneCommand,
+    SceneVec2Document,
 };
 
+use super::command::{tilemap_2d_plugin_scene_command, TileMap2dSceneCommand};
 use super::Tilemap2dDocument;
 
 #[derive(Default)]
@@ -47,7 +48,7 @@ fn push_tilemap_command(
     document: &Tilemap2dDocument,
 ) -> SceneDocumentResult<()> {
     commands.push(amigo_scene::SceneCommand::Plugin {
-        command: amigo_scene::tilemap_2d_plugin_scene_command(TileMap2dSceneCommand {
+        command: tilemap_2d_plugin_scene_command(TileMap2dSceneCommand {
             source_mod: source_mod.to_owned(),
             entity_name: entity_name.to_owned(),
             render_layer: document.render_layer.clone(),

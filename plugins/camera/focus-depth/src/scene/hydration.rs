@@ -1,13 +1,17 @@
 use amigo_assets::AssetKey;
 use amigo_math::{Transform2, Vec2};
 use amigo_scene::{
-    DepthAuxMap2dChannelsDocument, DepthAuxMap2dChannelsSceneCommand, DepthAuxMap2dSceneCommand,
-    DepthMap2dSceneCommand, DepthMapViewportFit2dSceneCommand, LayeredImageViewportFit2dDocument,
-    PluginComponentHydrationContext, PluginComponentHydrator, SceneDocumentError,
+    DepthAuxMap2dChannelsDocument, LayeredImageViewportFit2dDocument, PluginComponentHydrationContext, PluginComponentHydrator, SceneDocumentError,
     SceneDocumentResult, SceneTransform2Document, SceneTransform3Document, SceneVec2Document,
 };
 
 use crate::api::FocusDepthResponse2d;
+
+use super::command::{
+    depth_aux_map_2d_plugin_scene_command, depth_map_2d_plugin_scene_command,
+    DepthAuxMap2dChannelsSceneCommand, DepthAuxMap2dSceneCommand, DepthMap2dSceneCommand,
+    DepthMapViewportFit2dSceneCommand,
+};
 
 use super::{DepthAuxMap2dDocument, DepthMap2dDocument, FocusDepthResponse2dDocument};
 
@@ -100,7 +104,7 @@ fn push_depth_map_plugin_command(
     document: DepthMap2dDocument,
 ) {
     commands.push(amigo_scene::SceneCommand::Plugin {
-        command: amigo_scene::depth_map_2d_plugin_scene_command(DepthMap2dSceneCommand {
+        command: depth_map_2d_plugin_scene_command(DepthMap2dSceneCommand {
             source_mod: source_mod.to_owned(),
             entity_name: entity_name.to_owned(),
             id: document.id,
@@ -122,7 +126,7 @@ fn push_depth_aux_map_plugin_command(
     document: DepthAuxMap2dDocument,
 ) {
     commands.push(amigo_scene::SceneCommand::Plugin {
-        command: amigo_scene::depth_aux_map_2d_plugin_scene_command(DepthAuxMap2dSceneCommand {
+        command: depth_aux_map_2d_plugin_scene_command(DepthAuxMap2dSceneCommand {
             source_mod: source_mod.to_owned(),
             entity_name: entity_name.to_owned(),
             id: document.id,

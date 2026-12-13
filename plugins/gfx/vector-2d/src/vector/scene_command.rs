@@ -4,8 +4,10 @@ use std::sync::Arc;
 use amigo_core::{AmigoError, AmigoResult};
 use amigo_scene::{
     format_scene_command, PluginSceneCommand, PluginSceneCommandPayload, SceneCommand, SceneEvent,
-    SceneEventQueue, SceneService, VectorShape2dSceneCommand,
+    SceneEventQueue, SceneService,
 };
+
+use crate::scene::{VectorShape2dSceneCommand, VECTOR_SHAPE_2D_PLUGIN_SCENE_COMMAND_TYPE};
 
 use super::{queue_vector_shape_scene_command, VectorSceneService};
 
@@ -16,7 +18,7 @@ pub struct VectorShape2dPluginCommandPayload(pub VectorShape2dSceneCommand);
 
 impl PluginSceneCommandPayload for VectorShape2dPluginCommandPayload {
     fn command_type(&self) -> &'static str {
-        "amigo.gfx.vector-2d.scene-command.VectorShape2D"
+        VECTOR_SHAPE_2D_PLUGIN_SCENE_COMMAND_TYPE
     }
 
     fn command_as_any(&self) -> &dyn Any {
@@ -51,7 +53,7 @@ pub fn can_handle_vector_scene_command(command: &SceneCommand) -> bool {
     matches!(
         command,
         SceneCommand::Plugin { command }
-            if command.command_type == "amigo.gfx.vector-2d.scene-command.VectorShape2D"
+            if command.command_type == VECTOR_SHAPE_2D_PLUGIN_SCENE_COMMAND_TYPE
     )
 }
 

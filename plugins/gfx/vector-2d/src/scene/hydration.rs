@@ -9,6 +9,9 @@ use amigo_scene::{
     Material2dDocument, Material2dOpticalModeDocument, PluginComponentHydrationContext,
     PluginComponentHydrator, SceneDocumentError, SceneDocumentResult, SceneTransform2Document,
     SceneTransform3Document, SceneVec2Document, SceneVectorShapeKindComponentDocument,
+};
+
+use super::command::{
     VectorShape2dSceneCommand, VectorShapeKind2dSceneCommand, VectorStyle2dSceneCommand,
 };
 

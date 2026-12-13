@@ -103,9 +103,13 @@ impl PluginComponentHydrator for TestPluginSpriteHydrator {
     }
 }
 
-fn sprite_command(command: &SceneCommand) -> Option<&crate::Sprite2dSceneCommand> {
+fn sprite_command(command: &SceneCommand) -> Option<&crate::PluginSceneCommand> {
     match command {
-        SceneCommand::Plugin { command } => command.payload_as::<crate::Sprite2dSceneCommand>(),
+        SceneCommand::Plugin { command }
+            if command.command_type == "amigo.gfx.sprite-2d.scene-command.Sprite2D" =>
+        {
+            Some(command)
+        }
         _ => None,
     }
 }
@@ -117,10 +121,12 @@ fn text_command(command: &SceneCommand) -> Option<&crate::Text2dSceneCommand> {
     }
 }
 
-fn vector_command(command: &SceneCommand) -> Option<&crate::VectorShape2dSceneCommand> {
+fn vector_command(command: &SceneCommand) -> Option<&crate::PluginSceneCommand> {
     match command {
-        SceneCommand::Plugin { command } => {
-            command.payload_as::<crate::VectorShape2dSceneCommand>()
+        SceneCommand::Plugin { command }
+            if command.command_type == "amigo.gfx.vector-2d.scene-command.VectorShape2D" =>
+        {
+            Some(command)
         }
         _ => None,
     }

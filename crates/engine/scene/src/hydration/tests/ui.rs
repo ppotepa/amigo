@@ -237,7 +237,7 @@ entities:
         .expect("vector arcade scene plan should build");
 
     assert!(plan.commands.iter().all(|command| {
-        super::plugin_payload::<crate::VectorShape2dSceneCommand>(command).is_none()
+        !matches!(command, crate::SceneCommand::Plugin { command } if command.command_type == "amigo.gfx.vector-2d.scene-command.VectorShape2D")
     }));
     assert!(plan.commands.iter().any(|command| {
         super::plugin_payload::<crate::EntityPoolSceneCommand>(command)

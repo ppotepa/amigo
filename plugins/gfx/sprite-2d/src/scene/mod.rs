@@ -1,9 +1,11 @@
+pub mod command;
 pub mod descriptors;
 pub mod document;
 pub mod graph;
 pub mod hydration;
 mod metadata;
 
+pub use command::*;
 pub use metadata::Sprite2dComponentMetadataProvider;
 
 pub use descriptors::*;

@@ -2,9 +2,9 @@ use amigo_2d_physics::{
     CollisionLayer, Physics2dSceneService, StaticCollider2d, StaticCollider2dCommand,
 };
 use amigo_math::Vec2;
-use amigo_scene::{
-    SceneEntityId, SceneService, TileMap2dSceneCommand as SceneTileMap2dSceneCommand,
-};
+use amigo_scene::{SceneEntityId, SceneService};
+
+use crate::scene::TileMap2dSceneCommand as SceneTileMap2dSceneCommand;
 
 use super::{
     infer_tile_ruleset_from_prepared_asset, model::TileMap2d, resolver, resolver::resolve_tilemap,

@@ -1,8 +1,11 @@
 use amigo_assets::AssetKey;
 use amigo_core::{AmigoError, AmigoResult};
 use amigo_scene::{
-    format_scene_command, DepthAuxMap2dSceneCommand, DepthMap2dSceneCommand, SceneCommand,
-    SceneEvent, SceneEventQueue, SceneService, DEPTH_AUX_MAP_2D_PLUGIN_SCENE_COMMAND_TYPE,
+    format_scene_command, SceneCommand, SceneEvent, SceneEventQueue, SceneService,
+};
+
+use crate::scene::{
+    DepthAuxMap2dSceneCommand, DepthMap2dSceneCommand, DEPTH_AUX_MAP_2D_PLUGIN_SCENE_COMMAND_TYPE,
     DEPTH_MAP_2D_PLUGIN_SCENE_COMMAND_TYPE,
 };
 

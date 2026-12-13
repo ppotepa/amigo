@@ -52,7 +52,7 @@ impl RuntimePlugin for TileMap2dPlugin {
             registry.resolve::<amigo_scene::ScenePluginCommandHandlerRegistry>()
         {
             plugin_scene_handlers.register(
-                amigo_scene::TILEMAP_2D_PLUGIN_SCENE_COMMAND_TYPE,
+                crate::scene::TILEMAP_2D_PLUGIN_SCENE_COMMAND_TYPE,
                 Arc::new(super::scene_command::TileMap2dSceneCommandHandler),
             );
             plugin_scene_handlers.register(

@@ -10,8 +10,11 @@ use amigo_scene::{
     Material2dDocument, Material2dOpticalModeDocument, PluginComponentHydrationContext,
     PluginComponentHydrator, SceneDocumentError, SceneDocumentResult, SceneSpriteAnimationDocument,
     SceneSpriteSheetDocument, SceneTransform2Document, SceneTransform3Document, SceneVec2Document,
-    Sprite2dSceneCommand, SpriteAnimation2dSceneOverride, SpriteSheet2dSceneCommand,
     VisualMaps2dDocument,
+};
+
+use super::command::{
+    Sprite2dSceneCommand, SpriteAnimation2dSceneOverride, SpriteSheet2dSceneCommand,
 };
 
 use crate::api::{Sprite2dRenderResponse, Sprite2dRenderableCandidate};

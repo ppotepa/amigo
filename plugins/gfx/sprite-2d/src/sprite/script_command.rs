@@ -2,7 +2,9 @@ use amigo_assets::AssetKey;
 use amigo_core::AmigoResult;
 use amigo_math::Vec2;
 use amigo_runtime::Runtime;
-use amigo_scene::{SceneCommand, SceneCommandQueue, Sprite2dSceneCommand};
+use amigo_scene::{SceneCommand, SceneCommandQueue};
+
+use crate::scene::Sprite2dSceneCommand;
 use amigo_scripting_api::{RuntimeScriptCommandHandler, ScriptCommand};
 
 pub struct Sprite2dScriptCommandHandler;

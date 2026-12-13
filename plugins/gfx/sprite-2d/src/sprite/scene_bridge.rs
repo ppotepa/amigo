@@ -8,9 +8,9 @@ use amigo_material_2d_plugin::{
 };
 use amigo_math::Vec2;
 use amigo_render_api::{render_contribution_roles as roles, RenderContributionSet};
-use amigo_scene::{
-    SceneEntityId, SceneService, Sprite2dSceneCommand, SpriteAnimation2dSceneOverride,
-};
+use amigo_scene::{SceneEntityId, SceneService};
+
+use crate::scene::{Sprite2dSceneCommand, SpriteAnimation2dSceneOverride};
 
 pub fn queue_sprite_scene_command(
     scene_service: &SceneService,

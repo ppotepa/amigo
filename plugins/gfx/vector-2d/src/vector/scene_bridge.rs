@@ -8,9 +8,10 @@ use amigo_material_2d_plugin::{
     Material2d, Material2dLighting, Material2dOptical, Material2dOpticalMode,
 };
 use amigo_render_api::{render_contribution_roles as roles, RenderContributionSet};
-use amigo_scene::{
-    SceneService, VectorShape2dSceneCommand, VectorShapeKind2dSceneCommand,
-    VectorStyle2dSceneCommand,
+use amigo_scene::SceneService;
+
+use crate::scene::{
+    VectorShape2dSceneCommand, VectorShapeKind2dSceneCommand, VectorStyle2dSceneCommand,
 };
 
 pub fn queue_vector_shape_scene_command(
