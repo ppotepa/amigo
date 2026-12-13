@@ -223,7 +223,7 @@ impl NprGeometry {
         }
     }
     pub fn from_indexed(positions: &[[f32; 3]], indices: &[u32]) -> Result<Self, String> {
-        if indices.len() % 3 != 0 || positions.is_empty() {
+        if !indices.len().is_multiple_of(3) || positions.is_empty() {
             return Err("mesh requires triangle indices and positions".into());
         }
         if positions.iter().flatten().any(|n| !n.is_finite())
@@ -239,7 +239,9 @@ impl NprGeometry {
                 })
                 .collect(),
             triangles: indices
-                .chunks_exact(3)
+                .as_chunks::<3>()
+                .0
+                .iter()
                 .map(|t| [t[0], t[1], t[2]])
                 .collect(),
         })

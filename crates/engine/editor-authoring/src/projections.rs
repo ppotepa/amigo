@@ -365,23 +365,22 @@ fn collect_entity_components_for_layers(
     entity_label: String,
     layers: &mut [RenderStackLayerRow],
 ) {
-    if matches!(node.kind, AuthoringNodeKind::Component) {
-        if let Some(layer_id) = yaml_string(&node.value, "render_layer") {
-            if let Some(layer) = layers.iter_mut().find(|layer| layer.id == layer_id) {
-                layer.entities.push(RenderStackEntityRow {
-                    node_id: entity_node.id.clone(),
-                    source_path: entity_node.source_file.display().to_string(),
-                    yaml_pointer: entity_node.yaml_pointer.clone(),
-                    icon: component_icon(node),
-                    label: entity_label.clone(),
-                    tags: if node.editable {
-                        vec![tag("Live")]
-                    } else {
-                        vec![tag("Readonly")]
-                    },
-                });
-            }
-        }
+    if matches!(node.kind, AuthoringNodeKind::Component)
+        && let Some(layer_id) = yaml_string(&node.value, "render_layer")
+        && let Some(layer) = layers.iter_mut().find(|layer| layer.id == layer_id)
+    {
+        layer.entities.push(RenderStackEntityRow {
+            node_id: entity_node.id.clone(),
+            source_path: entity_node.source_file.display().to_string(),
+            yaml_pointer: entity_node.yaml_pointer.clone(),
+            icon: component_icon(node),
+            label: entity_label.clone(),
+            tags: if node.editable {
+                vec![tag("Live")]
+            } else {
+                vec![tag("Readonly")]
+            },
+        });
     }
     for child in &node.children {
         collect_entity_components_for_layers(entity_node, child, entity_label.clone(), layers);

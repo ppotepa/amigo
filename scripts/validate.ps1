@@ -22,6 +22,6 @@ Invoke-Checked { cargo check --workspace --all-targets }
 Write-Host '==> game launcher without NPR/Tauri/playground'
 Invoke-Checked { cargo check -p amigo-launcher --no-default-features --features game }
 Write-Host '==> clippy critical crates'
-Invoke-Checked { cargo clippy -p amigo-runtime -p amigo-plugin-api -p amigo-plugin-index -p amigo-plugin-loader -p amigo-render-api -p amigo-scripting-rhai -p amigo-font -p amigo-render-wgpu --all-targets -- -D warnings }
+Invoke-Checked { cargo clippy -p amigo-runtime -p amigo-plugin-api -p amigo-plugin-index -p amigo-plugin-loader -p amigo-render-api -p amigo-scripting-rhai -p amigo-font -p amigo-render-wgpu -p amigo-runtime-bundles -p amigo-app -p amigo-scene --all-targets -- -D warnings }
 Write-Host '==> contract tests'
 Invoke-Checked { cargo test -p amigo-plugin-api -p amigo-plugin-index -p amigo-plugin-loader -p amigo-render-api -p amigo-scripting-rhai }

@@ -87,7 +87,7 @@ fn coplanar_groups_merge_cube_face_triangulation_but_not_cube_edges() {
             .len(),
         6
     );
-    for face in groups.chunks_exact(2) {
+    for face in groups.as_chunks::<2>().0 {
         assert_eq!(face[0], face[1]);
     }
 }

@@ -278,7 +278,9 @@ fn npr_city_publishes_a_complete_npr_packet_after_loading() {
     );
     let loading_black_pixels = first_frame
         .pixels_rgba8
-        .chunks_exact(4)
+        .as_chunks::<4>()
+        .0
+        .iter()
         .filter(|pixel| pixel[0] < 16 && pixel[1] < 16 && pixel[2] < 16)
         .count();
     assert!(
@@ -348,12 +350,16 @@ fn npr_city_publishes_a_complete_npr_packet_after_loading() {
     // while keeping the independent light-ground and animation checks below.
     let graphite_pixels = frame
         .pixels_rgba8
-        .chunks_exact(4)
+        .as_chunks::<4>()
+        .0
+        .iter()
         .filter(|pixel| pixel[0] < 180 && pixel[1] < 180 && pixel[2] < 180)
         .count();
     let white_pixels = frame
         .pixels_rgba8
-        .chunks_exact(4)
+        .as_chunks::<4>()
+        .0
+        .iter()
         .filter(|pixel| pixel[0] > 235 && pixel[1] > 235 && pixel[2] > 235)
         .count();
     assert!(
@@ -465,7 +471,9 @@ fn npr_playground_offscreen_matches_packet_contract() {
     assert!(
         first
             .pixels_rgba8
-            .chunks_exact(4)
+            .as_chunks::<4>()
+            .0
+            .iter()
             .any(|pixel| pixel[0] != 0)
     );
 }
@@ -500,7 +508,9 @@ fn npr_pencil_profile_uses_depth_occluders_without_color_bands() {
     assert_eq!(command.packet.fingerprint().hash, 5_823_521_104_577_903_901);
     let darkest = image
         .pixels_rgba8
-        .chunks_exact(4)
+        .as_chunks::<4>()
+        .0
+        .iter()
         .map(|pixel| pixel[0].min(pixel[1]).min(pixel[2]))
         .min()
         .unwrap();

@@ -278,7 +278,7 @@ impl RuntimeConsoleCommandHandler for IngameEditorConsoleCommandHandler {
         };
 
         match command.name.as_str() {
-            "inspect" | "i" => handle_inspect_command(&ctx, state.as_ref(), &command),
+            "inspect" | "i" => handle_inspect_command(ctx, state.as_ref(), &command),
             "editor" | "editor.toggle" => {
                 state.toggle();
                 ConsoleCommandResult::ok(if state.is_open() {

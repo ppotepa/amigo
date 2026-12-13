@@ -238,6 +238,7 @@ pub fn build_packet_with_topology(
     )
 }
 
+#[allow(clippy::too_many_arguments)]
 fn build_packet_with_identity(
     geometry: &NprGeometry,
     topology: &[crate::TopologyEdge],
@@ -251,7 +252,7 @@ fn build_packet_with_identity(
     let vp = Vec2::new(viewport[0] as f32, viewport[1] as f32);
     let edge_features = crate::feature::classify_perspective_features(
         geometry,
-        &topology,
+        topology,
         camera.position,
         style.crease_angle,
     );
@@ -269,17 +270,19 @@ fn build_packet_with_identity(
         .as_ref()
         .map(|field| crate::contour::smooth_contours_with_field(geometry, camera.position, field))
         .unwrap_or_default();
-    let suggestive_contours = (style.surface_mode == NprSurfaceMode::Smooth
-        && style.suggestive_contours)
-        .then(|| {
-            crate::contour::suggestive_contours_with_field(
-                geometry,
-                camera.position,
-                style.suggestive_contour_confidence,
-                contour_field.as_ref().expect("smooth contour field"),
-            )
-        })
-        .unwrap_or_default();
+    let suggestive_contours =
+        if style.surface_mode == NprSurfaceMode::Smooth && style.suggestive_contours {
+            {
+                crate::contour::suggestive_contours_with_field(
+                    geometry,
+                    camera.position,
+                    style.suggestive_contour_confidence,
+                    contour_field.as_ref().expect("smooth contour field"),
+                )
+            }
+        } else {
+            Default::default()
+        };
     let (smooth_contours, smooth_contour_rejected) = rank_smooth_contours(
         smooth_contours,
         camera,

@@ -148,7 +148,7 @@ fn parse_points(values: Array) -> Option<Vec<Vec2>> {
 }
 
 fn parse_flat_points(values: &Array) -> Option<Vec<Vec2>> {
-    if values.len() < 4 || values.len() % 2 != 0 {
+    if values.len() < 4 || !values.len().is_multiple_of(2) {
         return None;
     }
 

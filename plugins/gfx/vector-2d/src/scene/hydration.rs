@@ -126,7 +126,7 @@ fn push_vector_shape_command(
             .with_defaults(vector_render_contribution_defaults())
             .into_roles(),
     };
-    command.material = material2d_scene_command(document.material.clone());
+    command.material = material2d_scene_command(document.material);
     command.transform = transform2_for_entity(entity);
 
     commands.push(amigo_scene::SceneCommand::plugin(

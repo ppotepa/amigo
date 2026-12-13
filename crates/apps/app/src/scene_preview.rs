@@ -50,7 +50,7 @@ impl ScenePreviewOptions {
     }
 
     pub fn with_playback_delta_seconds(mut self, seconds: f32) -> Self {
-        self.playback_delta_seconds = seconds.max(1.0 / 60.0).min(1.0);
+        self.playback_delta_seconds = seconds.clamp(1.0 / 60.0, 1.0);
         self
     }
 

@@ -135,11 +135,11 @@ where
         self.apply_control(event_loop, outcome);
 
         let primary_window = self.handler.primary_window_enabled();
-        if self.window_visible != primary_window {
-            if let Some(window) = &self.window {
-                window.set_visible(primary_window);
-                self.window_visible = primary_window;
-            }
+        if self.window_visible != primary_window
+            && let Some(window) = &self.window
+        {
+            window.set_visible(primary_window);
+            self.window_visible = primary_window;
         }
         if !primary_window {
             // External UIs must not depend on redraw events from a hidden or

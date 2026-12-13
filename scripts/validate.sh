@@ -37,6 +37,9 @@ cargo clippy \
   -p amigo-scripting-rhai \
   -p amigo-font \
   -p amigo-render-wgpu \
+  -p amigo-runtime-bundles \
+  -p amigo-app \
+  -p amigo-scene \
   --all-targets -- -D warnings
 
 echo '==> contract tests'

@@ -3,6 +3,7 @@ use amigo_overlay_api::{UiOverlayNode, UiOverlayNodeKind, UiOverlayStyle};
 
 use crate::DebugOverlayFrameSample;
 
+#[allow(clippy::too_many_arguments)]
 pub fn build_frame_time_graph_nodes(
     samples: &[DebugOverlayFrameSample],
     left: f32,

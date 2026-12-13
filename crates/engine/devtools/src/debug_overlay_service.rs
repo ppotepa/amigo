@@ -217,16 +217,14 @@ impl DebugOverlayService {
             .lock()
             .expect("debug overlay mutex should not be poisoned");
 
-        let enabled = if state.settings.panels.contains(&panel) {
+        if state.settings.panels.contains(&panel) {
             state.settings.panels.remove(&panel);
             false
         } else {
             state.settings.panels.insert(panel);
             state.settings.enabled = true;
             true
-        };
-
-        enabled
+        }
     }
 
     pub fn set_layout_mode(&self, mode: DebugOverlayLayoutMode) {

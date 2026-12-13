@@ -235,27 +235,6 @@ fn find_overlay_text<'a>(node: &'a amigo_overlay_api::UiOverlayNode, id: &str) -
         .find_map(|child| find_overlay_text(child, id))
 }
 
-fn find_overlay_node<'a>(
-    node: &'a amigo_overlay_api::UiOverlayNode,
-    id: &str,
-) -> Option<&'a amigo_overlay_api::UiOverlayNode> {
-    if node.id.as_deref() == Some(id) {
-        return Some(node);
-    }
-    node.children
-        .iter()
-        .find_map(|child| find_overlay_node(child, id))
-}
-
-fn collect_overlay_ids(node: &amigo_overlay_api::UiOverlayNode, ids: &mut Vec<String>) {
-    if let Some(id) = &node.id {
-        ids.push(id.clone());
-    }
-    for child in &node.children {
-        collect_overlay_ids(child, ids);
-    }
-}
-
 #[test]
 fn component_bounds_use_size_and_entity_translation() {
     let entity = test_node(

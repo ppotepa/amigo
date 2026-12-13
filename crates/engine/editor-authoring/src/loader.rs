@@ -144,7 +144,7 @@ fn build_ui_document_ref_nodes(
 
     let mut nodes = Vec::new();
     for raw in refs {
-        let path = resolve_reference(source_file, mod_root, &raw)?;
+        let path = resolve_reference(source_file, mod_root, raw)?;
         let value = read_yaml(&path)?;
         source_files.push(path.clone());
 
@@ -176,10 +176,10 @@ fn build_ui_document_ref_nodes(
 fn collect_ui_document_refs<'a>(value: &'a Value, out: &mut Vec<&'a str>) {
     match value {
         Value::Mapping(mapping) => {
-            if mapping_get(value, "type").and_then(Value::as_str) == Some("UiDocumentRef") {
-                if let Some(asset) = mapping_get(value, "asset").and_then(Value::as_str) {
-                    out.push(asset);
-                }
+            if mapping_get(value, "type").and_then(Value::as_str) == Some("UiDocumentRef")
+                && let Some(asset) = mapping_get(value, "asset").and_then(Value::as_str)
+            {
+                out.push(asset);
             }
 
             for nested in mapping.values() {
@@ -347,21 +347,21 @@ fn build_sequence_children(
             origin.clone(),
             child_ctx,
         )?;
-        if matches!(node.kind, AuthoringNodeKind::Entity) {
-            if let Some(prefab_id) = crate::prefabs::prefab_id(value) {
-                node.children.insert(
-                    0,
-                    yaml_node(
-                        source_file,
-                        &child_pointer(&pointer, "prefab"),
-                        format!("prefab: {prefab_id}"),
-                        AuthoringNodeKind::PrefabRef,
-                        origin.clone(),
-                        mapping_get(value, "prefab").cloned().unwrap_or(Value::Null),
-                        semantic.clone(),
-                    ),
-                );
-            }
+        if matches!(node.kind, AuthoringNodeKind::Entity)
+            && let Some(prefab_id) = crate::prefabs::prefab_id(value)
+        {
+            node.children.insert(
+                0,
+                yaml_node(
+                    source_file,
+                    &child_pointer(&pointer, "prefab"),
+                    format!("prefab: {prefab_id}"),
+                    AuthoringNodeKind::PrefabRef,
+                    origin.clone(),
+                    mapping_get(value, "prefab").cloned().unwrap_or(Value::Null),
+                    semantic.clone(),
+                ),
+            );
         }
         nodes.push(node);
     }

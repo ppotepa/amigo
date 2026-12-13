@@ -176,7 +176,7 @@ impl PostFxApi {
         let mut applied = false;
 
         let changed = self.update_rain_glass(|rain| {
-            applied = RainGlassPatch::apply_int(rain, field, value as i64);
+            applied = RainGlassPatch::apply_int(rain, field, value);
         });
 
         changed && applied

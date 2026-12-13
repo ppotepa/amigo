@@ -28,12 +28,12 @@ pub(crate) fn validate_launch_selection(
         ))
     })?;
 
-    if let Some(startup_scene) = launch_selection.startup_scene.as_deref() {
-        if discovered_mod.scene_by_id(startup_scene).is_none() {
-            return Err(AmigoError::Message(format!(
-                "startup scene `{startup_scene}` was not declared by root mod `{startup_mod}`"
-            )));
-        }
+    if let Some(startup_scene) = launch_selection.startup_scene.as_deref()
+        && discovered_mod.scene_by_id(startup_scene).is_none()
+    {
+        return Err(AmigoError::Message(format!(
+            "startup scene `{startup_scene}` was not declared by root mod `{startup_mod}`"
+        )));
     }
 
     Ok(())

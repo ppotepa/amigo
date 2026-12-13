@@ -421,55 +421,6 @@ fn parse_overlay_color(value: &str) -> Option<amigo_math::ColorRgba> {
     ))
 }
 
-#[cfg(test)]
-mod loading_overlay_tests {
-    use super::*;
-    use amigo_assets::{AssetCatalogLoadingSummary, AssetKey};
-    use amigo_session::RuntimeLoadingPresentation;
-
-    fn ready_snapshot() -> RuntimeLoadingSnapshot {
-        RuntimeLoadingSnapshot {
-            state: RuntimeLoadingState::Ready,
-            presentation: RuntimeLoadingPresentation::default(),
-            ..RuntimeLoadingSnapshot::default()
-        }
-    }
-
-    #[test]
-    fn ready_scene_has_no_loading_overlay() {
-        assert!(runtime_loading_overlay(ready_snapshot(), None).is_none());
-    }
-
-    #[test]
-    fn pending_asset_keeps_generic_overlay_visible_after_scene_ready() {
-        let document = runtime_loading_overlay(
-            ready_snapshot(),
-            Some(AssetCatalogLoadingSummary {
-                total_assets: 8,
-                completed_assets: 3,
-                pending_assets: 1,
-                current_asset: Some(AssetKey::new("npr-city/meshes/tower.glb")),
-                ..AssetCatalogLoadingSummary::default()
-            }),
-        )
-        .expect("pending asset should keep the loading overlay visible");
-
-        assert_eq!(
-            document.root.style.background,
-            Some(amigo_math::ColorRgba::new(0.0, 0.0, 0.0, 1.0))
-        );
-        let content = &document.root.children[0];
-        assert!(content.children.iter().any(|node| matches!(
-            &node.kind,
-            amigo_overlay_api::UiOverlayNodeKind::Text { content, .. } if content == "Loading assets"
-        )));
-        assert!(content.children.iter().any(|node| matches!(
-            &node.kind,
-            amigo_overlay_api::UiOverlayNodeKind::ProgressBar { value } if (*value - 0.375).abs() < f32::EPSILON
-        )));
-    }
-}
-
 #[cfg(feature = "devtools")]
 impl RenderFrameExtractor<Runtime, WgpuRenderFramePacket>
     for WgpuDevConsoleOverlayRenderExtractorBridge
@@ -522,5 +473,54 @@ impl RenderFrameExtractor<Runtime, WgpuRenderFramePacket>
             ui_viewport_state.get(),
             &mut WgpuDebugOverlayOutput(packet),
         );
+    }
+}
+
+#[cfg(test)]
+mod loading_overlay_tests {
+    use super::*;
+    use amigo_assets::{AssetCatalogLoadingSummary, AssetKey};
+    use amigo_session::RuntimeLoadingPresentation;
+
+    fn ready_snapshot() -> RuntimeLoadingSnapshot {
+        RuntimeLoadingSnapshot {
+            state: RuntimeLoadingState::Ready,
+            presentation: RuntimeLoadingPresentation::default(),
+            ..RuntimeLoadingSnapshot::default()
+        }
+    }
+
+    #[test]
+    fn ready_scene_has_no_loading_overlay() {
+        assert!(runtime_loading_overlay(ready_snapshot(), None).is_none());
+    }
+
+    #[test]
+    fn pending_asset_keeps_generic_overlay_visible_after_scene_ready() {
+        let document = runtime_loading_overlay(
+            ready_snapshot(),
+            Some(AssetCatalogLoadingSummary {
+                total_assets: 8,
+                completed_assets: 3,
+                pending_assets: 1,
+                current_asset: Some(AssetKey::new("npr-city/meshes/tower.glb")),
+                ..AssetCatalogLoadingSummary::default()
+            }),
+        )
+        .expect("pending asset should keep the loading overlay visible");
+
+        assert_eq!(
+            document.root.style.background,
+            Some(amigo_math::ColorRgba::new(0.0, 0.0, 0.0, 1.0))
+        );
+        let content = &document.root.children[0];
+        assert!(content.children.iter().any(|node| matches!(
+            &node.kind,
+            amigo_overlay_api::UiOverlayNodeKind::Text { content, .. } if content == "Loading assets"
+        )));
+        assert!(content.children.iter().any(|node| matches!(
+            &node.kind,
+            amigo_overlay_api::UiOverlayNodeKind::ProgressBar { value } if (*value - 0.375).abs() < f32::EPSILON
+        )));
     }
 }

@@ -781,8 +781,10 @@ fn composition_default_packet_uses_world_base_before_present() {
 fn composition_preserves_original_postfx_effect_order_in_labels() {
     let mut stack = PostFx2dStack::default();
 
-    let mut inactive = PostFxBlur2d::default();
-    inactive.intensity = 0.0;
+    let inactive = PostFxBlur2d {
+        intensity: 0.0,
+        ..PostFxBlur2d::default()
+    };
 
     stack.effects.push(post_fx_blur(inactive));
     stack

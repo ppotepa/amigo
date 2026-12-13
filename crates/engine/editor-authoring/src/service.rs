@@ -51,10 +51,10 @@ impl AuthoringSceneGraphService {
             .lock()
             .expect("authoring scene graph cache mutex should not be poisoned");
 
-        if let Some(cached) = cache.get(&key) {
-            if !cached.is_stale() {
-                return Ok(cached.graph.clone());
-            }
+        if let Some(cached) = cache.get(&key)
+            && !cached.is_stale()
+        {
+            return Ok(cached.graph.clone());
         }
 
         let graph = load_authoring_scene_graph(runtime)?;

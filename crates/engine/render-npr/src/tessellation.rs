@@ -109,6 +109,7 @@ pub fn tessellate_polyline_variants(
     strokes
 }
 
+#[allow(clippy::too_many_arguments)]
 fn tessellate_polyline_variant(
     id: u32,
     class: FeatureClass,

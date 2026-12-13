@@ -1,5 +1,6 @@
 use super::*;
 
+#[allow(clippy::too_many_arguments)]
 pub(super) fn left_tree_panel(
     layout: EditorLayout,
     graph: &AuthoringSceneGraph,
@@ -95,6 +96,7 @@ pub(super) fn left_tree_panel(
     node
 }
 
+#[allow(clippy::too_many_arguments)]
 pub(super) fn push_projected_tree_rows(
     children: &mut Vec<UiOverlayNode>,
     rows: &[AuthoringTreeRow],

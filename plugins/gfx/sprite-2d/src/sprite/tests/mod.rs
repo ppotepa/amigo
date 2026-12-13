@@ -267,24 +267,15 @@ fn queues_sprite_scene_command_with_material_and_render_contributions() {
         .expect("sprite material should be carried to runtime");
 
     assert!(material.is_refractive());
-    assert_eq!(
-        draw_command
-            .render_contributions
-            .enabled_or("material.mask", false),
-        true
-    );
-    assert_eq!(
-        draw_command
-            .render_contributions
-            .enabled_or("optics.refract", false),
-        true
-    );
-    assert_eq!(
-        draw_command
-            .render_contributions
-            .enabled_or("world.color", false),
-        true
-    );
+    assert!(draw_command
+        .render_contributions
+        .enabled_or("material.mask", false));
+    assert!(draw_command
+        .render_contributions
+        .enabled_or("optics.refract", false));
+    assert!(draw_command
+        .render_contributions
+        .enabled_or("world.color", false));
 }
 
 #[test]

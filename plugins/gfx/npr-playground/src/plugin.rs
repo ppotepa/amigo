@@ -171,13 +171,14 @@ impl RuntimePlugin for NprPlugin {
                                 }
                             }
                         }
-                    } else if !authoring && input.mouse_left_down {
-                        if let (Some(previous), Some(point)) = (*last, input.mouse_position) {
-                            settings.camera_yaw += (point.x - previous.0) * 0.3;
-                            settings.camera_pitch = (settings.camera_pitch
-                                + (point.y - previous.1) * 0.3)
-                                .clamp(-89.0, 89.0);
-                        }
+                    } else if !authoring
+                        && input.mouse_left_down
+                        && let (Some(previous), Some(point)) = (*last, input.mouse_position)
+                    {
+                        settings.camera_yaw += (point.x - previous.0) * 0.3;
+                        settings.camera_pitch = (settings.camera_pitch
+                            + (point.y - previous.1) * 0.3)
+                            .clamp(-89.0, 89.0);
                     }
                     *last = input.mouse_position.map(|p| (p.x, p.y));
                     let mut zoom = lifecycle.zoom.lock().unwrap();
@@ -258,13 +259,12 @@ impl RuntimePlugin for NprPlugin {
                                 );
                             }
                             *ready = true;
-                        } else if let Some(loading) = loading.as_ref() {
-                            if loading.snapshot().state
+                        } else if let Some(loading) = loading.as_ref()
+                            && loading.snapshot().state
                                 == amigo_session::RuntimeLoadingState::Loading
-                            {
-                                loading.complete_work(1);
-                                loading.ready();
-                            }
+                        {
+                            loading.complete_work(1);
+                            loading.ready();
                         }
                     }
 

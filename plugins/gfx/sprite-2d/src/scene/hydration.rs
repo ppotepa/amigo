@@ -73,7 +73,7 @@ impl PluginComponentHydrator for Sprite2dPluginComponentHydrator {
                         .with_defaults(sprite_render_contribution_defaults())
                         .into_roles(),
                 },
-                material: material2d_scene_command(document.material.clone()),
+                material: material2d_scene_command(document.material),
                 z_index: document.z_index,
                 transform: transform2_for_entity(ctx.entity),
             }),

@@ -94,9 +94,11 @@ pub fn create_layer(
         source,
         enabled: true,
         opacity: 1.0,
-        blend: (source == NprGeometrySource::ShadowHatch)
-            .then_some(NprBlendMode::Multiply)
-            .unwrap_or_default(),
+        blend: if source == NprGeometrySource::ShadowHatch {
+            NprBlendMode::Multiply
+        } else {
+            Default::default()
+        },
         color_source: NprLayerColorSource::StylePalette,
         tool: if surface { None } else { tool },
         paint,

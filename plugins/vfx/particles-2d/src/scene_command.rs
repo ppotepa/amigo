@@ -110,10 +110,7 @@ fn collect_particle_lightmap_warnings(
         return warnings;
     };
 
-    if !channel_ids
-        .iter()
-        .any(|channel| *channel == binding.channel)
-    {
+    if !channel_ids.contains(&binding.channel) {
         warnings.push(format!(
             "2d particle emitter `{}` references missing lightmap channel `{}` on source `{}`",
             command.entity_name, binding.channel, binding.source

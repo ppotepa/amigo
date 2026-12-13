@@ -304,7 +304,7 @@ fn resolve_particle_emitter_target<'a>(
     };
 
     let names = emitter_names.into_iter().collect::<Vec<_>>();
-    if names.iter().any(|name| *name == raw_entity) {
+    if names.contains(&raw_entity) {
         return ParticleSchedulingTargetResolution::matched(raw_entity.to_owned());
     }
 

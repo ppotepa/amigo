@@ -220,6 +220,7 @@ impl CoverageIndex {
             tone: (normal.dot(light.normalize_or_zero()) * 0.5 + 0.5).clamp(0.0, 1.0),
         }
     }
+    #[allow(clippy::too_many_arguments)]
     pub fn sample_screen(
         &self,
         geometry: &NprGeometry,

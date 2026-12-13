@@ -25,6 +25,7 @@ pub type NprPlaygroundActionError = PlaygroundActionError;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
+#[allow(clippy::large_enum_variant)]
 pub enum NprPlaygroundIntent {
     BeginCameraGesture {
         gesture_id: u64,
@@ -255,6 +256,7 @@ struct HistoryEntry {
     active_look: Option<String>,
 }
 
+#[allow(clippy::type_complexity)]
 pub struct NprPlaygroundService {
     state: Arc<NprPlaygroundState>,
     session: Mutex<Session>,
@@ -470,10 +472,10 @@ impl NprPlaygroundService {
                     record = false;
                 }
                 NprPlaygroundIntent::SetSoloLayer { layer } => {
-                    if let Some(layer_id) = &layer {
-                        if s.authored.style_layers.layer(layer_id).is_none() {
-                            return Err(format!("unknown layer `{layer_id}`"));
-                        }
+                    if let Some(layer_id) = &layer
+                        && s.authored.style_layers.layer(layer_id).is_none()
+                    {
+                        return Err(format!("unknown layer `{layer_id}`"));
                     }
                     self.state.set_solo_layer(layer);
                     record = false;
@@ -1324,10 +1326,8 @@ impl NprPlaygroundService {
             if !recorded {
                 s.undo.push(history_before);
             }
-            if navigation {
-                if let Some((_, recorded)) = &mut s.camera_gesture {
-                    *recorded = true;
-                }
+            if navigation && let Some((_, recorded)) = &mut s.camera_gesture {
+                *recorded = true;
             }
             if s.undo.len() > 128 {
                 s.undo.remove(0);
@@ -1369,31 +1369,30 @@ impl NprPlaygroundService {
                 .objects
                 .get(id)
                 .is_some_and(|old| old.rotation == object.rotation)
+                && let Some(live) = runtime_settings.objects.get(id)
             {
-                if let Some(live) = runtime_settings.objects.get(id) {
-                    object.rotation = live.rotation;
-                }
+                object.rotation = live.rotation;
             }
         }
-        if let Some(layer) = layer_preview {
-            if let Some(target) = next.style_layers.layer_mut(&layer.id) {
-                *target = layer;
-            }
+        if let Some(layer) = layer_preview
+            && let Some(target) = next.style_layers.layer_mut(&layer.id)
+        {
+            *target = layer;
         }
-        if let Some(playback) = next.playback.as_mut() {
-            if let Some(object) = next.objects.get_mut(&next.selected) {
-                if explicit_pose.as_ref() == Some(&next.selected)
-                    || before
-                        .objects
-                        .get(&next.selected)
-                        .zip(s.authored.objects.get(&next.selected))
-                        .is_some_and(|(a, b)| a.rotation != b.rotation)
-                {
-                    playback.rebase_rotation(object.rotation, object.angular_speed);
-                }
-                if playback.source == crate::playback::PlaybackSource::Turntable {
-                    object.rotation = playback.rotation(object.angular_speed);
-                }
+        if let Some(playback) = next.playback.as_mut()
+            && let Some(object) = next.objects.get_mut(&next.selected)
+        {
+            if explicit_pose.as_ref() == Some(&next.selected)
+                || before
+                    .objects
+                    .get(&next.selected)
+                    .zip(s.authored.objects.get(&next.selected))
+                    .is_some_and(|(a, b)| a.rotation != b.rotation)
+            {
+                playback.rebase_rotation(object.rotation, object.angular_speed);
+            }
+            if playback.source == crate::playback::PlaybackSource::Turntable {
+                object.rotation = playback.rotation(object.angular_speed);
             }
         }
         *runtime_settings = next;
@@ -1664,20 +1663,19 @@ impl PlaygroundProvider for NprPlaygroundService {
                 .is_some_and(|retry| *retry <= Instant::now());
             if (!previews.contains_key(id) || retry_ready)
                 && self.look_thumbnail_updates.lock().unwrap().len() < 2
+                && let Some(root) = root.clone()
             {
-                if let Some(root) = root.clone() {
-                    previews.insert(id.clone(), None);
-                    errors.remove(id);
-                    retries.remove(id);
-                    let id = id.clone();
-                    let brushes = snapshot.brushes.clone();
-                    let (tx, rx) = std::sync::mpsc::channel();
-                    self.look_thumbnail_updates.lock().unwrap().push(rx);
-                    std::thread::spawn(move || {
-                        let thumbnail = crate::asset_browser::look_thumbnail(&root, &id, &brushes);
-                        let _ = tx.send((id, thumbnail));
-                    });
-                }
+                previews.insert(id.clone(), None);
+                errors.remove(id);
+                retries.remove(id);
+                let id = id.clone();
+                let brushes = snapshot.brushes.clone();
+                let (tx, rx) = std::sync::mpsc::channel();
+                self.look_thumbnail_updates.lock().unwrap().push(rx);
+                std::thread::spawn(move || {
+                    let thumbnail = crate::asset_browser::look_thumbnail(&root, &id, &brushes);
+                    let _ = tx.send((id, thumbnail));
+                });
             }
         }
         let look_previews = previews.clone();
@@ -1721,19 +1719,18 @@ impl PlaygroundProvider for NprPlaygroundService {
                 .is_some_and(|retry| *retry <= Instant::now());
             if (!brush_previews.contains_key(&key) || retry_ready)
                 && self.brush_thumbnail_updates.lock().unwrap().len() < 2
+                && let Some(root) = root.clone()
             {
-                if let Some(root) = root.clone() {
-                    brush_previews.insert(key.clone(), None);
-                    brush_errors.remove(&key);
-                    brush_retries.remove(&key);
-                    let brush = brush.clone();
-                    let (tx, rx) = std::sync::mpsc::channel();
-                    self.brush_thumbnail_updates.lock().unwrap().push(rx);
-                    std::thread::spawn(move || {
-                        let thumbnail = crate::asset_browser::brush_thumbnail(&root, &brush);
-                        let _ = tx.send((key, thumbnail));
-                    });
-                }
+                brush_previews.insert(key.clone(), None);
+                brush_errors.remove(&key);
+                brush_retries.remove(&key);
+                let brush = brush.clone();
+                let (tx, rx) = std::sync::mpsc::channel();
+                self.brush_thumbnail_updates.lock().unwrap().push(rx);
+                std::thread::spawn(move || {
+                    let thumbnail = crate::asset_browser::brush_thumbnail(&root, &brush);
+                    let _ = tx.send((key, thumbnail));
+                });
             }
         }
         let brush_preview_values = brush_previews.clone();
@@ -1746,27 +1743,26 @@ impl PlaygroundProvider for NprPlaygroundService {
             if model.state == "ready"
                 && !thumbnails.contains_key(&model.id)
                 && self.thumbnail_updates.lock().unwrap().len() < 2
+                && let Some(root) = root.clone()
             {
-                if let Some(root) = root.clone() {
-                    let id = model.id.clone();
-                    thumbnails.insert(id.clone(), None);
-                    let path = assets
-                        .as_ref()
-                        .and_then(|a| {
-                            a.prepared_asset(&amigo_assets::AssetKey::new(format!(
-                                "npr-playground/models/{id}"
-                            )))
-                        })
-                        .filter(|a| a.format.as_deref() == Some("gltf"))
-                        .map(|a| a.resolved_path);
-                    let (tx, rx) = std::sync::mpsc::channel();
-                    self.thumbnail_updates.lock().unwrap().push(rx);
-                    std::thread::spawn(move || {
-                        let thumbnail =
-                            crate::asset_browser::thumbnail(&root, &id, path.as_deref()).ok();
-                        let _ = tx.send((id, thumbnail));
-                    });
-                }
+                let id = model.id.clone();
+                thumbnails.insert(id.clone(), None);
+                let path = assets
+                    .as_ref()
+                    .and_then(|a| {
+                        a.prepared_asset(&amigo_assets::AssetKey::new(format!(
+                            "npr-playground/models/{id}"
+                        )))
+                    })
+                    .filter(|a| a.format.as_deref() == Some("gltf"))
+                    .map(|a| a.resolved_path);
+                let (tx, rx) = std::sync::mpsc::channel();
+                self.thumbnail_updates.lock().unwrap().push(rx);
+                std::thread::spawn(move || {
+                    let thumbnail =
+                        crate::asset_browser::thumbnail(&root, &id, path.as_deref()).ok();
+                    let _ = tx.send((id, thumbnail));
+                });
             }
             model.thumbnail = thumbnails.get(&model.id).cloned().flatten();
         }

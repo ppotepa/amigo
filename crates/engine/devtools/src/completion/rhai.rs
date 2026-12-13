@@ -68,11 +68,13 @@ fn rhai_symbols_for_context(
     for symbol in builtin_rhai_symbols()
         .into_iter()
         .chain(context.rhai_symbols.iter().cloned())
-        .chain(collect_console_rhai_symbols_from_source(&input[..cursor_index]).into_iter())
+        .chain(collect_console_rhai_symbols_from_source(
+            &input[..cursor_index],
+        ))
     {
         by_name.insert(symbol.name.clone(), symbol);
     }
-    by_name.into_iter().map(|(_, symbol)| symbol).collect()
+    by_name.into_values().collect()
 }
 
 fn builtin_rhai_symbols() -> Vec<ConsoleRhaiSymbol> {
@@ -120,7 +122,7 @@ fn builtin_rhai_symbols() -> Vec<ConsoleRhaiSymbol> {
 
 pub fn collect_console_rhai_symbols_from_source(source: &str) -> Vec<ConsoleRhaiSymbol> {
     source
-        .split(|ch| ch == ';' || ch == '\n')
+        .split([';', '\n'])
         .filter_map(declared_rhai_symbol_from_statement)
         .collect()
 }
@@ -247,10 +249,9 @@ pub(super) fn complete_quoted_entity_name(
         index + "get_entity(\"".len()
     } else if let Some(index) = before.rfind("entity(\"") {
         index + "entity(\"".len()
-    } else if let Some(index) = before.rfind("scene.entities[\"") {
-        index + "scene.entities[\"".len()
     } else {
-        return None;
+        let index = before.rfind("scene.entities[\"")?;
+        index + "scene.entities[\"".len()
     };
 
     if start > cursor_index {

@@ -67,7 +67,7 @@ impl Fixture {
         let offset = self.bytes.len();
         self.bytes
             .extend(values.iter().flat_map(|v| v.to_le_bytes()));
-        while self.bytes.len() % 4 != 0 {
+        while !self.bytes.len().is_multiple_of(4) {
             self.bytes.push(0);
         }
         self.document["bufferViews"]
@@ -130,10 +130,10 @@ impl Fixture {
             .join(if glb { "model.glb" } else { "model.gltf" });
         if glb {
             let mut json = serde_json::to_vec(&self.document).unwrap();
-            while json.len() % 4 != 0 {
+            while !json.len().is_multiple_of(4) {
                 json.push(b' ');
             }
-            while self.bytes.len() % 4 != 0 {
+            while !self.bytes.len().is_multiple_of(4) {
                 self.bytes.push(0);
             }
             let mut data = Vec::new();

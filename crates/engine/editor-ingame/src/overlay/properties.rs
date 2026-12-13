@@ -1,5 +1,6 @@
 use super::*;
 
+#[allow(clippy::too_many_arguments)]
 pub(super) fn right_panel(
     runtime: &Runtime,
     layout: EditorLayout,
@@ -42,6 +43,7 @@ pub(super) fn right_properties_panel(
     )
 }
 
+#[allow(clippy::too_many_arguments)]
 pub(super) fn right_properties_panel_for_panel(
     runtime: &Runtime,
     id: &str,
@@ -366,10 +368,10 @@ pub(super) fn next_number_value(current: f32, row: &AuthoringProperty) -> f32 {
     };
     let step = number.step.unwrap_or(1.0);
     let mut next = current + step;
-    if let Some(max) = number.max {
-        if next > max {
-            next = number.min.unwrap_or(max);
-        }
+    if let Some(max) = number.max
+        && next > max
+    {
+        next = number.min.unwrap_or(max);
     }
     if let Some(min) = number.min {
         next = next.max(min);

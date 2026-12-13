@@ -35,10 +35,6 @@ const IGNORED_EXTS: &[&str] = &[
     "ogg", "pdf", "png", "rlib", "svg", "wasm", "wav", "webp", "zip",
 ];
 
-pub fn scan_files(root: &Path) -> Result<Vec<FileEntry>> {
-    scan_files_with_options(root, &super::ScanDiagnostics::default())
-}
-
 pub fn scan_files_with_options(
     root: &Path,
     diagnostics: &super::ScanDiagnostics,
