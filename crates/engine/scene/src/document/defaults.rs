@@ -52,30 +52,6 @@ pub(super) fn default_light_receiver_global_response() -> f32 {
     1.0
 }
 
-pub(super) fn default_gravity_scale() -> f32 {
-    1.0
-}
-
-pub(super) fn default_physics3d_gravity() -> SceneVec3Document {
-    SceneVec3Document {
-        x: 0.0,
-        y: -9.81,
-        z: 0.0,
-    }
-}
-
-pub(super) fn default_physics3d_substeps() -> u32 {
-    1
-}
-
-pub(super) fn default_physics3d_solver_iterations() -> u32 {
-    4
-}
-
-pub(super) fn default_physics3d_ccd_substeps() -> u32 {
-    1
-}
-
 pub(super) fn default_camera3d_fov_y_degrees() -> f32 {
     55.0
 }
@@ -94,34 +70,6 @@ pub(super) fn default_light3d_intensity() -> f32 {
 
 pub(super) fn default_light3d_ambient() -> f32 {
     0.25
-}
-
-pub(super) fn default_rigid_body_mass_3d() -> f32 {
-    1.0
-}
-
-pub(super) fn default_linear_damping_3d() -> f32 {
-    0.02
-}
-
-pub(super) fn default_spawn_interval_seconds() -> f32 {
-    1.0
-}
-
-pub(super) fn default_physics3d_counter_prefix() -> String {
-    "CUBES: ".to_owned()
-}
-
-pub(super) fn default_physics3d_counter_size() -> f32 {
-    0.28
-}
-
-pub(super) fn default_angular_damping_3d() -> f32 {
-    0.05
-}
-
-pub(super) fn default_rigid_body_friction_3d() -> f32 {
-    0.8
 }
 
 pub(super) fn default_vector_segments() -> u32 {

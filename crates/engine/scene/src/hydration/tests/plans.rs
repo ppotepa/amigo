@@ -203,28 +203,6 @@ fn text3d_command(command: &SceneCommand) -> Option<&crate::Text3dSceneCommand> 
     }
 }
 
-fn static_box_collider3d_command(
-    command: &SceneCommand,
-) -> Option<&crate::StaticBoxCollider3dSceneCommand> {
-    match command {
-        SceneCommand::Plugin { command } => {
-            command.payload_as::<crate::StaticBoxCollider3dSceneCommand>()
-        }
-        _ => None,
-    }
-}
-
-fn physics_spawner3d_command(
-    command: &SceneCommand,
-) -> Option<&crate::PhysicsSpawner3dSceneCommand> {
-    match command {
-        SceneCommand::Plugin { command } => {
-            command.payload_as::<crate::PhysicsSpawner3dSceneCommand>()
-        }
-        _ => None,
-    }
-}
-
 fn ui_command(command: &SceneCommand) -> Option<&crate::UiSceneCommand> {
     match command {
         SceneCommand::Plugin { command } => command.payload_as::<crate::UiSceneCommand>(),
@@ -715,37 +693,6 @@ fn builds_hydration_plan_for_playground_3d_main_scene() {
     }));
     assert!(plan.commands.iter().any(|command| {
         text3d_command(command).is_some_and(|command| command.entity_name == "playground-3d-hello")
-    }));
-}
-
-#[test]
-fn builds_hydration_plan_for_playground_3d_physics_scene() {
-    let workspace_root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .parent()
-        .and_then(|path| path.parent())
-        .and_then(|path| path.parent())
-        .expect("workspace root should exist")
-        .to_path_buf();
-
-    let document = load_scene_document_from_path(
-        workspace_root.join("mods/playground-3d/scenes/physics-cubes/scene.yml"),
-    )
-    .expect("playground 3d physics scene should parse");
-
-    let plan = build_scene_hydration_plan("playground-3d", &document).expect("plan should build");
-
-    assert!(plan.commands.iter().any(|command| {
-        mesh_command(command).is_some_and(|command| command.entity_name == "playground-3d-ground")
-    }));
-    assert!(plan.commands.iter().any(|command| {
-        static_box_collider3d_command(command)
-            .is_some_and(|command| command.entity_name == "playground-3d-ground")
-    }));
-    assert!(plan.commands.iter().any(|command| {
-        physics_spawner3d_command(command).is_some_and(|command| {
-            command.entity_name == "playground-3d-cube-spawner"
-                && command.entity_prefix == "playground-3d-cube"
-        })
     }));
 }
 

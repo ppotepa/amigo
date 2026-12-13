@@ -1,13 +1,11 @@
 use amigo_math::{Transform3, Vec3};
 use amigo_runtime::RuntimeBuilder;
-use amigo_scene::{
-    BoxCollider3dSceneCommand, RigidBody3dSceneCommand, SceneCommand, SceneService,
-    StaticBoxCollider3dSceneCommand,
-};
+use amigo_scene::{SceneCommand, SceneService};
 use amigo_scripting_api::ScriptCommand;
 
 use crate::{
-    Physics3dSceneService, Physics3dScriptCommandContext, Physics3dScriptCommandOutcome,
+    BoxCollider3dSceneCommand, Physics3dSceneService, Physics3dScriptCommandContext,
+    Physics3dScriptCommandOutcome, RigidBody3dSceneCommand, StaticBoxCollider3dSceneCommand,
     handle_physics3d_script_command, queue_box_collider_scene_command,
     queue_rigid_body_scene_command, queue_static_box_collider_scene_command,
 };

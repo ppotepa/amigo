@@ -5,13 +5,16 @@ use amigo_core::{AmigoError, AmigoResult};
 use amigo_math::{ColorRgba, Transform3, Vec3};
 use amigo_runtime::Runtime;
 use amigo_scene::{
-    BoxCollider3dSceneCommand, Material3dSceneCommand, Mesh3dSceneCommand, RigidBody3dSceneCommand,
-    SceneCommand, SceneCommandQueue, SceneService, Text3dSceneCommand,
+    Material3dSceneCommand, Mesh3dSceneCommand, SceneCommand, SceneCommandQueue, SceneService,
+    Text3dSceneCommand,
 };
 use glam::EulerRot;
 use rapier3d::prelude::*;
 
-use crate::{Physics3dSceneService, registry::Physics3dState};
+use crate::{
+    BoxCollider3dSceneCommand, Physics3dSceneService, RigidBody3dSceneCommand,
+    registry::Physics3dState,
+};
 
 fn required<T: Send + Sync + 'static>(runtime: &Runtime) -> AmigoResult<Arc<T>> {
     runtime.resolve::<T>().ok_or_else(|| {
@@ -311,7 +314,7 @@ fn submit_spawned_cube(
         }),
     });
     scene_command_queue.submit(SceneCommand::Plugin {
-        command: amigo_scene::rigid_body_3d_plugin_scene_command(
+        command: crate::rigid_body_3d_plugin_scene_command(
             RigidBody3dSceneCommand::new(
                 command.source_mod.clone(),
                 entity_name.clone(),
@@ -332,7 +335,7 @@ fn submit_spawned_cube(
         ),
     });
     scene_command_queue.submit(SceneCommand::Plugin {
-        command: amigo_scene::box_collider_3d_plugin_scene_command(BoxCollider3dSceneCommand::new(
+        command: crate::box_collider_3d_plugin_scene_command(BoxCollider3dSceneCommand::new(
             command.source_mod.clone(),
             entity_name,
             command.spawner.collider_size,

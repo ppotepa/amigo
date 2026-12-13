@@ -15,11 +15,11 @@ pub fn can_handle_physics3d_scene_command(command: &SceneCommand) -> bool {
         SceneCommand::Plugin { command }
             if matches!(
                 command.command_type.as_str(),
-                amigo_scene::RIGID_BODY_3D_PLUGIN_SCENE_COMMAND_TYPE
-                    | amigo_scene::BOX_COLLIDER_3D_PLUGIN_SCENE_COMMAND_TYPE
-                    | amigo_scene::STATIC_BOX_COLLIDER_3D_PLUGIN_SCENE_COMMAND_TYPE
-                    | amigo_scene::PHYSICS_SPAWNER_3D_PLUGIN_SCENE_COMMAND_TYPE
-                    | amigo_scene::PHYSICS_WORLD_3D_PLUGIN_SCENE_COMMAND_TYPE
+                crate::RIGID_BODY_3D_PLUGIN_SCENE_COMMAND_TYPE
+                    | crate::BOX_COLLIDER_3D_PLUGIN_SCENE_COMMAND_TYPE
+                    | crate::STATIC_BOX_COLLIDER_3D_PLUGIN_SCENE_COMMAND_TYPE
+                    | crate::PHYSICS_SPAWNER_3D_PLUGIN_SCENE_COMMAND_TYPE
+                    | crate::PHYSICS_WORLD_3D_PLUGIN_SCENE_COMMAND_TYPE
             )
     )
 }
@@ -27,7 +27,7 @@ pub fn can_handle_physics3d_scene_command(command: &SceneCommand) -> bool {
 pub fn queue_world_scene_command(
     scene_service: &SceneService,
     physics_scene_service: &Physics3dSceneService,
-    command: &amigo_scene::PhysicsWorld3dSceneCommand,
+    command: &crate::PhysicsWorld3dSceneCommand,
 ) {
     scene_service.find_or_spawn_named_entity(command.entity_name.clone());
     physics_scene_service.configure_world(PhysicsWorld3d {
@@ -41,7 +41,7 @@ pub fn queue_world_scene_command(
 pub fn queue_rigid_body_scene_command(
     scene_service: &SceneService,
     physics_scene_service: &Physics3dSceneService,
-    command: &amigo_scene::RigidBody3dSceneCommand,
+    command: &crate::RigidBody3dSceneCommand,
 ) {
     let entity = scene_service.find_or_spawn_named_entity(command.entity_name.clone());
     physics_scene_service.queue_rigid_body(RigidBody3dCommand {
@@ -64,7 +64,7 @@ pub fn queue_rigid_body_scene_command(
 pub fn queue_spawner_scene_command(
     scene_service: &SceneService,
     physics_scene_service: &Physics3dSceneService,
-    command: &amigo_scene::PhysicsSpawner3dSceneCommand,
+    command: &crate::PhysicsSpawner3dSceneCommand,
 ) {
     let entity = scene_service.find_or_spawn_named_entity(command.entity_name.clone());
     physics_scene_service.queue_spawner(PhysicsSpawner3dCommand {
@@ -111,7 +111,7 @@ pub fn queue_spawner_scene_command(
 pub fn queue_box_collider_scene_command(
     scene_service: &SceneService,
     physics_scene_service: &Physics3dSceneService,
-    command: &amigo_scene::BoxCollider3dSceneCommand,
+    command: &crate::BoxCollider3dSceneCommand,
 ) {
     let entity = scene_service.find_or_spawn_named_entity(command.entity_name.clone());
     physics_scene_service.queue_box_collider(BoxCollider3dCommand {
@@ -127,7 +127,7 @@ pub fn queue_box_collider_scene_command(
 pub fn queue_static_box_collider_scene_command(
     scene_service: &SceneService,
     physics_scene_service: &Physics3dSceneService,
-    command: &amigo_scene::StaticBoxCollider3dSceneCommand,
+    command: &crate::StaticBoxCollider3dSceneCommand,
 ) {
     let entity = scene_service.find_or_spawn_named_entity(command.entity_name.clone());
     physics_scene_service.queue_static_box_collider(StaticBoxCollider3dCommand {
@@ -153,11 +153,10 @@ impl amigo_scene::RuntimeSceneCommandHandler for Physics3dSceneCommandHandler {
 
         match command {
             SceneCommand::Plugin { command }
-                if command.command_type
-                    == amigo_scene::PHYSICS_WORLD_3D_PLUGIN_SCENE_COMMAND_TYPE =>
+                if command.command_type == crate::PHYSICS_WORLD_3D_PLUGIN_SCENE_COMMAND_TYPE =>
             {
                 let Some(command) = command
-                    .payload_as::<amigo_scene::PhysicsWorld3dSceneCommand>()
+                    .payload_as::<crate::PhysicsWorld3dSceneCommand>()
                     .cloned()
                 else {
                     return Err(AmigoError::Message(
@@ -171,10 +170,10 @@ impl amigo_scene::RuntimeSceneCommandHandler for Physics3dSceneCommandHandler {
                 );
             }
             SceneCommand::Plugin { command }
-                if command.command_type == amigo_scene::RIGID_BODY_3D_PLUGIN_SCENE_COMMAND_TYPE =>
+                if command.command_type == crate::RIGID_BODY_3D_PLUGIN_SCENE_COMMAND_TYPE =>
             {
                 let Some(command) = command
-                    .payload_as::<amigo_scene::RigidBody3dSceneCommand>()
+                    .payload_as::<crate::RigidBody3dSceneCommand>()
                     .cloned()
                 else {
                     return Err(AmigoError::Message(
@@ -188,11 +187,10 @@ impl amigo_scene::RuntimeSceneCommandHandler for Physics3dSceneCommandHandler {
                 );
             }
             SceneCommand::Plugin { command }
-                if command.command_type
-                    == amigo_scene::BOX_COLLIDER_3D_PLUGIN_SCENE_COMMAND_TYPE =>
+                if command.command_type == crate::BOX_COLLIDER_3D_PLUGIN_SCENE_COMMAND_TYPE =>
             {
                 let Some(command) = command
-                    .payload_as::<amigo_scene::BoxCollider3dSceneCommand>()
+                    .payload_as::<crate::BoxCollider3dSceneCommand>()
                     .cloned()
                 else {
                     return Err(AmigoError::Message(
@@ -207,10 +205,10 @@ impl amigo_scene::RuntimeSceneCommandHandler for Physics3dSceneCommandHandler {
             }
             SceneCommand::Plugin { command }
                 if command.command_type
-                    == amigo_scene::STATIC_BOX_COLLIDER_3D_PLUGIN_SCENE_COMMAND_TYPE =>
+                    == crate::STATIC_BOX_COLLIDER_3D_PLUGIN_SCENE_COMMAND_TYPE =>
             {
                 let Some(command) = command
-                    .payload_as::<amigo_scene::StaticBoxCollider3dSceneCommand>()
+                    .payload_as::<crate::StaticBoxCollider3dSceneCommand>()
                     .cloned()
                 else {
                     return Err(AmigoError::Message(
@@ -224,11 +222,10 @@ impl amigo_scene::RuntimeSceneCommandHandler for Physics3dSceneCommandHandler {
                 );
             }
             SceneCommand::Plugin { command }
-                if command.command_type
-                    == amigo_scene::PHYSICS_SPAWNER_3D_PLUGIN_SCENE_COMMAND_TYPE =>
+                if command.command_type == crate::PHYSICS_SPAWNER_3D_PLUGIN_SCENE_COMMAND_TYPE =>
             {
                 let Some(command) = command
-                    .payload_as::<amigo_scene::PhysicsSpawner3dSceneCommand>()
+                    .payload_as::<crate::PhysicsSpawner3dSceneCommand>()
                     .cloned()
                 else {
                     return Err(AmigoError::Message(
