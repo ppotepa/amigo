@@ -1,6 +1,7 @@
 use amigo_camera::CameraOpticalCandidate2d;
 use amigo_render_api::MaterialDrawCommand;
 use amigo_render_api::MeshDrawCommand;
+use amigo_render_api::RenderPacketExtensions;
 use amigo_render_api::Text3dDrawCommand;
 use amigo_render_api::{
     CameraCaptureInput2d, CameraDebugView2d, FrameCompositionPlan, FrameGraph, LightSource2dCommon,
@@ -8,7 +9,6 @@ use amigo_render_api::{
     RenderSceneView, ScopedPostFx2dStack,
 };
 use amigo_render_api::{LightRoute2dCommand, RenderLayer2dCommand};
-use amigo_render_api::{NprBackgroundCommand, NprDrawCommand, NprMeshDrawCommand};
 
 use crate::{
     Renderable2dItem, UiOverlayDocument, WgpuOffscreenTarget, WgpuSurfaceState,
@@ -131,7 +131,5 @@ pub struct WgpuWorld3dRenderInput<'a> {
     pub meshes: &'a [MeshDrawCommand],
     pub materials: &'a [MaterialDrawCommand],
     pub text3d: Option<&'a [Text3dDrawCommand]>,
-    pub npr_meshes: &'a [NprMeshDrawCommand],
-    pub npr: &'a [NprDrawCommand],
-    pub npr_background: Option<NprBackgroundCommand>,
+    pub extensions: &'a RenderPacketExtensions,
 }

@@ -4,10 +4,8 @@ use crate::renderer::npr::world_pass::{
     collect_npr_triangle_hatching, push_npr_hatch_segments, push_npr_ink_edge,
 };
 use amigo_material_api::MaterialCandidateDecision2d;
-use amigo_render_api::{
-    LightSource2dCommon, NprBackgroundCommand, NprDrawCommand, NprMeshDrawCommand,
-    RenderAssetSource, RenderLightMap2dSource,
-};
+use amigo_render_api::{LightSource2dCommon, RenderAssetSource, RenderLightMap2dSource};
+use amigo_render_npr::{NprBackgroundCommand, NprDrawCommand, NprMeshDrawCommand, NprRenderInput};
 
 #[derive(Clone, Copy)]
 pub(super) struct WorldRenderContext<'a> {
@@ -37,9 +35,9 @@ impl<'a> WorldRenderContext<'a> {
             meshes: request.world_3d.meshes,
             materials: request.world_3d.materials,
             text3d: request.world_3d.text3d,
-            npr_meshes: request.world_3d.npr_meshes,
-            npr: request.world_3d.npr,
-            npr_background: request.world_3d.npr_background,
+            npr_meshes: request.world_3d.extensions.npr_meshes(),
+            npr: request.world_3d.extensions.npr(),
+            npr_background: request.world_3d.extensions.npr_background(),
             render_layers: request.world_2d.render_layers,
             light_routes: request.world_2d.light_routes,
         }

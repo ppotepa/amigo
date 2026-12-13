@@ -1,8 +1,9 @@
-//! Neutral NPR commands shared by extractors and render backends.
+//! NPR commands shared by extractors and render backends. They travel in the
+//! render packet's `RenderPacketExtensions` slot, so the engine core carries no NPR types.
 
-use amigo_render_npr::{NprDebugView, NprRenderPacket, NprStyleLayers};
+use amigo_render_api::{MeshDrawCommand, RenderPacketExtensions};
 
-use crate::MeshDrawCommand;
+use crate::{NprDebugView, NprRenderPacket, NprStyleLayers};
 
 /// A camera-independent NPR mesh contribution. Geometry remains in model space
 /// so an animated runtime can submit current camera and instance transforms
@@ -124,7 +125,57 @@ pub struct NprBackgroundCommand {
     pub seed: u64,
 }
 
+/// Per-frame NPR contributions stored in `RenderPacketExtensions`.
+#[derive(Debug, Clone, Default)]
+pub struct NprFrameCommands {
+    meshes: Vec<NprMeshDrawCommand>,
+    draws: Vec<NprDrawCommand>,
+    background: Option<NprBackgroundCommand>,
+}
+
 pub trait NprRenderOutput {
     fn push_npr_draw_command(&mut self, command: NprDrawCommand);
+    fn push_npr_mesh_draw_command(&mut self, command: NprMeshDrawCommand);
     fn set_npr_background(&mut self, background: NprBackgroundCommand);
+}
+
+pub trait NprRenderInput {
+    fn npr(&self) -> &[NprDrawCommand];
+    fn npr_meshes(&self) -> &[NprMeshDrawCommand];
+    fn npr_background(&self) -> Option<NprBackgroundCommand>;
+}
+
+impl NprRenderOutput for RenderPacketExtensions {
+    fn push_npr_draw_command(&mut self, command: NprDrawCommand) {
+        self.get_or_default::<NprFrameCommands>()
+            .draws
+            .push(command);
+    }
+
+    fn push_npr_mesh_draw_command(&mut self, command: NprMeshDrawCommand) {
+        self.get_or_default::<NprFrameCommands>()
+            .meshes
+            .push(command);
+    }
+
+    fn set_npr_background(&mut self, background: NprBackgroundCommand) {
+        self.get_or_default::<NprFrameCommands>().background = Some(background);
+    }
+}
+
+impl NprRenderInput for RenderPacketExtensions {
+    fn npr(&self) -> &[NprDrawCommand] {
+        self.get::<NprFrameCommands>()
+            .map_or(&[], |commands| &commands.draws)
+    }
+
+    fn npr_meshes(&self) -> &[NprMeshDrawCommand] {
+        self.get::<NprFrameCommands>()
+            .map_or(&[], |commands| &commands.meshes)
+    }
+
+    fn npr_background(&self) -> Option<NprBackgroundCommand> {
+        self.get::<NprFrameCommands>()
+            .and_then(|commands| commands.background)
+    }
 }

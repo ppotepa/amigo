@@ -141,8 +141,8 @@ mod tests {
     #[test]
     #[ignore = "requires a graphics adapter; run explicitly for NPR pixel validation"]
     fn gpu_masks_cover_triangle_interiors_and_match_seeded_cpu_noise() {
-        use amigo_render_api::{NprBackgroundCommand, NprDrawCommand};
         use amigo_render_npr::*;
+        use amigo_render_npr::{NprBackgroundCommand, NprDrawCommand};
         let mut target = crate::backend::WgpuRenderBackend::default()
             .initialize_offscreen(96, 96)
             .expect("NPR GPU test adapter");

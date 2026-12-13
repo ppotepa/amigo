@@ -144,7 +144,7 @@ pub(crate) fn append_npr_mesh_triangles(
     transform: Transform3,
     entity_id: u64,
     geometry: Option<&amigo_render_api::MeshGeometry3d>,
-    style: amigo_render_api::NprMeshStyle,
+    style: amigo_render_npr::NprMeshStyle,
     history: &mut NprStrokeHistory,
 ) {
     let Some(geometry) = geometry else {
@@ -563,7 +563,7 @@ fn npr_edge_style(
     geometry: &amigo_render_api::MeshGeometry3d,
     front_faces: &[bool],
     face_normals: &[Option<Vec3>],
-    style: amigo_render_api::NprMeshStyle,
+    style: amigo_render_npr::NprMeshStyle,
     ink: ColorRgba,
     entity_id: u64,
 ) -> Option<ProjectedInkEdge> {
@@ -815,7 +815,7 @@ mod tests {
             }],
             triangle_edges: vec![[0; 3]],
         };
-        let style = amigo_render_api::NprMeshStyle {
+        let style = amigo_render_npr::NprMeshStyle {
             background: [1.0; 4],
             fill: [1.0; 4],
             shadow: [0.2; 4],
@@ -891,7 +891,7 @@ mod tests {
             topology_edges: vec![],
             triangle_edges: vec![],
         };
-        let style = amigo_render_api::NprMeshStyle {
+        let style = amigo_render_npr::NprMeshStyle {
             background: [1.0; 4],
             fill: [0.8, 0.7, 0.6, 1.0],
             shadow: [0.1; 4],
@@ -960,7 +960,7 @@ mod tests {
             }],
             triangle_edges: vec![],
         };
-        let mut style = amigo_render_api::NprMeshStyle {
+        let mut style = amigo_render_npr::NprMeshStyle {
             background: [1.0; 4],
             fill: [1.0; 4],
             shadow: [0.2; 4],

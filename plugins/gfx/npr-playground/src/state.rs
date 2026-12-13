@@ -1382,7 +1382,7 @@ impl NprPlaygroundState {
         self.settings.lock().unwrap().clone()
     }
 
-    pub fn runtime_mesh_style(&self) -> amigo_render_api::NprMeshStyle {
+    pub fn runtime_mesh_style(&self) -> amigo_render_npr::NprMeshStyle {
         self.runtime_mesh_style_for("")
     }
 
@@ -1391,7 +1391,7 @@ impl NprPlaygroundState {
     pub fn runtime_mesh_styles(
         &self,
         meshes: &[amigo_render_api::MeshDrawCommand],
-    ) -> Vec<amigo_render_api::NprMeshStyle> {
+    ) -> Vec<amigo_render_npr::NprMeshStyle> {
         let mut styles: Vec<_> = meshes
             .iter()
             .map(|mesh| self.runtime_mesh_style_for(&mesh.entity_name))
@@ -1423,7 +1423,7 @@ impl NprPlaygroundState {
         styles
     }
 
-    pub fn runtime_mesh_style_for(&self, entity_name: &str) -> amigo_render_api::NprMeshStyle {
+    pub fn runtime_mesh_style_for(&self, entity_name: &str) -> amigo_render_npr::NprMeshStyle {
         let settings = self.settings.lock().unwrap();
         let runtime_style = settings.runtime_objects.get(entity_name);
         let inherited = runtime_style
@@ -1483,7 +1483,7 @@ impl NprPlaygroundState {
                     .clamp(0.08, 0.55)
             })
             .clamp(0.0, 1.0);
-        amigo_render_api::NprMeshStyle {
+        amigo_render_npr::NprMeshStyle {
             background: style.paper.to_array(),
             fill: style.light.to_array(),
             shadow: style.shadow.to_array(),

@@ -33,6 +33,7 @@ amigo-behavior.workspace = true
 amigo-event-pipeline.workspace = true
 amigo-overlay-api.workspace = true
 amigo-render-api.workspace = true
+amigo-render-npr.workspace = true
 amigo-window-winit.workspace = true
 amigo-input-api.workspace = true
 amigo-input-winit.workspace = true

@@ -24,6 +24,7 @@ amigo-editor-authoring.workspace = true
 amigo-editor-ingame.workspace = true
 amigo-overlay-api.workspace = true
 amigo-render-api.workspace = true
+amigo-render-npr.workspace = true
 amigo-render-wgpu.workspace = true
 amigo-runtime.workspace = true
 amigo-runtime-control.workspace = true

@@ -1,6 +1,6 @@
 use super::{NprGpuVertex, NprIndexedBuffer, NprPipelines, NprVertexBuffer};
 use crate::renderer::*;
-use amigo_render_api::{NprBackgroundCommand, NprDrawCommand};
+use amigo_render_npr::{NprBackgroundCommand, NprDrawCommand};
 pub(crate) struct ProjectedHatchSegment {
     points: [Vec2; 2],
     style: ProjectedInkEdge,
