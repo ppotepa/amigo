@@ -13,7 +13,12 @@ Invoke-Checked { cargo run -p amigo-plugin-check -- validate --workspace --plugi
 Write-Host '==> architecture dependencies'
 # python3 can resolve to the Windows Store alias, which exits 9009 instead of running.
 $python = Get-Command python3, python -All -ErrorAction SilentlyContinue |
-    Where-Object { & $_.Source -c 'import sys; sys.exit(sys.version_info[0] != 3)' 2>$null; $LASTEXITCODE -eq 0 } |
+    Where-Object {
+        # Windows PowerShell 5.1 turns native stderr into errors under Stop, so probe with Continue.
+        $ErrorActionPreference = 'Continue'
+        & $_.Source -c 'import sys; sys.exit(sys.version_info[0] != 3)' 2>$null
+        $LASTEXITCODE -eq 0
+    } |
     Select-Object -First 1
 if (-not $python) { throw 'Python 3 is required for architecture dependency lint' }
 Invoke-Checked { & $python.Source scripts/architecture-lint.py }
