@@ -2,10 +2,9 @@ use super::*;
 use amigo_2d_composition::RenderLayer2dSceneService;
 use amigo_layered_image_2d_plugin::{
     LayeredImageDrawCommand, LayeredImageInstance, LayeredImageSceneService,
-    LayeredImageViewportFit2d,
 };
 use amigo_light_2d_plugin::{GlobalLight2dSceneService, LightGroup2dSceneService};
-use amigo_render_api::LayeredImageBlendMode2d;
+use amigo_render_api::{LayeredImageBlendMode2d, LayeredImageViewportFit2d};
 
 #[test]
 fn handle_script_command_asset_reload_requests_load_and_event() {
