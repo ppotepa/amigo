@@ -1,5 +1,7 @@
 //! WGPU-based renderer and overlay implementation.
 //! This crate owns GPU setup, scene rendering, and the immediate UI overlay used by tooling and diagnostics.
+#![deny(unsafe_op_in_unsafe_fn)]
+#![warn(clippy::undocumented_unsafe_blocks)]
 
 /// GPU backend bootstrap, surfaces, and platform-facing WGPU helpers.
 mod backend;

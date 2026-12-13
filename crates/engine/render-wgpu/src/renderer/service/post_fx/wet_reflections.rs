@@ -385,11 +385,18 @@ fn fullscreen_vertices() -> [TextureVertex; 6] {
 }
 
 fn bytes_of<T>(value: &T) -> &[u8] {
+    // SAFETY: the reference is valid and aligned for `size_of::<T>()` bytes for the whole
+    // borrow and u8 has alignment 1, so the byte view cannot outlive or outrun the value;
+    // callers pass only `#[repr(C)]` plain-data uniform/vertex structs without pointers, whose
+    // bytes are only copied into GPU buffers.
     unsafe {
         std::slice::from_raw_parts((value as *const T).cast::<u8>(), std::mem::size_of::<T>())
     }
 }
 
 fn bytes_of_slice<T>(slice: &[T]) -> &[u8] {
+    // SAFETY: the slice is valid for `size_of_val(slice)` contiguous bytes for the whole
+    // borrow and u8 has alignment 1; callers pass only `#[repr(C)]` plain-data vertex/instance
+    // elements without pointers, whose bytes are only copied into GPU buffers.
     unsafe { std::slice::from_raw_parts(slice.as_ptr().cast::<u8>(), std::mem::size_of_val(slice)) }
 }

@@ -9,6 +9,10 @@ pub(crate) struct RainGlassInstance {
 
 impl RainGlassInstance {
     pub(crate) fn bytes(instances: &[Self]) -> &[u8] {
+        // SAFETY: the slice is valid for `size_of_val(slice)` contiguous bytes for the whole
+        // borrow and u8 has alignment 1; callers pass only `#[repr(C)]` plain-data
+        // `RainGlassInstance` elements without pointers, whose bytes are only copied into GPU
+        // buffers.
         unsafe {
             std::slice::from_raw_parts(
                 instances.as_ptr() as *const u8,
@@ -387,6 +391,10 @@ pub(crate) fn debug_view_id(view: RainGlassDebugView) -> f32 {
 }
 
 pub(crate) fn bytes_of<T>(value: &T) -> &[u8] {
+    // SAFETY: the reference is valid and aligned for `size_of::<T>()` bytes for the whole
+    // borrow and u8 has alignment 1, so the byte view cannot outlive or outrun the value;
+    // callers pass only `#[repr(C)]` plain-data uniform/vertex structs without pointers, whose
+    // bytes are only copied into GPU buffers.
     unsafe {
         std::slice::from_raw_parts((value as *const T) as *const u8, std::mem::size_of::<T>())
     }

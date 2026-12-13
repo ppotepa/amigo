@@ -1,4 +1,6 @@
 //! A neutral WebView host. Domain frontend assets are supplied by runtime composition.
+#![deny(unsafe_op_in_unsafe_fn)]
+#![warn(clippy::undocumented_unsafe_blocks)]
 use std::{borrow::Cow, collections::BTreeMap};
 #[cfg(windows)]
 mod native;

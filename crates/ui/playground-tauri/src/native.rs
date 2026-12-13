@@ -14,6 +14,9 @@ struct SharedBuffers(Vec<ICoreWebView2SharedBuffer>);
 impl Drop for SharedBuffers {
     fn drop(&mut self) {
         for buffer in &self.0 {
+            // SAFETY: each buffer is a live COM interface owned by this Vec; Close is called
+            // once per buffer on drop and its result is ignored because Drop cannot report
+            // failures.
             unsafe {
                 let _ = buffer.Close();
             }
@@ -136,6 +139,12 @@ fn handle(
     message: NativeMessage,
 ) -> Result<(), String> {
     match message {
+        // SAFETY: all COM interfaces used here (`environment`, `controller`, `view`, `buffer`)
+        // are live and obtained from the WebView platform handle for this window; `wide` is a
+        // NUL-terminated UTF-16 buffer that outlives PostSharedBufferToScript, `&mut mapping`
+        // is a valid out pointer, the file-mapping handle stays owned by the buffer (only a
+        // duplicate is sent to the peer, tracked by `pending`), and everything runs on the
+        // WebView's UI thread.
         NativeMessage::RgbaConfigure { generation, size } => unsafe {
             if size.contains(&0) || size.iter().any(|axis| *axis > 16384) {
                 return Err("Invalid shared buffer size".into());
