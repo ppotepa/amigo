@@ -1,61 +1,5 @@
-use std::path::PathBuf;
-
 use super::super::build_scene_hydration_plan;
-use crate::{
-    EventPipelineStepSceneCommand, UiModelBindingKindSceneCommand, load_scene_document_from_str,
-};
-
-#[test]
-fn hydrates_event_pipeline_command() {
-    let document = load_scene_document_from_str(
-        r#####"
-version: 1
-scene:
-  id: event-pipeline-scene
-entities:
-  - id: pipeline
-    name: collision-pipeline
-    components:
-      - type: EventPipeline
-        id: asteroid-hit
-        topic: collision.asteroid_hit
-        steps:
-          - kind: play_audio
-            clip: explosion
-          - kind: increment_state
-            key: score
-            by: 100.0
-          - kind: show_ui
-            path: hud.root.toast
-          - kind: transition_scene
-            scene: game-over
-          - kind: emit_event
-            topic: asteroid.custom
-            payload: [hit]
-          - kind: script
-            function: on_asteroid_hit_pipeline
-"#####,
-    )
-    .expect("event pipeline scene should parse");
-
-    let plan = build_scene_hydration_plan("test-mod", &document)
-        .expect("event pipeline scene hydration should build");
-
-    assert!(plan.commands.iter().any(|command| {
-        super::plugin_payload::<crate::EventPipelineSceneCommand>(command).is_some_and(|command| {
-            command.id == "asteroid-hit"
-                && command.topic == "collision.asteroid_hit"
-                && command.steps.len() == 6
-                && command.steps.iter().any(|step| {
-                    matches!(
-                        step,
-                        EventPipelineStepSceneCommand::Script { function }
-                            if function == "on_asteroid_hit_pipeline"
-                    )
-                })
-        })
-    }));
-}
+use crate::{UiModelBindingKindSceneCommand, load_scene_document_from_str};
 
 #[test]
 fn hydrates_ui_model_bindings_command() {
@@ -125,42 +69,6 @@ entities:
                         command.bindings[6].kind,
                         UiModelBindingKindSceneCommand::Theme
                     )
-            },
-        )
-    }));
-}
-
-#[test]
-fn hydrates_script_component_command() {
-    let document = load_scene_document_from_str(
-        r#####"
-version: 1
-scene:
-  id: script-component-scene
-entities:
-  - id: actor
-    name: script-actor
-    components:
-      - type: ScriptComponent
-        script: scripts/components/bob_motion.rhai
-        params:
-          amplitude: 12.0
-          speed: 2
-          enabled: true
-          label: bob
-"#####,
-    )
-    .expect("script component scene should parse");
-
-    let plan = build_scene_hydration_plan("test-mod", &document)
-        .expect("script component hydration should build");
-
-    assert!(plan.commands.iter().any(|command| {
-        super::plugin_payload::<crate::ScriptComponentSceneCommand>(command).is_some_and(
-            |command| {
-                command.entity_name == "script-actor"
-                    && command.script == PathBuf::from("scripts/components/bob_motion.rhai")
-                    && command.params.len() == 4
             },
         )
     }));

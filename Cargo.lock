@@ -399,6 +399,7 @@ dependencies = [
  "amigo-material-api",
  "amigo-math",
  "amigo-particles-2d-plugin",
+ "amigo-plugin-api",
  "amigo-runtime",
  "amigo-scene",
  "amigo-scripting-api",
@@ -408,6 +409,8 @@ dependencies = [
  "amigo-state",
  "amigo-ui",
  "rhai",
+ "serde",
+ "serde_yaml",
 ]
 
 [[package]]
@@ -642,9 +645,12 @@ name = "amigo-event-pipeline"
 version = "0.1.0"
 dependencies = [
  "amigo-core",
+ "amigo-plugin-api",
  "amigo-runtime",
  "amigo-scene",
  "amigo-session",
+ "serde",
+ "serde_yaml",
 ]
 
 [[package]]
@@ -719,9 +725,12 @@ version = "0.1.0"
 dependencies = [
  "amigo-core",
  "amigo-input-api",
+ "amigo-plugin-api",
  "amigo-runtime",
  "amigo-scene",
  "amigo-session",
+ "serde",
+ "serde_yaml",
 ]
 
 [[package]]

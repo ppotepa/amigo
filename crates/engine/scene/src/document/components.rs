@@ -1,5 +1,3 @@
-use std::collections::BTreeMap;
-
 use serde::{Deserialize, Serialize};
 use serde_yaml::Value;
 
@@ -77,38 +75,10 @@ pub enum SceneComponentDocumentModel {
         #[serde(default)]
         pool: Option<String>,
     },
-    #[serde(rename = "InputActionMap")]
-    InputActionMap {
-        id: String,
-        #[serde(default)]
-        active: bool,
-        #[serde(default)]
-        actions: BTreeMap<String, SceneInputActionBindingDocument>,
-    },
-    #[serde(rename = "Behavior")]
-    Behavior {
-        #[serde(default)]
-        enabled_when: Option<SceneBehaviorConditionDocument>,
-        #[serde(flatten)]
-        behavior: SceneBehaviorDocument,
-    },
-    #[serde(rename = "EventPipeline")]
-    EventPipeline {
-        id: String,
-        topic: String,
-        #[serde(default)]
-        steps: Vec<SceneEventPipelineStepDocument>,
-    },
     #[serde(rename = "UiModelBindings")]
     UiModelBindings {
         #[serde(default)]
         bindings: Vec<SceneUiModelBindingDocument>,
-    },
-    #[serde(rename = "ScriptComponent")]
-    ScriptComponent {
-        script: String,
-        #[serde(default)]
-        params: BTreeMap<String, ScenePropertyValueDocument>,
     },
     #[serde(rename = "TileMapMarker2D")]
     TileMapMarker2d {
@@ -146,11 +116,7 @@ pub fn is_builtin_component_type(kind: &str) -> bool {
             | "Light3D"
             | "EntityPool"
             | "Lifetime"
-            | "InputActionMap"
-            | "Behavior"
-            | "EventPipeline"
             | "UiModelBindings"
-            | "ScriptComponent"
             | "TileMapMarker2D"
             | "UiDocument"
             | "UiThemeSet"
@@ -177,11 +143,7 @@ impl SceneComponentDocument {
             Self::Light3d { .. } => "Light3D",
             Self::EntityPool { .. } => "EntityPool",
             Self::Lifetime { .. } => "Lifetime",
-            Self::InputActionMap { .. } => "InputActionMap",
-            Self::Behavior { .. } => "Behavior",
-            Self::EventPipeline { .. } => "EventPipeline",
             Self::UiModelBindings { .. } => "UiModelBindings",
-            Self::ScriptComponent { .. } => "ScriptComponent",
             Self::TileMapMarker2d { .. } => "TileMapMarker2D",
             Self::UiDocument { .. } => "UiDocument",
             Self::UiThemeSet { .. } => "UiThemeSet",
@@ -217,7 +179,6 @@ impl SceneComponentDocument {
 
     pub fn semantic_class(&self) -> SceneComponentSemanticClass {
         match self {
-            Self::ScriptComponent { .. } => SceneComponentSemanticClass::Script,
             Self::Plugin { .. } => SceneComponentSemanticClass::Plugin,
             _ => SceneComponentSemanticClass::Generic2d,
         }

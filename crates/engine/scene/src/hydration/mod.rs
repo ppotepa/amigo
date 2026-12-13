@@ -5,8 +5,6 @@
 mod common;
 /// Event expansion generated while hydrating authored content.
 mod events;
-/// Shared particle-profile color ramp conversion.
-mod particles;
 /// Planning logic that turns documents into scene command batches.
 mod plan;
 mod post_fx;

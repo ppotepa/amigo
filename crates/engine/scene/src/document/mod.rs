@@ -1,7 +1,7 @@
 //! Authored scene document schema and loading helpers.
 //! This module owns the YAML-facing data model that scene hydration consumes.
 
-/// Behavior-related authored document fragments.
+/// Authored UI model binding document fragments.
 mod behavior;
 /// Camera-authored document fragments.
 mod camera;
