@@ -18,4 +18,5 @@ amigo-scene.workspace = true
 amigo-session.workspace = true
 serde.workspace = true
 serde_yaml.workspace = true
+amigo-scripting-rhai-api.workspace = true
 rhai.workspace = true

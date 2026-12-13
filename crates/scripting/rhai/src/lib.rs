@@ -16,8 +16,6 @@ use std::sync::{Arc, Mutex};
 
 use amigo_2d_physics::Physics2dSceneService;
 use amigo_assets::AssetCatalog;
-use amigo_camera_core_plugin::{CameraFocusTarget2dService, CameraService};
-use amigo_composite_plugin::PostFx2dService;
 use amigo_core::{AmigoError, AmigoResult, LaunchSelection, RuntimeDiagnostics};
 use amigo_input_actions::InputActionService;
 use amigo_input_api::InputState;

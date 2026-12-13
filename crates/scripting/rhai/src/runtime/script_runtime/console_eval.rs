@@ -40,7 +40,9 @@ impl RhaiScriptRuntime {
         scope.push_constant("world", world.clone());
         scope.push_constant("scene", world.scene());
         scope.push_constant("entities", world.entities());
-        scope.push_constant("postfx", world.postfx());
+        if let Ok(postfx) = world.domain_value("postfx") {
+            scope.push_constant("postfx", postfx);
+        }
         scope.push_constant("state", world.state());
         scope.push_constant("session", world.session());
         if let Ok(particles) = world.domain_value("particles") {

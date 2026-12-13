@@ -144,11 +144,13 @@ fn build_engine(
         entities.names()
     });
     let list_postfx_world = world.clone();
-    engine.register_fn("list_postfx_items", move || {
-        let mut world = list_postfx_world.clone();
-        let mut postfx = world.postfx();
-        postfx.list()
-    });
+    engine.register_fn(
+        "list_postfx_items",
+        move |context: rhai::NativeCallContext| -> Result<rhai::Array, Box<rhai::EvalAltResult>> {
+            let postfx = list_postfx_world.domain_value("postfx")?;
+            context.call_native_fn::<rhai::Array>("list", (postfx,))
+        },
+    );
 
     let inspect_entity_world = world.clone();
     engine.register_fn("inspect", move |entity: EntityRef| -> bool {
@@ -160,20 +162,6 @@ fn build_engine(
             expression: None,
         })
     });
-    let inspect_postfx_world = world.clone();
-    engine.register_fn(
-        "inspect",
-        move |fx: crate::bindings::PostFxItemRef| -> bool {
-            inspect_postfx_world.request_inspect(InspectRequest {
-                source: InspectSource::Rhai,
-                subject: InspectSubject::PostFxFrameItem {
-                    index: fx.inspect_index(),
-                    label: fx.inspect_label(),
-                },
-                expression: None,
-            })
-        },
-    );
     let inspect_layer_world = world.clone();
     engine.register_fn(
         "inspect",

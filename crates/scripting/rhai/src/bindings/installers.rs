@@ -8,10 +8,8 @@ fn installer(namespace: &str) -> Option<Installer> {
     match namespace {
         "assets" => Some(super::assets::register_api),
         "audio" => Some(super::audio::register_api),
-        "camera" => Some(super::camera::register_api),
         "physics" => Some(super::physics::register_api),
         "physics3d" => Some(super::physics3d::register_api),
-        "postfx" => Some(super::postfx::register_api),
         "pools" => Some(super::pools::register_api),
         "mod" => Some(super::mod_api::register_api),
         "layered_image2d" => Some(super::layered_image2d::register_api),

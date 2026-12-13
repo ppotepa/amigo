@@ -62,6 +62,10 @@ impl RuntimePlugin for PostFx2dPlugin {
 
     fn register(&self, registry: &mut ServiceRegistry) -> AmigoResult<()> {
         registry.register(PostFx2dService::default())?;
+        amigo_scripting_rhai_api::register_rhai_domain_bindings(
+            registry,
+            crate::scripting::rhai_api::PostFxRhaiBindings,
+        )?;
         if !registry.has::<amigo_editor_api::EditorRuntimeApplyProviderRegistry>() {
             registry.register(amigo_editor_api::EditorRuntimeApplyProviderRegistry::default())?;
         }
