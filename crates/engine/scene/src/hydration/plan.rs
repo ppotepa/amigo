@@ -57,6 +57,9 @@ pub struct SceneHydrationPlan {
     pub commands: Vec<SceneCommand>,
 }
 
+/// Builds a plan without any registries. Document-level hydrators
+/// (`SceneDocumentHydrator`) do not run on this path, so document sections
+/// such as visual2d are not hydrated. Intended for scene unit tests only.
 pub fn build_scene_hydration_plan(
     source_mod: &str,
     document: &SceneDocument,
@@ -71,11 +74,13 @@ pub fn build_scene_hydration_plan_for_runtime(
 ) -> SceneDocumentResult<SceneHydrationPlan> {
     let hydrators = runtime.resolve::<crate::ComponentHydratorRegistry>();
     let schemas = runtime.resolve::<crate::ComponentSchemaRegistry>();
-    build_scene_hydration_plan_with_component_hydrators(
+    let document_hydrators = runtime.resolve::<crate::SceneDocumentHydratorRegistry>();
+    build_scene_hydration_plan_with_registries(
         source_mod,
         document,
         hydrators.as_deref(),
         schemas.as_deref(),
+        document_hydrators.as_deref(),
     )
 }
 
@@ -84,6 +89,16 @@ pub fn build_scene_hydration_plan_with_component_hydrators(
     document: &SceneDocument,
     hydrators: Option<&crate::ComponentHydratorRegistry>,
     schemas: Option<&crate::ComponentSchemaRegistry>,
+) -> SceneDocumentResult<SceneHydrationPlan> {
+    build_scene_hydration_plan_with_registries(source_mod, document, hydrators, schemas, None)
+}
+
+pub fn build_scene_hydration_plan_with_registries(
+    source_mod: &str,
+    document: &SceneDocument,
+    hydrators: Option<&crate::ComponentHydratorRegistry>,
+    schemas: Option<&crate::ComponentSchemaRegistry>,
+    document_hydrators: Option<&crate::SceneDocumentHydratorRegistry>,
 ) -> SceneDocumentResult<SceneHydrationPlan> {
     // Architectural stop-point:
     // Hydration still consumes SceneDocument directly until typed graph hydration lands.
@@ -94,6 +109,9 @@ pub fn build_scene_hydration_plan_with_component_hydrators(
     let mut commands = Vec::new();
 
     hydrate_visual2d(source_mod, document, &mut commands)?;
+    if let Some(document_hydrators) = document_hydrators {
+        document_hydrators.hydrate(source_mod, document, &mut commands)?;
+    }
 
     for entity in &document.entities {
         let entity_name = entity.display_name();
