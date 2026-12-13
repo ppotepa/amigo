@@ -7,12 +7,14 @@ use amigo_capabilities::{DEFAULT_CAPABILITY_VERSION, register_domain_plugin};
 pub use amigo_render_api::{Material3d, MaterialDrawCommand};
 use amigo_runtime::{RuntimePlugin, ServiceRegistry};
 use amigo_scene::{Material3dSceneCommand, SceneEntityId, SceneService};
+mod component_metadata;
 mod editor_capability;
 mod render_extraction;
 mod reset;
 mod runtime_capabilities;
 mod scene_command;
 mod script_command;
+pub use component_metadata::*;
 pub use editor_capability::*;
 pub use render_extraction::*;
 pub use reset::*;
@@ -74,6 +76,7 @@ impl RuntimePlugin for MaterialPlugin {
     fn register(&self, registry: &mut ServiceRegistry) -> amigo_core::AmigoResult<()> {
         registry.register(MaterialSceneService::default())?;
         amigo_scene::register_scene_reset_handler(registry, MaterialSceneResetHandler)?;
+        amigo_scene::register_component_metadata_provider(registry, Material3dComponentMetadataProvider)?;
         registry.register(MaterialDomainInfo {
             crate_name: "amigo-3d-material",
             capability: "materials_3d",

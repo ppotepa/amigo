@@ -7,12 +7,14 @@ use amigo_capabilities::{DEFAULT_CAPABILITY_VERSION, register_domain_plugin};
 pub use amigo_render_api::{Text3d, Text3dDrawCommand};
 use amigo_runtime::{RuntimePlugin, ServiceRegistry};
 use amigo_scene::{SceneEntityId, SceneService, Text3dSceneCommand};
+mod component_metadata;
 mod editor_capability;
 mod render_extraction;
 mod reset;
 mod runtime_capabilities;
 mod scene_command;
 mod script_command;
+pub use component_metadata::*;
 pub use editor_capability::*;
 pub use render_extraction::*;
 pub use reset::*;
@@ -75,6 +77,7 @@ impl RuntimePlugin for Text3dPlugin {
     fn register(&self, registry: &mut ServiceRegistry) -> amigo_core::AmigoResult<()> {
         registry.register(Text3dSceneService::default())?;
         amigo_scene::register_scene_reset_handler(registry, Text3dSceneResetHandler)?;
+        amigo_scene::register_component_metadata_provider(registry, Text3dComponentMetadataProvider)?;
         registry.register(Text3dDomainInfo {
             crate_name: "amigo-3d-text",
             capability: "text_3d",

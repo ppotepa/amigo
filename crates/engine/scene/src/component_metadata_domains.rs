@@ -4,9 +4,9 @@ use crate::{
     camera_follow_2d_descriptor, circle_collider_2d_descriptor, entity_pool_descriptor,
     event_pipeline_descriptor, freeflight_motion_2d_descriptor, input_action_map_descriptor,
     kinematic_body_2d_descriptor, lifetime_descriptor, light_3d_descriptor,
-    lightmap_2d_source_descriptor, material_3d_descriptor, mesh_3d_descriptor,
+    lightmap_2d_source_descriptor,
     motion_controller_2d_descriptor, parallax_2d_descriptor, projectile_emitter_2d_descriptor,
-    script_component_descriptor, static_collider_2d_descriptor, text_3d_descriptor,
+    script_component_descriptor, static_collider_2d_descriptor,
     tile_map_marker_2d_descriptor, trigger_2d_descriptor, ui_document_descriptor,
     ui_model_bindings_descriptor, ui_theme_set_descriptor, velocity_2d_descriptor,
 };
@@ -27,9 +27,6 @@ impl ComponentMetadataProvider for EngineRender3dMetadataProvider {
         registry.extend([
             camera_3d_descriptor(),
             light_3d_descriptor(),
-            text_3d_descriptor(),
-            mesh_3d_descriptor(),
-            material_3d_descriptor(),
         ]);
     }
 }

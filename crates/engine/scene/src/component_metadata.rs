@@ -1210,173 +1210,6 @@ pub fn light_3d_descriptor() -> ComponentTypeDescriptor {
     )
 }
 
-pub fn mesh_3d_descriptor() -> ComponentTypeDescriptor {
-    entity_component_descriptor(
-        "Mesh3D",
-        "Mesh3D",
-        "Mesh 3D",
-        &[ComponentDomain::Render3D],
-        &[
-            MetadataTraitKind::Renderable3D,
-            MetadataTraitKind::UsesTransform3D,
-            MetadataTraitKind::HasAssetRefs,
-            MetadataTraitKind::GenericEditable,
-        ],
-        &[EditorPropertyDescriptor {
-            path: "mesh",
-            label: "Mesh",
-            value_kind: EditorPropertyValueKind::AssetRef,
-            access: EditorPropertyAccess::Editable,
-            editor: EditorPropertyEditorKind::AssetPicker,
-            asset_domain: Some(AssetDomain::Mesh),
-            trait_kind: Some(MetadataTraitKind::HasAssetRefs),
-            group: "assetRefs.primary",
-            patch_op: None,
-            number_constraints: None,
-            options: &[],
-            visibility: EditorPropertyVisibility::Primary,
-            order: 0,
-            tags: &[],
-            readonly_reason: None,
-            binding_template: None,
-        }],
-        &[ComponentAssetRefDescriptor {
-            field_path: "mesh",
-            domain: AssetDomain::Mesh,
-            required: true,
-            trait_kind: MetadataTraitKind::HasAssetRefs,
-            group: "assetRefs.primary",
-        }],
-        TransformPolicy::UsesEntityTransform3,
-        BoundsPolicy::None,
-        &[EditorControlKind::Transform3D],
-        &[EditorPatchOpKind::SetTransform3],
-    )
-}
-
-pub fn material_3d_descriptor() -> ComponentTypeDescriptor {
-    entity_component_descriptor(
-        "Material3D",
-        "Material3D",
-        "Material 3D",
-        &[ComponentDomain::Render3D],
-        &[
-            MetadataTraitKind::Renderable3D,
-            MetadataTraitKind::HasAssetRefs,
-            MetadataTraitKind::GenericEditable,
-        ],
-        &[
-            editor_property!(
-                "label",
-                "Label",
-                EditorPropertyValueKind::String,
-                EditorPropertyEditorKind::Text,
-                MetadataTraitKind::Renderable3D,
-                "render3d.content"
-            ),
-            EditorPropertyDescriptor {
-                path: "source",
-                label: "Source",
-                value_kind: EditorPropertyValueKind::AssetRef,
-                access: EditorPropertyAccess::Editable,
-                editor: EditorPropertyEditorKind::AssetPicker,
-                asset_domain: Some(AssetDomain::Material),
-                trait_kind: Some(MetadataTraitKind::HasAssetRefs),
-                group: "assetRefs.primary",
-                patch_op: None,
-                number_constraints: None,
-                options: &[],
-                visibility: EditorPropertyVisibility::Primary,
-                order: 0,
-                tags: &[],
-                readonly_reason: None,
-                binding_template: None,
-            },
-            editor_property!(
-                "albedo",
-                "Albedo",
-                EditorPropertyValueKind::Color,
-                EditorPropertyEditorKind::Color,
-                MetadataTraitKind::Renderable3D,
-                "render3d.color"
-            ),
-        ],
-        &[ComponentAssetRefDescriptor {
-            field_path: "source",
-            domain: AssetDomain::Material,
-            required: true,
-            trait_kind: MetadataTraitKind::HasAssetRefs,
-            group: "assetRefs.primary",
-        }],
-        TransformPolicy::None,
-        BoundsPolicy::None,
-        &[EditorControlKind::InspectorOnly],
-        &[],
-    )
-}
-
-pub fn text_3d_descriptor() -> ComponentTypeDescriptor {
-    entity_component_descriptor(
-        "Text3D",
-        "Text3D",
-        "Text 3D",
-        &[ComponentDomain::Render3D],
-        &[
-            MetadataTraitKind::Renderable3D,
-            MetadataTraitKind::UsesTransform3D,
-            MetadataTraitKind::HasAssetRefs,
-            MetadataTraitKind::GenericEditable,
-        ],
-        &[
-            editor_property!(
-                "content",
-                "Content",
-                EditorPropertyValueKind::String,
-                EditorPropertyEditorKind::Text,
-                MetadataTraitKind::Renderable3D,
-                "render3d.content"
-            ),
-            EditorPropertyDescriptor {
-                path: "font",
-                label: "Font",
-                value_kind: EditorPropertyValueKind::AssetRef,
-                access: EditorPropertyAccess::Editable,
-                editor: EditorPropertyEditorKind::AssetPicker,
-                asset_domain: Some(AssetDomain::Font),
-                trait_kind: Some(MetadataTraitKind::HasAssetRefs),
-                group: "assetRefs.primary",
-                patch_op: None,
-                number_constraints: None,
-                options: &[],
-                visibility: EditorPropertyVisibility::Primary,
-                order: 0,
-                tags: &[],
-                readonly_reason: None,
-                binding_template: None,
-            },
-            editor_property!(
-                "size",
-                "Size",
-                EditorPropertyValueKind::Number,
-                EditorPropertyEditorKind::Number,
-                MetadataTraitKind::Renderable3D,
-                "render3d.content"
-            ),
-        ],
-        &[ComponentAssetRefDescriptor {
-            field_path: "font",
-            domain: AssetDomain::Font,
-            required: true,
-            trait_kind: MetadataTraitKind::HasAssetRefs,
-            group: "assetRefs.primary",
-        }],
-        TransformPolicy::UsesEntityTransform3,
-        BoundsPolicy::None,
-        &[EditorControlKind::Transform3D],
-        &[EditorPatchOpKind::SetTransform3],
-    )
-}
-
 pub fn static_collider_2d_descriptor() -> ComponentTypeDescriptor {
     entity_component_descriptor(
         "StaticCollider2D",
@@ -1433,7 +1266,6 @@ pub fn default_component_registry() -> ComponentRegistry {
     ComponentRegistry::new([
         camera_3d_descriptor(),
         light_3d_descriptor(),
-        text_3d_descriptor(),
         lightmap_2d_source_descriptor(),
         trigger_2d_descriptor(),
         script_component_descriptor(),
@@ -1457,8 +1289,6 @@ pub fn default_component_registry() -> ComponentRegistry {
         projectile_emitter_2d_descriptor(),
         entity_pool_descriptor(),
         bounds_2d_descriptor(),
-        mesh_3d_descriptor(),
-        material_3d_descriptor(),
     ])
 }
 

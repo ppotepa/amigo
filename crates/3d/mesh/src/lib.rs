@@ -12,6 +12,7 @@ use amigo_capabilities::{DEFAULT_CAPABILITY_VERSION, register_domain_plugin};
 pub use amigo_render_api::{Mesh3d, MeshDrawCommand, MeshGeometry3d, MeshTopologyEdge3d};
 use amigo_runtime::{RuntimePlugin, ServiceRegistry};
 use amigo_scene::{Mesh3dSceneCommand, SceneEntityId, SceneService};
+mod component_metadata;
 mod editor_capability;
 mod geometry_asset;
 pub use geometry_asset::*;
@@ -20,6 +21,7 @@ mod reset;
 mod runtime_capabilities;
 mod scene_command;
 mod script_command;
+pub use component_metadata::*;
 pub use editor_capability::*;
 pub use render_extraction::*;
 pub use reset::*;
@@ -344,6 +346,7 @@ impl RuntimePlugin for MeshPlugin {
     fn register(&self, registry: &mut ServiceRegistry) -> amigo_core::AmigoResult<()> {
         registry.register(MeshSceneService::default())?;
         amigo_scene::register_scene_reset_handler(registry, MeshSceneResetHandler)?;
+        amigo_scene::register_component_metadata_provider(registry, Mesh3dComponentMetadataProvider)?;
         registry.register(MeshDomainInfo {
             crate_name: "amigo-3d-mesh",
             capability: "rendering_3d",
