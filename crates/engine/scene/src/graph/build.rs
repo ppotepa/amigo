@@ -442,18 +442,19 @@ fn add_component_references(
     graph_providers: Option<&ComponentGraphProviderRegistry>,
 ) {
     match component {
-        ComponentDocument::TileMapMarker2d { tilemap_entity, .. } => {
-            if let Some(tilemap_entity) = tilemap_entity {
-                add_scene_object_ref(
-                    graph,
-                    component_node,
-                    "tilemap_entity",
-                    SceneReferenceKind::UsesTileMapObject,
-                    tilemap_entity,
-                    scene_objects,
-                    "missing_tilemap_marker_target",
-                );
-            }
+        ComponentDocument::TileMapMarker2d {
+            tilemap_entity: Some(tilemap_entity),
+            ..
+        } => {
+            add_scene_object_ref(
+                graph,
+                component_node,
+                "tilemap_entity",
+                SceneReferenceKind::UsesTileMapObject,
+                tilemap_entity,
+                scene_objects,
+                "missing_tilemap_marker_target",
+            );
         }
         ComponentDocument::ScriptComponent { script, .. } => {
             add_external_ref(
