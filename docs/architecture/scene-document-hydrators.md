@@ -1,6 +1,6 @@
 # Scene document hydrators (ADR)
 
-Status: proposed, awaiting decision A/B (node C3). Implementation: C4.
+Status: accepted (option A). Implemented: `amigo-scene` `document_hydrator.rs`; hydrators in `amigo-2d-composition` and `light-2d`.
 
 ## Problem
 
@@ -27,15 +27,16 @@ pub struct SceneDocumentHydrationContext<'a> {
 
 pub trait SceneDocumentHydrator: Send + Sync {
     fn id(&self) -> &'static str;
+    fn order(&self) -> i32;
     fn hydrate_document(
         &self,
         ctx: &mut SceneDocumentHydrationContext<'_>,
     ) -> SceneDocumentResult<()>;
 }
 
-pub struct SceneDocumentHydratorRegistry { /* BTreeMap<&'static str, Arc<dyn ...>> */ }
+pub struct SceneDocumentHydratorRegistry { /* Vec<Arc<dyn ...>>, sorted by (order, id) */ }
 pub fn register_scene_document_hydrator(
-    registry: &ServiceRegistry,
+    registry: &mut ServiceRegistry,
     hydrator: impl SceneDocumentHydrator + 'static,
 ) -> AmigoResult<()>;
 ```
@@ -47,14 +48,19 @@ Rules:
 - Duplicate `id` is an error, not an overwrite.
 - A hydrator reads the document and appends commands. It must not read
   other hydrators' output and must not mutate the document.
-- Ids use an ordering prefix, for example `10-composition`, `20-light-2d`.
+- Ids are plain names without ordering prefixes, for example `composition`,
+  `light-2d`. Ids must be unique across all hydrators.
+- Run order is explicit: `order()` returns an `i32`. Hydrators run in
+  ascending `(order, id)`; the id only breaks ties between equal orders.
+  Current values: `composition` = 10, `light-2d` = 20.
 
 ## Call point and ordering
 
 - Called in `build_scene_hydration_plan_with_component_hydrators`, exactly
   where `hydrate_visual2d` is called today: once per scene, before the entity
   loop. Document commands therefore precede entity commands (unchanged).
-- Hydrators run in ascending `id` order (BTreeMap order). Within the
+- Hydrators run in ascending `(order, id)` order (the registry keeps its
+  list sorted on each registration). Within the
   composition hydrator the existing order is kept: Visual2dSpatial before
   RenderLayer2d.
 - The post-fx tail (`plan.rs` post-fx part) is untouched by this ADR and runs
