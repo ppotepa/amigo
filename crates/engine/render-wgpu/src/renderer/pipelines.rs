@@ -12,6 +12,7 @@ pub fn create_color_pipeline(
     create_color_pipeline_with_depth(device, shader, layout, format, label, blend, vertices, None)
 }
 
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn create_color_pipeline_with_depth(
     device: &wgpu::Device,
     shader: &wgpu::ShaderModule,

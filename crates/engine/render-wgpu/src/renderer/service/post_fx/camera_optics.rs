@@ -55,6 +55,7 @@ struct CameraOpticsUniform {
     opacity: f32,
 }
 
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn execute_camera_optics(
     renderer: &mut WgpuSceneRenderer,
     effect: CameraOptics2d,

@@ -7,6 +7,7 @@ use amigo_render_api::{
 };
 
 impl WgpuSceneRenderer {
+    #[allow(clippy::too_many_arguments)]
     pub(crate) fn append_textured_quad_texture_batch(
         &mut self,
         batches: &mut Vec<TextureBatch>,
@@ -68,6 +69,7 @@ impl WgpuSceneRenderer {
         }
     }
 
+    #[allow(clippy::too_many_arguments)]
     pub(crate) fn append_tilemap_primitive_texture_batch(
         &mut self,
         batches: &mut Vec<TextureBatch>,
@@ -399,6 +401,7 @@ impl WgpuSceneRenderer {
         )
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn ensure_texture_from_path_with_format(
         &mut self,
         device: &wgpu::Device,
@@ -518,6 +521,7 @@ impl WgpuSceneRenderer {
         )
     }
 
+    #[allow(clippy::too_many_arguments)]
     pub(crate) fn create_cached_texture_resource_with_format(
         &self,
         device: &wgpu::Device,
@@ -786,6 +790,7 @@ fn texture_color_for_opacity_tinted(
 }
 
 impl WgpuSceneRenderer {
+    #[allow(clippy::too_many_arguments)]
     pub(crate) fn append_ui_bitmap_font_texture_batch(
         &mut self,
         batches: &mut Vec<TextureBatch>,

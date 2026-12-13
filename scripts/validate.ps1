@@ -18,6 +18,6 @@ Invoke-Checked { & $python.Source scripts/architecture-lint.py }
 Write-Host '==> workspace check'
 Invoke-Checked { cargo check --workspace --all-targets }
 Write-Host '==> clippy critical crates'
-Invoke-Checked { cargo clippy -p amigo-runtime -p amigo-plugin-api -p amigo-plugin-index -p amigo-plugin-loader -p amigo-render-api -p amigo-scripting-rhai --all-targets -- -D warnings }
+Invoke-Checked { cargo clippy -p amigo-runtime -p amigo-plugin-api -p amigo-plugin-index -p amigo-plugin-loader -p amigo-render-api -p amigo-scripting-rhai -p amigo-font -p amigo-render-wgpu --all-targets -- -D warnings }
 Write-Host '==> contract tests'
 Invoke-Checked { cargo test -p amigo-plugin-api -p amigo-plugin-index -p amigo-plugin-loader -p amigo-render-api -p amigo-scripting-rhai }

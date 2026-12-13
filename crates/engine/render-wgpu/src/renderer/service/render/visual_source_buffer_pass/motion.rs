@@ -57,30 +57,30 @@ fn render_shutter_motion_debug_replay(
             )),
         );
     }
-    if feature_id == "shutter_blur" {
-        if let Some(effect) = super::super::focus_depth_plan::motion_debug_post_fx_for(
+    if feature_id == "shutter_blur"
+        && let Some(effect) = super::super::focus_depth_plan::motion_debug_post_fx_for(
             request.post_fx_stacks,
             host_id,
             effect_id,
-        ) {
-            return crate::renderer::service::post_fx::shutter_blur::execute_motion_debug(
-                renderer, host_id, effect_id, effect, source, target,
-            );
-        }
+        )
+    {
+        return crate::renderer::service::post_fx::shutter_blur::execute_motion_debug(
+            renderer, host_id, effect_id, effect, source, target,
+        );
     }
     for stack in request.post_fx_stacks {
         for instance in &stack.effects {
-            if let Some(effect) = instance.effect.as_shutter_blur() {
-                if effect.is_active() {
-                    return crate::renderer::service::post_fx::shutter_blur::execute_motion_debug(
-                        renderer,
-                        &stack.host_id,
-                        &instance.id,
-                        effect.clone(),
-                        source,
-                        target,
-                    );
-                }
+            if let Some(effect) = instance.effect.as_shutter_blur()
+                && effect.is_active()
+            {
+                return crate::renderer::service::post_fx::shutter_blur::execute_motion_debug(
+                    renderer,
+                    &stack.host_id,
+                    &instance.id,
+                    *effect,
+                    source,
+                    target,
+                );
             }
         }
     }

@@ -1,15 +1,17 @@
 use super::WgpuOffscreenTarget;
 use std::{sync::mpsc, time::Instant};
 
+type PendingMap = (
+    u64,
+    Instant,
+    mpsc::Receiver<Result<(), wgpu::BufferAsyncError>>,
+);
+
 struct Slot {
     buffer: wgpu::Buffer,
     size: [u32; 2],
     row: u32,
-    pending: Option<(
-        u64,
-        Instant,
-        mpsc::Receiver<Result<(), wgpu::BufferAsyncError>>,
-    )>,
+    pending: Option<PendingMap>,
 }
 
 /// Three reusable staging buffers. Polling never waits for GPU completion.

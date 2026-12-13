@@ -19,6 +19,7 @@ impl WgpuFrameResourceAllocator {
         self.textures.retain(|id, _| used.contains(id));
     }
 
+    #[allow(clippy::too_many_arguments)]
     pub(crate) fn create_color_texture(
         &mut self,
         device: &wgpu::Device,
@@ -31,13 +32,12 @@ impl WgpuFrameResourceAllocator {
     ) -> AmigoResult<()> {
         let width = width.max(1);
         let height = height.max(1);
-        if let Some(existing) = self.textures.get(&id) {
-            if existing.target.width == width
-                && existing.target.height == height
-                && existing.target.format == format
-            {
-                return Ok(());
-            }
+        if let Some(existing) = self.textures.get(&id)
+            && existing.target.width == width
+            && existing.target.height == height
+            && existing.target.format == format
+        {
+            return Ok(());
         }
 
         let texture = device.create_texture(&wgpu::TextureDescriptor {

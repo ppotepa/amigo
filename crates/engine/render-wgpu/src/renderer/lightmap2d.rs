@@ -436,6 +436,7 @@ fn lightmapped_particle_color(
     finish_lightmapped_particle_color(particle, binding, sampled_any_position, r, g, b)
 }
 
+#[allow(clippy::too_many_arguments)]
 fn sample_lightmap_channel_into(
     particle: &Particle2dPrimitive,
     binding: &LightReceiver2dBindingPrimitive,

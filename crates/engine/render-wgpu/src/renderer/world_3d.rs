@@ -1,5 +1,6 @@
 use crate::renderer::*;
 
+#[allow(clippy::too_many_arguments)]
 pub fn append_mesh_triangles(
     triangles: &mut Vec<ProjectedTriangle>,
     viewport: &Viewport,
@@ -12,7 +13,7 @@ pub fn append_mesh_triangles(
     render_order: i32,
 ) {
     if let Some(geometry) = geometry {
-        for indices in geometry.indices.chunks_exact(3) {
+        for indices in geometry.indices.as_chunks::<3>().0 {
             let Some(points) = indices
                 .iter()
                 .map(|index| geometry.positions.get(*index as usize).copied())

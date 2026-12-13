@@ -82,6 +82,7 @@ pub(super) fn is_plate_relight_debug(request: &WgpuFrameRenderRequest<'_>) -> bo
         .starts_with("relight.plate.")
 }
 
+#[allow(clippy::too_many_arguments)]
 pub(super) fn set_status(
     renderer: &mut WgpuSceneRenderer,
     request: &WgpuFrameRenderRequest<'_>,

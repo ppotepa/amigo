@@ -33,10 +33,8 @@ pub(crate) fn append_vector_primitive_vertices(
     let fill_color = override_fill.or(primitive.style.fill_color);
     let stroke_color = override_stroke.unwrap_or(primitive.style.stroke_color);
 
-    if can_fill {
-        if let Some(fill_color) = fill_color {
-            append_filled_polygon_vertices(vertices, viewport, camera, &world_points, fill_color);
-        }
+    if can_fill && let Some(fill_color) = fill_color {
+        append_filled_polygon_vertices(vertices, viewport, camera, &world_points, fill_color);
     }
 
     if primitive.style.stroke_width > 0.0 {
@@ -100,80 +98,6 @@ fn vector_shape_points(shape: &VectorShape2dPrimitive) -> Vec<Vec2> {
             }
             points
         }
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn cover_fit_scales_vector_transform_from_reference_canvas() {
-        let viewport = Viewport::from_dimensions(1920.0, 1080.0);
-        let transform = Transform2 {
-            translation: Vec2::new(100.0, -50.0),
-            scale: Vec2::new(2.0, 3.0),
-            ..Default::default()
-        };
-        let primitive = VectorShape2dPrimitive {
-            shape: VectorShape2dKindPrimitive::Polygon {
-                points: vec![
-                    Vec2::new(0.0, 0.0),
-                    Vec2::new(1.0, 0.0),
-                    Vec2::new(0.0, 1.0),
-                ],
-            },
-            style: amigo_render_api::VectorShape2dStylePrimitive {
-                stroke_color: ColorRgba::WHITE,
-                stroke_width: 1.0,
-                fill_color: None,
-            },
-            transform,
-            viewport_fit: VectorShape2dViewportFit::Cover,
-            viewport_canvas_size: Some(Vec2::new(1280.0, 720.0)),
-            material: amigo_render_api::RenderMaterialBinding2d::none(
-                amigo_material_api::MaterialCoverageKind2d::VectorCoverage,
-            ),
-        };
-
-        let fitted = vector_primitive_viewport_fit_transform(&viewport, &primitive);
-
-        assert_eq!(fitted.translation, Vec2::new(150.0, -75.0));
-        assert_eq!(fitted.scale, Vec2::new(3.0, 4.5));
-    }
-
-    #[test]
-    fn fixed_fit_leaves_vector_transform_unchanged() {
-        let viewport = Viewport::from_dimensions(1920.0, 1080.0);
-        let transform = Transform2 {
-            translation: Vec2::new(100.0, -50.0),
-            scale: Vec2::new(2.0, 3.0),
-            ..Default::default()
-        };
-        let primitive = VectorShape2dPrimitive {
-            shape: VectorShape2dKindPrimitive::Polygon {
-                points: vec![
-                    Vec2::new(0.0, 0.0),
-                    Vec2::new(1.0, 0.0),
-                    Vec2::new(0.0, 1.0),
-                ],
-            },
-            style: amigo_render_api::VectorShape2dStylePrimitive {
-                stroke_color: ColorRgba::WHITE,
-                stroke_width: 1.0,
-                fill_color: None,
-            },
-            transform,
-            viewport_fit: VectorShape2dViewportFit::Fixed,
-            viewport_canvas_size: Some(Vec2::new(1280.0, 720.0)),
-            material: amigo_render_api::RenderMaterialBinding2d::none(
-                amigo_material_api::MaterialCoverageKind2d::VectorCoverage,
-            ),
-        };
-
-        let fitted = vector_primitive_viewport_fit_transform(&viewport, &primitive);
-
-        assert_eq!(fitted, transform);
     }
 }
 
@@ -272,4 +196,78 @@ fn append_line_segment_vertices(
         ndc_from_world_2d(d, camera, viewport),
         color,
     );
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn cover_fit_scales_vector_transform_from_reference_canvas() {
+        let viewport = Viewport::from_dimensions(1920.0, 1080.0);
+        let transform = Transform2 {
+            translation: Vec2::new(100.0, -50.0),
+            scale: Vec2::new(2.0, 3.0),
+            ..Default::default()
+        };
+        let primitive = VectorShape2dPrimitive {
+            shape: VectorShape2dKindPrimitive::Polygon {
+                points: vec![
+                    Vec2::new(0.0, 0.0),
+                    Vec2::new(1.0, 0.0),
+                    Vec2::new(0.0, 1.0),
+                ],
+            },
+            style: amigo_render_api::VectorShape2dStylePrimitive {
+                stroke_color: ColorRgba::WHITE,
+                stroke_width: 1.0,
+                fill_color: None,
+            },
+            transform,
+            viewport_fit: VectorShape2dViewportFit::Cover,
+            viewport_canvas_size: Some(Vec2::new(1280.0, 720.0)),
+            material: amigo_render_api::RenderMaterialBinding2d::none(
+                amigo_material_api::MaterialCoverageKind2d::VectorCoverage,
+            ),
+        };
+
+        let fitted = vector_primitive_viewport_fit_transform(&viewport, &primitive);
+
+        assert_eq!(fitted.translation, Vec2::new(150.0, -75.0));
+        assert_eq!(fitted.scale, Vec2::new(3.0, 4.5));
+    }
+
+    #[test]
+    fn fixed_fit_leaves_vector_transform_unchanged() {
+        let viewport = Viewport::from_dimensions(1920.0, 1080.0);
+        let transform = Transform2 {
+            translation: Vec2::new(100.0, -50.0),
+            scale: Vec2::new(2.0, 3.0),
+            ..Default::default()
+        };
+        let primitive = VectorShape2dPrimitive {
+            shape: VectorShape2dKindPrimitive::Polygon {
+                points: vec![
+                    Vec2::new(0.0, 0.0),
+                    Vec2::new(1.0, 0.0),
+                    Vec2::new(0.0, 1.0),
+                ],
+            },
+            style: amigo_render_api::VectorShape2dStylePrimitive {
+                stroke_color: ColorRgba::WHITE,
+                stroke_width: 1.0,
+                fill_color: None,
+            },
+            transform,
+            viewport_fit: VectorShape2dViewportFit::Fixed,
+            viewport_canvas_size: Some(Vec2::new(1280.0, 720.0)),
+            material: amigo_render_api::RenderMaterialBinding2d::none(
+                amigo_material_api::MaterialCoverageKind2d::VectorCoverage,
+            ),
+        };
+
+        let fitted = vector_primitive_viewport_fit_transform(&viewport, &primitive);
+
+        assert_eq!(fitted, transform);
+    }
 }

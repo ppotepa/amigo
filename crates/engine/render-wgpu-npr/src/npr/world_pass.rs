@@ -163,27 +163,24 @@ pub(crate) fn push_npr_hatch_segments(
         consumed[start] = true;
         let mut chain = vec![start];
         let mut tail = segments[start].points[1];
-        loop {
-            let Some((next, reverse)) = (0..segments.len()).find_map(|index| {
-                if consumed[index]
-                    || segments[index].style.stable_seed != segments[start].style.stable_seed
-                    || segments[index].family != segments[start].family
-                {
-                    return None;
-                }
-                let [a, b] = segments[index].points;
-                let distance =
-                    |point: Vec2| ((point.x - tail.x).powi(2) + (point.y - tail.y).powi(2)).sqrt();
-                if distance(a) <= join_distance {
-                    Some((index, false))
-                } else if distance(b) <= join_distance {
-                    Some((index, true))
-                } else {
-                    None
-                }
-            }) else {
-                break;
-            };
+        while let Some((next, reverse)) = (0..segments.len()).find_map(|index| {
+            if consumed[index]
+                || segments[index].style.stable_seed != segments[start].style.stable_seed
+                || segments[index].family != segments[start].family
+            {
+                return None;
+            }
+            let [a, b] = segments[index].points;
+            let distance =
+                |point: Vec2| ((point.x - tail.x).powi(2) + (point.y - tail.y).powi(2)).sqrt();
+            if distance(a) <= join_distance {
+                Some((index, false))
+            } else if distance(b) <= join_distance {
+                Some((index, true))
+            } else {
+                None
+            }
+        }) {
             consumed[next] = true;
             if reverse {
                 segments[next].points.swap(0, 1);
@@ -570,8 +567,8 @@ impl crate::npr::WgpuNprRenderer {
                 .iter()
                 .find(|layer| layer.source == amigo_render_npr::NprGeometrySource::Paper)
         });
-        if let Some(reference) = paper_layer {
-            if commands.iter().skip(1).any(|command| {
+        if let Some(reference) = paper_layer
+            && commands.iter().skip(1).any(|command| {
                 command
                     .layers
                     .layers
@@ -581,12 +578,12 @@ impl crate::npr::WgpuNprRenderer {
                         layer.enabled == reference.enabled && layer.opacity == reference.opacity
                     })
                     != Some(true)
-            }) {
-                return Err(amigo_core::AmigoError::Message(
+            })
+        {
+            return Err(amigo_core::AmigoError::Message(
                 "NPR Paper is scene-owned and must have one consistent enabled state and opacity"
                     .into(),
             ));
-            }
         }
         let paper_enabled = paper_layer.map(|layer| layer.enabled).unwrap_or(true);
         let paper_opacity = paper_layer.map(|layer| layer.opacity).unwrap_or(1.0);

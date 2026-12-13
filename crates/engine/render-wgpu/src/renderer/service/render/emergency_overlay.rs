@@ -110,6 +110,7 @@ fn append_screen_rect(
     push_quad(vertices, points[0], points[1], points[2], points[3], color);
 }
 
+#[allow(clippy::too_many_arguments)]
 fn append_bitmap_text(
     vertices: &mut Vec<ColorVertex>,
     viewport: &Viewport,

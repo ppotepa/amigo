@@ -64,6 +64,7 @@ pub(crate) fn particle_blend_mode(mode: ParticleBlendMode2dPrimitive) -> Particl
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn append_particle_primitive_vertices(
     vertices: &mut Vec<ColorVertex>,
     viewport: &Viewport,
@@ -293,6 +294,7 @@ fn line_points_for_anchor(length: f32, anchor: ParticleLineAnchor2d) -> (Vec2, V
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn append_particle_line_vertices(
     vertices: &mut Vec<ColorVertex>,
     viewport: &Viewport,

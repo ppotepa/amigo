@@ -49,6 +49,7 @@ struct FilmEmulsionUniform {
     opacity: f32,
 }
 
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn execute_film_emulsion(
     renderer: &mut WgpuSceneRenderer,
     effect: FilmEmulsion2d,

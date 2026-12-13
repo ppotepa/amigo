@@ -1,6 +1,7 @@
 use crate::renderer::*;
 use crate::ui_overlay::UiTextAnchor;
 
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn append_text_screen_space_vertices(
     vertices: &mut Vec<ColorVertex>,
     viewport: &Viewport,
@@ -79,6 +80,7 @@ pub(crate) fn append_text_screen_space_vertices(
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn append_notebook_ink_cell(
     vertices: &mut Vec<ColorVertex>,
     viewport: &Viewport,
@@ -123,7 +125,7 @@ fn append_notebook_ink_cell(
         color,
     );
 
-    if cell_seed % 3 == 0 {
+    if cell_seed.is_multiple_of(3) {
         append_notebook_ink_stroke(
             vertices,
             viewport,
@@ -261,6 +263,7 @@ fn measure_ui_text_line_width(content: &str, font_size: f32) -> f32 {
     content.chars().count() as f32 * advance
 }
 
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn append_bitmap_font_screen_space_vertices(
     vertices: &mut Vec<TextureVertex>,
     viewport: &Viewport,
@@ -406,28 +409,26 @@ fn bitmap_font_glyph_position(prepared: &PreparedAsset, ch: char) -> BitmapFontG
     let columns = metadata_u32_or(prepared, "atlas.columns", 10) as usize;
     let rows = metadata_u32_or(prepared, "atlas.rows", 10) as usize;
     for row in 0..rows {
-        if let Some(glyphs) = prepared.metadata.get(&format!("glyphs.row_{row}")) {
-            if let Some(column) = glyphs.chars().position(|glyph| glyph == ch) {
-                if column < columns {
-                    return BitmapFontGlyphLookup {
-                        position: Some((column, row)),
-                        advance: bitmap_font_glyph_advance(prepared, ch, default_advance),
-                    };
-                }
-            }
+        if let Some(glyphs) = prepared.metadata.get(&format!("glyphs.row_{row}"))
+            && let Some(column) = glyphs.chars().position(|glyph| glyph == ch)
+            && column < columns
+        {
+            return BitmapFontGlyphLookup {
+                position: Some((column, row)),
+                advance: bitmap_font_glyph_advance(prepared, ch, default_advance),
+            };
         }
     }
 
     for row in 0..rows {
-        if let Some(glyphs) = prepared.metadata.get(&format!("glyphs.row_{row}")) {
-            if let Some(column) = glyphs.chars().position(|glyph| glyph == '?') {
-                if column < columns {
-                    return BitmapFontGlyphLookup {
-                        position: Some((column, row)),
-                        advance: bitmap_font_glyph_advance(prepared, ch, default_advance),
-                    };
-                }
-            }
+        if let Some(glyphs) = prepared.metadata.get(&format!("glyphs.row_{row}"))
+            && let Some(column) = glyphs.chars().position(|glyph| glyph == '?')
+            && column < columns
+        {
+            return BitmapFontGlyphLookup {
+                position: Some((column, row)),
+                advance: bitmap_font_glyph_advance(prepared, ch, default_advance),
+            };
         }
     }
 
@@ -462,6 +463,7 @@ fn bitmap_font_glyph_advance(prepared: &PreparedAsset, ch: char, default_advance
     default_advance
 }
 
+#[allow(clippy::too_many_arguments)]
 fn bitmap_font_cell_rect(
     prepared: &PreparedAsset,
     frame: u32,

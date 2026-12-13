@@ -5,6 +5,7 @@ use super::world_filters::{
 use super::world_selection::WorldRenderSelection;
 use super::*;
 
+#[allow(clippy::too_many_arguments)]
 pub(super) fn try_execute_camera_debug_view(
     renderer: &mut WgpuSceneRenderer,
     request: &mut WgpuFrameRenderRequest<'_>,
@@ -228,6 +229,7 @@ pub(super) fn render_layer_mask_visual_source(
     Ok(())
 }
 
+#[allow(clippy::too_many_arguments)]
 fn render_visual_source_debug_view(
     renderer: &mut WgpuSceneRenderer,
     request: &mut WgpuFrameRenderRequest<'_>,

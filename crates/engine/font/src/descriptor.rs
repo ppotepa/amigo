@@ -104,10 +104,10 @@ fn font2d_asset_from_catalog_inner(
 }
 
 fn font_source_from_prepared(prepared: &PreparedAsset) -> Font2dSource {
-    if let Some(id) = prepared.metadata.get("source.embedded") {
-        if !id.trim().is_empty() {
-            return Font2dSource::Embedded { id: id.clone() };
-        }
+    if let Some(id) = prepared.metadata.get("source.embedded")
+        && !id.trim().is_empty()
+    {
+        return Font2dSource::Embedded { id: id.clone() };
     }
 
     if let Some(key) = prepared
@@ -115,12 +115,11 @@ fn font_source_from_prepared(prepared: &PreparedAsset) -> Font2dSource {
         .get("source.asset")
         .or_else(|| prepared.metadata.get("source.font"))
         .cloned()
+        && !key.trim().is_empty()
     {
-        if !key.trim().is_empty() {
-            return Font2dSource::AssetRef {
-                key: AssetKey::new(key),
-            };
-        }
+        return Font2dSource::AssetRef {
+            key: AssetKey::new(key),
+        };
     }
 
     let Some(relative) = prepared
