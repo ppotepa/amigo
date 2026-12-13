@@ -1,52 +1,9 @@
 use amigo_assets::{AssetCatalog, AssetKey, PreparedAsset, PreparedAssetKind};
 use amigo_render_api::{ColorRamp2d, RainGlass2d, RainGlassDebugView, RainGlassRaindropCompose};
 
-pub use amigo_film_look_plugin::runtime::FilmGrainProfile2d;
+use amigo_camera::{FilmGrainProfile2d, FilmStockProfile2d, LensProfile2d};
 
 mod catalog;
-
-#[derive(Debug, Clone, PartialEq)]
-pub struct LensProfile2d {
-    pub id: &'static str,
-    pub label: &'static str,
-    pub focal_length_mm: f32,
-    pub aberration_px: f32,
-    pub distortion: f32,
-    pub vignette: f32,
-    pub edge_softness_px: f32,
-    pub glare_strength: f32,
-    pub dirt: f32,
-    pub halation_bias: f32,
-    pub lens_bloom: f32,
-    pub flare_ghosts: f32,
-    pub anamorphic_squeeze: f32,
-    pub coma: f32,
-    pub cat_eye_bokeh: f32,
-    pub focus_breathing: f32,
-}
-
-#[derive(Debug, Clone, PartialEq)]
-pub struct FilmStockProfile2d {
-    pub id: &'static str,
-    pub label: &'static str,
-    pub base_iso: f32,
-    pub color_shift: f32,
-    pub contrast: f32,
-    pub saturation: f32,
-    pub flicker: f32,
-    pub vignette: f32,
-    pub opacity: f32,
-    pub toe: f32,
-    pub shoulder: f32,
-    pub black_lift: f32,
-    pub print_fade: f32,
-    pub dust: f32,
-    pub scratches: f32,
-    pub push_pull: f32,
-    pub gate_weave: f32,
-    pub scan_softness: f32,
-    pub grain: FilmGrainProfile2d,
-}
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct CameraPreset2d {

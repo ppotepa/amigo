@@ -9,7 +9,7 @@ and turns it into relight candidates.
   relight pass.
 
 ## Candidate Data
-- `Relight2dContribution` carries source id, intensity, and RGBA color.
+- `Relight2dContribution` (defined in `amigo-camera`) carries source id, intensity, and RGBA color.
 - `Relight2dCandidate` collects contributions and declares read and write
   targets for relight execution.
 

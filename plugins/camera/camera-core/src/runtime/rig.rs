@@ -4,12 +4,12 @@ use amigo_assets::AssetCatalog;
 use amigo_render_api::{ColorRamp2d, RainGlass2d};
 
 use crate::CameraId;
+use amigo_camera::{FilmStockProfile2d, LensProfile2d};
 use amigo_camera_optics_plugin::runtime::{
     Camera2dRuntimeState, CameraAperture2d, CameraAutoExposure2d, CameraDepthOfField2d,
     CameraExposureMode2d, CameraFilm2d, CameraFocus2d, CameraLensSurface2d, CameraShutter2d,
 };
 use amigo_camera_profiles_plugin::api::{CameraQualityProfile2d, CameraQualitySettings2d};
-use amigo_camera_profiles_plugin::runtime::{FilmStockProfile2d, LensProfile2d};
 
 /// Fully resolved 2D camera rig used by render/camera-owned post-fx construction.
 /// Do not build camera-owned effects from raw Camera2dRuntimeState when a rig is available.

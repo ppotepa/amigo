@@ -1,4 +1,5 @@
-use crate::api::{MotionShutterCandidate2d, MotionShutterCoverage2d};
+use crate::api::MotionShutterCandidate2d;
+use amigo_camera::MotionShutterCoverage2d;
 
 pub fn format_motion_shutter_candidates_2d(candidates: &[MotionShutterCandidate2d]) -> String {
     if candidates.is_empty() {

@@ -357,14 +357,12 @@ dependencies = [
  "amigo-core",
  "amigo-math",
  "amigo-plugin-api",
- "amigo-relight-2d-plugin",
  "amigo-render-api",
  "amigo-runtime",
  "amigo-runtime-control",
  "amigo-scene",
  "amigo-scripting-api",
  "amigo-session",
- "amigo-shutter-motion-plugin",
  "serde",
  "serde_yaml",
 ]
@@ -454,7 +452,7 @@ name = "amigo-camera-profiles-plugin"
 version = "0.1.0"
 dependencies = [
  "amigo-assets",
- "amigo-film-look-plugin",
+ "amigo-camera",
  "amigo-plugin-api",
  "amigo-render-api",
 ]
@@ -1282,6 +1280,7 @@ name = "amigo-shutter-motion-plugin"
 version = "0.1.0"
 dependencies = [
  "amigo-2d-physics",
+ "amigo-camera",
  "amigo-capabilities",
  "amigo-core",
  "amigo-input-actions",
@@ -1404,8 +1403,8 @@ dependencies = [
 name = "amigo-trails-2d-plugin"
 version = "0.1.0"
 dependencies = [
+ "amigo-camera",
  "amigo-plugin-api",
- "amigo-shutter-motion-plugin",
 ]
 
 [[package]]
